@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>4b70ecc2-238f-4001-afb4-a00094cdb2bd</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Fingerschutz-System - athmer oHG - Bandseitige Schutzprofile</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.11">Zubehör für Fenster, Fassaden, Türen und Tore</common:class>
+                    <common:class level="2" classId="7.11.02">Fingerschutzsysteme</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Fingerschutz-System - athmer oHG - Bandseitige Schutzprofile</mat:Name>
+                            <mat:PropertyData property="pr6">
+<mat:Data format="float">1.03</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr6">
+                            <mat:Name>linear density</mat:Name>
+                            <mat:Units description="kilograms per metre" name="kg/m">
+<mat:Unit>
+    <mat:Name>kg/m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="549655b4-9c62-4efd-93e6-02efbfbefd25" type="contact data set" uri="../contacts/549655b4-9c62-4efd-93e6-02efbfbefd25" xml:lang="de">
+                    <common:shortDescription>athmer oHG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="d57d434f-209c-447d-981c-102858ed7e7c" type="source data set" uri="../sources/d57d434f-209c-447d-981c-102858ed7e7c" xml:lang="de">
+                    <common:shortDescription>EPD Fingerschutz-Systeme - athmer oHG</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-12-16T10:56:31.526+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.007" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml">
+                <common:shortDescription xml:lang="de">Länge</common:shortDescription>
+                <common:shortDescription xml:lang="en">Length</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in product (Biog. C in product)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt im Produkt (Biog. C in product)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.00227</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in accompanying packaging (Biog. C in packaging)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt in der zugehörigen Verpackung (Biog. C in packaging)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.045</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

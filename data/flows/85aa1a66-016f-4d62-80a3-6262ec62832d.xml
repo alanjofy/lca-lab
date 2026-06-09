@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>85aa1a66-016f-4d62-80a3-6262ec62832d</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Verbindungstechnik - Viega - Prestabo Rohr</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.2">Edelstahl</common:class>
+                    <common:class level="2" classId="4.2.03">Edelstahl Trinkwasserrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Pressverbindersystem</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Verbindungstechnik - Viega - Prestabo Rohr</mm:Name>
+                            <mm:PropertyData property="pr6">
+<mm:Data format="float">5.23</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr6">
+                            <mm:Name>linear density</mm:Name>
+                            <mm:Units name="kg/m" description="kilograms per metre">
+<mm:Unit>
+    <mm:Name>kg/m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>2</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="6641b025-d17c-4a22-ab87-168a1be6722b" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="de">Viega GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="0e736ef7-7b4e-4df3-a34c-88745374be03" version="00.00.005" xml:lang="">
+                    <common:shortDescription xml:lang="de">EPD Verbindungstechnik - Viega - Prestabo</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-11-04T08:55:26.607+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.010</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in product (Biog. C in product)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt im Produkt (Biog. C in product)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in accompanying packaging (Biog. C in packaging)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt in der zugehörigen Verpackung (Biog. C in packaging)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.007" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml">
+                <common:shortDescription xml:lang="de">Länge</common:shortDescription>
+                <common:shortDescription xml:lang="en">Length</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

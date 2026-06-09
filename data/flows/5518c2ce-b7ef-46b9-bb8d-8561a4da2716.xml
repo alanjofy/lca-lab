@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>5518c2ce-b7ef-46b9-bb8d-8561a4da2716</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Industrie- und Garagentore - ConDoor Group B.V. - Stahl Paneele</f:baseName>
+                <f:baseName xml:lang="en">Industrial and garage doors - ConDoor Group B.V. - Steel panels</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.6">Türen und Tore</common:class>
+                    <common:class level="2" classId="7.6.01">Stahl</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Industrial and garage doors - ConDoor Group B.V. - Steel panels</mm:Name>
+                            <mm:PropertyData property="pr2">
+<mm:Data format="float">19.13</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr4">
+<mm:Data format="float">0.04</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr2">
+                            <mm:Name>grammage</mm:Name>
+                            <mm:Units name="kg/m^2" description="kilograms per square metre">
+<mm:Unit>
+    <mm:Name>kg/m^2</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr4">
+                            <mm:Name>layer thickness</mm:Name>
+                            <mm:Units name="m" description="metres">
+<mm:Unit>
+    <mm:Name>m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="be6b2041-1250-4d88-b2aa-9fc84b95d718" version="00.00.002" xml:lang="">
+                    <common:shortDescription xml:lang="de">ConDoor Group B.V.</common:shortDescription>
+                    <common:shortDescription xml:lang="en">ConDoor Group B.V.</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="4afa709a-89f8-42c8-b894-f6c4446608d8" version="00.00.002" xml:lang="">
+                    <common:shortDescription xml:lang="de">EPD Industrie- und Garagentore - ConDoor Group B.V.</common:shortDescription>
+                    <common:shortDescription xml:lang="en">EPD industrial and garage doors - ConDoor Group B.V.</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2026-01-09T10:59:36.089+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>01.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.001">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in accompanying packaging (Biog. C in packaging)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt in der zugehörigen Verpackung (Biog. C in packaging)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.9</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.00.003" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/62e503ce-544a-4599-b2ad-bcea15a7bf20.xml">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

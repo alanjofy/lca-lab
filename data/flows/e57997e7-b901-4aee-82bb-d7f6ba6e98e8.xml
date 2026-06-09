@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet version="1.0" href="../../stylesheets/flow2html.xsl" type="text/xsl"?>
+<flowDataSet xmlns="http://lca.jrc.it/ILCD/Flow" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://lca.jrc.it/ILCD/Flow ../../schemas/ILCD_FlowDataSet.xsd" locations="../ILCDLocations.xml" version="1.1" xmlns:mm="http://www.matml.org/">
+  <flowInformation>
+    <dataSetInformation>
+      <common:UUID>e57997e7-b901-4aee-82bb-d7f6ba6e98e8</common:UUID>
+      <name>
+        <baseName xml:lang="en">Oil tank PEHD 1500 l, piece</baseName>
+        <baseName xml:lang="de">Oil tank PEHD 1500 l, piece</baseName>
+      </name>
+      <classificationInformation>
+        <common:elementaryFlowCategorization name="GaBiFlowCategorization" categories="../GaBiCategories.xml">
+          <common:category level="0" catId="4a938ffe-59f7-4b32-a12f-cb240e413585">Valuable substances</common:category>
+          <common:category level="1" catId="1a2515e3-7bbc-45f7-bf6b-22eff1dffcf3">Systems</common:category>
+          <common:category level="2" catId="53362c09-903c-4416-b3b5-c696e2481c42">Assemblies</common:category>
+          <common:category level="3" catId="5d04bcd8-01af-43ad-a016-0d2e073f8b8d">Other home appliances</common:category>
+        </common:elementaryFlowCategorization>
+        <common:classification name="GaBiCategories" classes="../GaBiCategories.xml">
+          <common:class level="0" classId="4a938ffe-59f7-4b32-a12f-cb240e413585">Valuable substances</common:class>
+          <common:class level="1" classId="1a2515e3-7bbc-45f7-bf6b-22eff1dffcf3">Systems</common:class>
+          <common:class level="2" classId="53362c09-903c-4416-b3b5-c696e2481c42">Assemblies</common:class>
+          <common:class level="3" classId="5d04bcd8-01af-43ad-a016-0d2e073f8b8d">Other home appliances</common:class>
+        </common:classification>
+      </classificationInformation>
+      <common:other xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.matml.org/ ../../schemas/matml31.xsd">
+        <mm:MatML_Doc xmlns:mm="http://www.matml.org/">
+          <mm:Material>
+            <mm:BulkDetails>
+              <mm:Name>Oil tank PEHD 1500 l, piece</mm:Name>
+              <mm:PropertyData property="pr1">
+                <mm:Data format="float">83.5</mm:Data>
+              </mm:PropertyData>
+            </mm:BulkDetails>
+          </mm:Material>
+          <mm:Metadata>
+            <mm:PropertyDetails id="pr1">
+              <mm:Name>weight per piece</mm:Name>
+              <mm:Units name="kg">
+                <mm:Unit power="1">
+                  <mm:Name>kg</mm:Name>
+                </mm:Unit>
+              </mm:Units>
+            </mm:PropertyDetails>
+          </mm:Metadata>
+        </mm:MatML_Doc>
+      </common:other>
+    </dataSetInformation>
+    <quantitativeReference>
+      <referenceToReferenceFlowProperty>0</referenceToReferenceFlowProperty>
+    </quantitativeReference>
+  </flowInformation>
+  <modellingAndValidation>
+    <LCIMethod>
+      <typeOfDataSet>Product flow</typeOfDataSet>
+    </LCIMethod>
+    <complianceDeclarations>
+      <compliance>
+        <common:referenceToComplianceSystem refObjectId="d4aa3ec7-b1d7-4a4a-a6cb-37af88dcc902" version="00.01.000" type="source data set" uri="../sources/d4aa3ec7-b1d7-4a4a-a6cb-37af88dcc902.xml">
+          <common:shortDescription xml:lang="de">EN 15804+A2 (EF 3.1)</common:shortDescription>
+          <common:shortDescription xml:lang="en">EN 15804+A2 (EF 3.1)</common:shortDescription>
+        </common:referenceToComplianceSystem>
+        <common:approvalOfOverallCompliance>Fully compliant</common:approvalOfOverallCompliance>
+      </compliance>
+    </complianceDeclarations>
+  </modellingAndValidation>
+  <administrativeInformation>
+    <dataEntryBy>
+      <common:timeStamp>2024-06-05T12:05:59+01:00</common:timeStamp>
+      <common:referenceToDataSetFormat refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" version="01.00.000" type="source data set" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+        <common:shortDescription xml:lang="de">ILCD format 1.1</common:shortDescription>
+        <common:shortDescription xml:lang="en">ILCD format 1.1</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToDataSetFormat refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" version="00.01.000" type="source data set" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+        <common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+        <common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+      </common:referenceToDataSetFormat>
+    </dataEntryBy>
+    <publicationAndOwnership>
+      <common:dataSetVersion>24.01.000</common:dataSetVersion>
+    </publicationAndOwnership>
+  </administrativeInformation>
+  <flowProperties>
+    <flowProperty dataSetInternalID="0">
+      <referenceToFlowPropertyDataSet refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="02.00.000" type="flow property data set" uri="../flowproperties/01846770-4cfe-4a25-8ad9-919d8d378345.xml">
+        <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+      </referenceToFlowPropertyDataSet>
+      <meanValue>1</meanValue>
+    </flowProperty>
+    <flowProperty dataSetInternalID="1">
+      <referenceToFlowPropertyDataSet refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="02.00.000" type="flow property data set" uri="../flowproperties/93a60a56-a3c8-11da-a746-0800200b9a66.xml">
+        <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+        <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+      </referenceToFlowPropertyDataSet>
+      <meanValue>83.25</meanValue>
+      <relativeStandardDeviation95In>0.000</relativeStandardDeviation95In>
+    </flowProperty>
+  </flowProperties>
+</flowDataSet>

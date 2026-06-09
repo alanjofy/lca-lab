@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>5d1df28d-a237-40ae-807a-dd084c36c93f</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">NEODUR HE 3 green </f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.1">Bindemittel</common:class>
+                    <common:class level="2" classId="1.1.01">Zement</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">NEODUR HE 3 green is a ready to use cementitious dry mortar for the production of industrial floors in dry-shake method according to DIN EN 13813 on the basis of KORODUR hard aggregates according to DIN 1100 (Group A) based on KORODUR 0/4. For the placing on the market of the product in the European Union/ European Free Trade Association (EU/EFTA) (with the exception of Switzerland) Regulation (EU) No. 305/2011 (Construction Products Regulation: CPR) applies. The product needs a declaration of performance taking into consideration DIN EN 13813:2003-01, Screed material and floor screeds - Screed materials - Properties and requirements and the CE-marking. For the application and use the respective national provisions apply. NEODUR HE 3 green is sold in 25 kg paper sacks or in 1 t BigBags.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>NEODUR HE 3 green </mat:Name>
+                            <mat:PropertyData property="pr1">
+<mat:Data format="float">1.58</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr1">
+                            <mat:Name>bulk density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="7e52496f-b7f1-4fa2-bb44-247bcde5a7ae" type="contact data set" uri="../contacts/7e52496f-b7f1-4fa2-bb44-247bcde5a7ae" xml:lang="">
+                    <common:shortDescription>KORODUR Westphal Hartbeton GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="598ce053-0688-4cad-8d5a-327875709cdd" type="source data set" uri="../sources/598ce053-0688-4cad-8d5a-327875709cdd" xml:lang="en">
+                    <common:shortDescription>NEODUR HE 3 green EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-10T13:03:49.449+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.009</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

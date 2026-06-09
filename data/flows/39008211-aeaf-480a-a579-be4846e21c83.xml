@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>39008211-aeaf-480a-a579-be4846e21c83</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Machine crushed stone 22-120 mm (Målselv Maskin &amp; Transport AS)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.3">Steine und Elemente</common:class>
+                    <common:class level="2" classId="1.3.08">Naturwerkstein</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Måselv Maskin &amp; Transport AS rock products are produced at the Geisvikskaret Quarry in Narvik municipalitiy. These rocks are derived from gneiss, which is mined and chrushed into the various grain sizes 22-120mm. The final product consists of rocks without any added materials. The crushing and screening process is powered by electricity generated from a diesel-fueled generator. This declaration pertains to one ton (1000 kg) of rock and serves as an Environmental Product Declaration (EPD) specific for the rocks with the dimensions 22-120mm produced at that specific site (Geisvikskaret Quarry in Narvik municipalitiy).</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Machine crushed stone 22-120 mm (Målselv Maskin &amp; Transport AS)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">2630.0</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr8">
+<mm:Data format="float">0.001</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr8">
+                            <mm:Name>conversion factor to 1 kg</mm:Name>
+                            <mm:Units name="-">
+<mm:Unit>
+    <mm:Name>-</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="2ddb5f2d-7c77-4ffa-a249-bc8f40af4e13" version="00.00.002">
+                    <common:shortDescription xml:lang="en">Målselv Maskin &amp; Transport AS</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="b8a86125-9327-4f9f-813f-fa847dff1422" version="00.00.001">
+                    <common:shortDescription xml:lang="en">EPD of Machine crushed stone 22-120 mm</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2026-01-27T08:59:33.200+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1000.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

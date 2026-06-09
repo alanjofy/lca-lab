@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>f4bddad2-3341-4fcb-b3e0-6bcceebe49bf</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Büscher wall (Betonwerk Büscher)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.3">Steine und Elemente</common:class>
+                    <common:class level="2" classId="1.3.05">Betonfertigteile und Betonwaren</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The Büscher wall, approved by the German Institute for Building Technology (DIBt) under the number Z-3.51-2184, is a concrete wall produced out of recycled concrete. It aims to dispense the use of primary raw materials such as gravel and sand and instead relies on recycled building materials such as natural stone substitute. This replacement material consists of mixed construction waste (similar to type 3). The fine portion of the aggregate (&lt;200 mm) can also be substituted. The EPD is created on the basis of the standard thickness for the Büscher-Wall, which is 14cm.  As the wall comes in different thicknesses, a conversion factor can be used on the inputs and results to get the data for the specific differing thicknesses. These are as follows: 14 cm : Standard thickness → factor 1; 12 cm : Lowest thickness → factor 0,8571; 16 cm : Moderate thickness → factor 1,1429; 18 cm : Maximum thickness → factor 1,2857. The product is being distributed as bulk material. </common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Büscher wall (Betonwerk Büscher)</mat:Name>
+                            <mat:PropertyData property="pr4">
+<mat:Data format="float">0.14</mat:Data>
+                            </mat:PropertyData>
+                            <mat:PropertyData property="pr2">
+<mat:Data format="float">300.843</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr4">
+                            <mat:Name>layer thickness</mat:Name>
+                            <mat:Units description="metres" name="m">
+<mat:Unit>
+    <mat:Name>m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                        <mat:PropertyDetails id="pr2">
+                            <mat:Name>grammage</mat:Name>
+                            <mat:Units description="kilograms per square metre" name="kg/m^2">
+<mat:Unit>
+    <mat:Name>kg/m^2</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="f34666dd-86e2-441a-ad59-fc8d2dee7a58" type="contact data set" uri="../contacts/f34666dd-86e2-441a-ad59-fc8d2dee7a58" xml:lang="en">
+                    <common:shortDescription>Betonwerk Büscher GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="30fbeb5b-95b6-49bb-ba10-7e6c02c7dbc7" type="source data set" uri="../sources/30fbeb5b-95b6-49bb-ba10-7e6c02c7dbc7" xml:lang="en">
+                    <common:shortDescription>Büscher wall EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-10-29T11:17:53.027+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.002">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

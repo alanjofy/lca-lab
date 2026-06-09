@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>7acdb69c-7d9b-400a-bbeb-74c352c006d3</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Strohballen</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification>
+                    <common:class level="0" classId="74f77fad-0a12-4cf1-bb26-775dfdae5905">Dämmstoffe</common:class>
+                    <common:class level="1" classId="6da4a82c-0243-4c53-8e8f-cc63ea105ced">Strohdämmung</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de"></common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Strohballen</mm:Name>
+                            <mm:PropertyData property="pr2">
+<mm:Data format="float">100.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr2">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="9828b42f-275d-4651-9853-7abe6183f6b6" version="00.00.002" uri="http://openlca.org/ilcd/resource/contacts/9828b42f-275d-4651-9853-7abe6183f6b6" xml:lang="">
+                    <common:shortDescription xml:lang="en">FASBA e.V.</common:shortDescription>
+                </ns10:referenceToVendor>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-11-18T16:21:34.033+01:00</common:timeStamp>
+            <common:referenceToDataSetFormat type="source data set" refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" version="01.01.000" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40_01.01.000.xml">
+                <common:shortDescription xml:lang="de">ILCD format</common:shortDescription>
+            </common:referenceToDataSetFormat>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.011</common:dataSetVersion>
+            <common:permanentDataSetURI>http://openlca.org/ilcd/resource/flows/7acdb69c-7d9b-400a-bbeb-74c352c006d3</common:permanentDataSetURI>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>100.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

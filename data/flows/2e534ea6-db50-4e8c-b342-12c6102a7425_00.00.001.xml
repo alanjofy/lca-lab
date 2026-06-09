@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>2e534ea6-db50-4e8c-b342-12c6102a7425</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Crane® Spheres 10</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.2">Zuschläge</common:class>
+                    <common:class level="2" classId="1.2.08">Kraftwerksnebenprodukte</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Crane® Spheres 10 is the fine fly ash produced by special processing by KRAHN Chemie's partner company. It is used as a certified additive for the production of cement-bound high-performance building materials. Due to the high fineness and the defined particle sizes, Crane® Spheres 10 can be used to optimise the grading curves in the fine particle range, which on the one hand improves the rheological properties of glues, mortars and concretes and on the other hand increases the packing density of the building materials. Since Crane® Spheres 10 can be processed just as safely as conventional hard coal fly ash, the production of the high-performance building materials is simple and uncomplicated. Crane® Spheres 10 is a fly ash produced by sifting in fineness category S according to EN 450-1 with a defined maximum grain size of 10 μm.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Crane® Spheres 10</mat:Name>
+                            <mat:PropertyData property="pr3">
+<mat:Data format="float">2300.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr3">
+                            <mat:Name>gross density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="18f5950d-00c9-4971-88b4-4b7e8bbd6b19" type="contact data set" uri="../contacts/18f5950d-00c9-4971-88b4-4b7e8bbd6b19" xml:lang="en">
+                    <common:shortDescription>KRAHN Chemie Germany GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="1383f40c-e6c8-4602-be10-d71aa0766cf9" type="source data set" uri="../sources/1383f40c-e6c8-4602-be10-d71aa0766cf9" xml:lang="en">
+                    <common:shortDescription>Crane® Spheres 10 EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-12T05:41:28.952+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1000.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

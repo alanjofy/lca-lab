@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>070f6023-6827-47ae-8a20-d4b3a22c25ab</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Iqona IMT</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="8">Gebäudetechnik</common:class>
+                    <common:class level="1" classId="8.4">Elektro</common:class>
+                    <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The Iqona can be fitted with 3D faceted reflectors (including SSP, SP, MFL, FL, WFL and VWFL reflectors) or with a focusable lens insert. The free-sliding lens makes infinite focus adjustment and the fast adaptation of the beam angle from narrow spotlight to wide-beam floodlight possible. Post-installation adjustments are also easy with the Iqona spot. Iqona surface-mounted luminaires have an infinitely adjustable 360-degree rotation radius and a 110-degree pivot radius (20° up from the horizontal position). They are therefore ideal for the illumination of high decorations above their own power track. The Iqona luminaires also offer excellent cost and energy efficiency. A well-structured scale of available system performance makes it easy to select the perfect product for every application. Snap-in reflector replacement. No bayonet mount, no thread, no tools. The reflector can be rotated after mounting. This is especially practical when using accessories such as the diffuser for oval light cone widening. A 110° pivot range makes the effective staging of areas above the power track possible. Plug-and-play lens optics – all Iqona IM luminaires can be used or retrofitted with an infinitely adjustable lens optic. The clearly focused light from the lens can be adjusted from spot to flood. The significantly reduced light scatter compared to the reflector creates clear contrasts and enables the creation of new lighting moods. The Iqona IMT consists mainly of the following materials: Aluminium (81%), Plastics (12%), Cables (2%), Electronic connector (2%), Steel (2%). Iqona IMT facts: LED technology, Tool-free mounting with adapter for a 3-phase track, Floor and wall mounting not admissible, Rotates and pivots (360°/110°), Including SSP, SP, MFL, FL, WFL or VWFL reflector, or focusable lens insert from SP to FL, Including power module, DALI or Casambi lighting control system on request, Colours: white, anthracite, silver (on request). Iqona IMT sustainability: Completely sustainable packaging, Made of 100% recycled aluminium, 100% recyclable luminaire in accordance with the WEEE Directive (Directive 2012/19/EU on waste electrical and electronic equipment), Designed in accordance with the Ecodesign Regulation (2019/2020/EU), High LED lifespan through efficient thermal management, Return of light – significant reduction of connected load through targeted light guidance. Data sheets and further information about the Iqona IMT can be found on the product pages of our website www.ansorg.com.</common:generalComment>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="05a84b57-b556-4ca2-9638-f1a33750a1e0" type="contact data set" uri="../contacts/05a84b57-b556-4ca2-9638-f1a33750a1e0" xml:lang="">
+                    <common:shortDescription>Ansorg GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="cd2ce8ee-832d-455f-b89d-51d03b99eaea" type="source data set" uri="../sources/cd2ce8ee-832d-455f-b89d-51d03b99eaea" xml:lang="">
+                    <common:shortDescription>Iqona IMT EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-08-13T12:12:35.902+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.001">
+                <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+                <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.5</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

@@ -1,0 +1,904 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet version="1.0" href="../../stylesheets/epd2html.xsl" type="text/xsl"?>
+<processDataSet xmlns="http://lca.jrc.it/ILCD/Process" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:epd2="http://www.indata.network/EPD/2019" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://lca.jrc.it/ILCD/Process ../../schemas/EPD_DataSet.xsd" locations="../ILCDLocations.xml" epd2:epd-version="1.2" version="1.1">
+  <processInformation>
+    <dataSetInformation>
+      <common:UUID>9b619143-9ea3-4573-9839-b6ebd75c71a1</common:UUID>
+      <name>
+        <baseName xml:lang="en">Foam concrete insulation boards</baseName>
+        <baseName xml:lang="de">Schaumbeton Dämmplatten</baseName>
+      </name>
+      <classificationInformation>
+        <common:classification name="oekobau.dat">
+          <common:class level="0" classId="2">Dämmstoffe</common:class>
+          <common:class level="1" classId="2.27">Schaumbeton</common:class>
+          <common:class level="2" classId="2.27.01">Schaumbeton Dämmplatten</common:class>
+        </common:classification>
+      </classificationInformation>
+      <common:generalComment xml:lang="de">Dieser Datensatz wurde nach dem European Standard EN 15804+A2 für Nachhaltiges Bauen modelliert. Ergebnisse werden in Modulen abgebildet, die den strukturierten Ausdruck von Ergebnissen über den gesamten Lebenszyklus zulassen.</common:generalComment>
+      <common:other>
+	  	  <epd:scenarios>
+			<epd:scenario epd:default="true" epd:name="S1">
+			<epd:description xml:lang="de">Stoffliches Recycling als Füllstoff in der Schaumbetonherstellung</epd:description>
+			<epd:description xml:lang="en">Material recycling as filler in foamed concrete production</epd:description>
+			</epd:scenario>
+			<epd:scenario epd:name="S2">
+			<epd:description xml:lang="de">Stoffliches Recycling als Verfüllmaterial</epd:description>
+			<epd:description xml:lang="en">Material recycling as backfill material</epd:description>
+			</epd:scenario>
+		</epd:scenarios>
+        <epd:safetyMargins>
+          <epd:margins>0</epd:margins>
+          <epd:description xml:lang="en"></epd:description>
+          <epd:description xml:lang="de"></epd:description>
+        </epd:safetyMargins>
+      </common:other>
+    </dataSetInformation>
+    <quantitativeReference type="Reference flow(s)">
+      <referenceToReferenceFlow>100475</referenceToReferenceFlow>
+    </quantitativeReference>
+    <time>
+      <common:referenceYear>2023</common:referenceYear>
+      <common:dataSetValidUntil>2026</common:dataSetValidUntil>
+      <common:timeRepresentativenessDescription xml:lang="en">Annual average</common:timeRepresentativenessDescription>
+      <common:timeRepresentativenessDescription xml:lang="de">Jährlicher Durchschnitt</common:timeRepresentativenessDescription>
+    </time>
+    <geography>
+      <locationOfOperationSupplyOrProduction location="DE">
+        <descriptionOfRestrictions xml:lang="en">The data set represents the country specific situation in Germany, focusing on the main technologies, the region specific characteristics and / or import statistics.</descriptionOfRestrictions>
+        <descriptionOfRestrictions xml:lang="de">Der Datensatz bildet die länderspezifische Situation in Deutschland ab. Dabei werden Haupttechnologien, spezifische regionale Charakteristiken und ggf. Importstatistiken berücksichtigt.</descriptionOfRestrictions>
+      </locationOfOperationSupplyOrProduction>
+    </geography>
+    <technology>
+      <technologyDescriptionAndIncludedProcesses xml:lang="en">Cement foam is a highly porous artificial stone with low compressive strength and good insulating properties, which is formed from a mixture of binders, fillers and water repellent. In the production process, the dry mortar (compound) is mixed with water and hydrogen peroxide. After the foaming process, natural curing/drying takes place. This is followed by cutting to the finished product.
+
+
+
+Description of the life cycle stages modeled:
+
+Modules A1-A3: Cement foam is produced from a mixture (compound) consisting of calcium- sulfo-aluminate cement (30-40 wt.%), calcined kaolin (15-25 wt.%), fly ash (15-25 wt.%), stabilizers (5-15 wt.%), gypsum (5-10 wt.%) mineral fillers (0-10 wt.%) and auxiliary materials (&lt;1 wt.% each).
+The production of cement and calcined kaolin dominates the life cycle assessment .
+
+
+Module A4: A truck transport to the construction site at a distance of 100 kilometers was considered. The transport distance can be adjusted at the building level if necessary.
+
+Module A5: Emissions from thermal packaging treatment.
+
+Module C1: For dismantling, manual dismantling (load-free) was assumed.
+
+Module C2: 50 km (truck, 40 tons EURO6) were assumed for transport to the construction waste processing plant.
+
+Module C3/1 (material recycling as filler in foamed concrete production): average expenses for sorting/crushing were assumed. Furthermore, a waste loss of 3% was assumed. Landfilling of the losses (module C4) was neglected (cut-off criterion).
+
+Module C3/2 (material recycling as backfill material): as module C3/1.
+
+Module D/1: credits for net flow quantity (foamed concrete minus losses and minus unloaded materials, here fly ash) by substitution of calcined kaolin and limestone powder.
+
+Module D/2: Credits for net flow quantity (foamed concrete minus losses and minus unloaded materials, here fly ash) by substitution of natural rock as fill material.</technologyDescriptionAndIncludedProcesses>
+      <technologyDescriptionAndIncludedProcesses xml:lang="de">Zementschaum ist ein hoch poröser künstlicher Stein mit geringer Druckfestigkeit und guten Dämmeigenschaften, der aus einem Gemisch von Bindemitteln, Füllstoffen und Hydrophobierungsmittel entsteht. In der Herstellung wird der trockene Mörtel (Compound) mit Wasser und Wasserstoffperoxid gemischt. Nach dem Schäumprozess erfolgt die natürliche Aushärtung/Trocknung. Anschließend erfolgt der Zuschnitt zum fertigen Produkt.
+
+
+
+Beschreibung der modellierten Lebenszyklusphasen:
+
+Module A1-A3: Zementschaum wird aus einem Gemisch (Compound) bestehend aus  Calcium-Sulfo-Aluminat Zement (30-40 M.%), kalziniertem Kaolin (15-25 M.%), Flugasche (15-25 M.%), Stabilisierern (5-15 M.%), Gips (5-10 M.%) Mineralischen Füllstoffen (0-10 M.%) und Hilftsstoffen (je &lt;1 M.%).
+Die Herstellung von Zement und kalziniertem Kaolin dominiert dabei die Ökobilanz .
+
+
+Modul A4: Ein LKW-Transport zur Baustelle bei einer Entfernung von 100 Kilometern wurde berücksichtigt. Die Transportentfernung kann auf Gebäudeebene, falls erforderlich, angepasst werden.
+Modul A5: Emissionen aus thermischer Verpackungsbehandlung.
+
+Modul C1: Für den Rückbau wurde ein manueller Rückbau (lastenfrei) angesetzt.
+
+Modul C2: Für den Transport zur Bauschuttaufbereitung wurden 50 km (LKW, 40 Tonnen EURO6) angesetzt.
+
+Modul C3/1 (stoffliches Recycling als Füllstoff in der Schaumbetonherstellung): es wurden  durchschnittliche Aufwendungen für Sortierung/Zerkleinerung angesetzt. Weiterhin wurde von einem Verlust von 3% ausgegangen. Die Deponierung der Verluste (Modul C4) wurde vernachlässigt (Abschneidekriterium).
+
+Modul C3/2 (stoffliches Recycling als Verfüllmaterial): wie Modul C3/1.
+
+Modul D/1: Gutschriften für die Nettoflussmenge (Schaumbeton abzüglich Verluste und abzüglich lastenfreier Materialien, hier Flugasche) durch Substitution von kalziniertem Kaolin und Kalksteinmehl.
+
+Modul D/2: Gutschriften für die Nettoflussmenge (Schaumbeton abzüglich Verluste und abzüglich lastenfreier Materialien, hier Flugasche) durch Substitution von natürlichem Gestein als Auffüllmaterial.</technologyDescriptionAndIncludedProcesses>
+      <technologicalApplicability xml:lang="en">Cement foam boards are used as an insulating material both for exterior and interior insulation. The material must be protected from weathering. Due to the low compressive strength of ~ 25 kPa, use is only possible in statically non-loaded applications (e.g. exterior wall). Use as part of a thermal insulation composite system is possible.</technologicalApplicability>
+      <technologicalApplicability xml:lang="de">Zementschaum Platten werden als Dämmstoff sowohl als Aussen- als auch als Innendämmung eingesetzt. Das Material ist vor Witterung zu schützen. Aufgrund der geringen Druckfestigkeit von ~ 25 kPa ist die Verwendung nur in statisch nicht belasteten Anwendungen möglich (z.B. Aussenwand). Die Verwendung als Teil eines Wärmedämmverbundsystems ist möglich.</technologicalApplicability>
+    </technology>
+  </processInformation>
+  <modellingAndValidation>
+    <LCIMethodAndAllocation>
+      <typeOfDataSet>EPD</typeOfDataSet>
+      <common:other>
+        <epd:subType>generic dataset</epd:subType>
+      </common:other>
+    </LCIMethodAndAllocation>
+    <dataSourcesTreatmentAndRepresentativeness>
+      <referenceToDataSource refObjectId="e3bd9bbf-2c3c-42aa-8892-fd13f1065ca5" version="24.01.000" type="source data set" uri="../sources/e3bd9bbf-2c3c-42aa-8892-fd13f1065ca5.xml">
+        <common:shortDescription xml:lang="en">Documentation of data quality management</common:shortDescription>
+      </referenceToDataSource>
+      <referenceToDataSource refObjectId="1cece811-7501-44d4-8067-9259bd5cb835" version="00.01.000" type="source data set" uri="../sources/1cece811-7501-44d4-8067-9259bd5cb835.xml">
+        <common:shortDescription xml:lang="en">GaBi Database Edition 2021, CUP2021.01</common:shortDescription>
+      </referenceToDataSource>
+      <referenceToDataSource refObjectId="28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a" version="00.03.002" type="source data set" uri="../sources/28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a.xml">
+        <common:shortDescription xml:lang="en">Sphera Managed LCA Content Databases (all versions)</common:shortDescription>
+      </referenceToDataSource>
+      <useAdviceForDataSet xml:lang="en">This data set refers to the production of 1m³ foam concrete insulation board. The density is 80 kg/m³ with a thermal conductivity of ~ 0.038 W/(mK). The data set can be scaled linearly (over mass) for estimating other densities between 75 and 85 kg/m³.
+
+
+
+The data set can only be used for the calculation of chemically foamed cement foam.
+
+
+
+Information from a manufacturing company (primary data) was used for the modeling, both in terms of recipe and manufacturing efforts. 
+
+
+
+Estimates and assumptions:
+
+The main binder is calcium- sulfo- aluminate cement (CSA cement). In the absence of a specific background data set, CEM I was used as an estimate for CSA cement. A conservative estimate can be assumed here, since lower burning temperatures are required for CSA cement compared with CEM I. Gross emissions were used for cement clinker (i.e., including emissions from the use of secondary fuels).
+
+
+
+Carbonation:
+
+Measured values from a manufacturing company were used to determine carbonation rates. Based on the measured values, the carbonation rates were set as follows: 40% in the manufacturing phase, 50% in the use phase (total carbonation 90%). The chemical characteristics of CSA were used to calculate CO2 sequestration. A maximum carbonation potential of 0.1255 kg CO2/kg CSA cement was determined stoichiometrically.
+
+
+
+Overall, a very good representativeness can be assumed under life cycle assessment conservative boundary conditions.</useAdviceForDataSet>
+      <useAdviceForDataSet xml:lang="de">Dieser Datensatz bezieht sich auf die Herstellung von 1m³ Schaumbeton Dämmplatte. Die Rohdichte beträgt 80 kg/m³ bei einer Wärmeleitfähigkeit von ~ 0,038 W/(mK). Der Datensatz kann für die Abschätzung anderer Rohdichten zwischen 75 und 85 kg/m³ näherungsweise linear (über die Masse) skaliert werden.
+
+
+
+Der Datensatz kann nur für die Berechnung von chemisch geschäumten Zementschaum verwendet werden.
+
+
+
+Für die Modellierung wurden Informationen einer Herstellfirma (Primärdaten) sowohl in Bezug auf die Rezeptur als auch für die Herstellungsaufwendungen zugrunde gelegt. 
+
+
+
+Abschätzungen und Annahmen:
+
+Hauptbindemittel ist Calcium-Sulfo-Aluminat Zement (CSA-Zement). In Ermangelung eines entsprechenden Hintergrunddatensatzes wurde CEM I als Abschätzung für CSA-Zement verwendet. Es kann hierbei von einer konservativen Abschätzung ausgegangen werden, da für CSA-Zement niedrigere Brenntemperaturen im Vergleich zu CEM I benötigt werden. Für den Zementklinker wurden die Bruttoemissionen angesetzt (also inklusive Emissionen aus der Verwendung von Sekundärbrennstoffen).
+
+
+
+Karbonatisierung:
+Für die Festlegung der Karbonatisierungsraten wurden Messwerte einer Herstellfirma verwendet. Die Karbonatisierungsraten wurden anhand der gemessenen Werte wie folgt festgelegt: 40% in der Herstellungsphase, 50% in der Nutzungsphase (Gesamtkarbonatisierung 90%). Zur Berechnung der CO2 Einbindung wurden die chemischen Charakteristika von CSA zugrunde gelegt. Es wurde ein maximales Karbonatisierungspotential von 0,1255 kg CO2/ kg CSA-Zement stöchiometrisch ermittelt.
+
+
+
+Insgesamt kann von einer sehr guten Repräsentativität unter ökobilanziell konservativen Randbedingungen ausgegangen werden.</useAdviceForDataSet>
+    </dataSourcesTreatmentAndRepresentativeness>
+    <validation>
+      <review type="Dependent internal review">
+        <common:referenceToNameOfReviewerAndInstitution refObjectId="d7fa0337-f279-430d-becf-7f3111a85010" version="24.01.000" type="contact data set" uri="../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml">
+          <common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+        </common:referenceToNameOfReviewerAndInstitution>
+      </review>
+      <review type="Independent external review">
+        <common:referenceToNameOfReviewerAndInstitution refObjectId="8f1306f0-7b83-4f36-a537-aa83f0498266" version="24.01.000" type="contact data set" uri="../contacts/8f1306f0-7b83-4f36-a537-aa83f0498266.xml">
+          <common:shortDescription xml:lang="en">Sphera Product Sustainability user forum</common:shortDescription>
+        </common:referenceToNameOfReviewerAndInstitution>
+      </review>
+    </validation>
+    <complianceDeclarations>
+      <compliance>
+       <common:referenceToComplianceSystem refObjectId="d4aa3ec7-b1d7-4a4a-a6cb-37af88dcc902" version="00.01.000" type="source data set" uri="../sources/d4aa3ec7-b1d7-4a4a-a6cb-37af88dcc902.xml">
+          <common:shortDescription xml:lang="de">EN 15804+A2 (EF 3.1)</common:shortDescription>
+          <common:shortDescription xml:lang="en">EN 15804+A2 (EF 3.1)</common:shortDescription>
+       </common:referenceToComplianceSystem>
+        <common:approvalOfOverallCompliance>Fully compliant</common:approvalOfOverallCompliance>
+      </compliance>
+    </complianceDeclarations>
+  </modellingAndValidation>
+  <administrativeInformation>
+    <dataGenerator>
+      <common:referenceToPersonOrEntityGeneratingTheDataSet refObjectId="d7fa0337-f279-430d-becf-7f3111a85010" version="24.01.000" type="contact data set" uri="../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml">
+        <common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+      </common:referenceToPersonOrEntityGeneratingTheDataSet>
+    </dataGenerator>
+    <dataEntryBy>
+      <common:timeStamp>2024-09-18T15:06:31+01:00</common:timeStamp>
+      <common:referenceToDataSetFormat refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" version="01.00.000" type="source data set" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+        <common:shortDescription xml:lang="de">ILCD format 1.1</common:shortDescription>
+        <common:shortDescription xml:lang="en">ILCD format 1.1</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToDataSetFormat refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" version="00.01.000" type="source data set" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+        <common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+        <common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToPersonOrEntityEnteringTheData refObjectId="d7fa0337-f279-430d-becf-7f3111a85010" version="24.01.000" type="contact data set" uri="../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml">
+        <common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+      </common:referenceToPersonOrEntityEnteringTheData>
+    </dataEntryBy>
+    <publicationAndOwnership>
+      <common:dataSetVersion>20.24.090</common:dataSetVersion>
+      <common:referenceToPrecedingDataSetVersion refObjectId="37532578-b1c0-4ed6-b209-5b4cb1b15729" type="process data set" uri="https://www.oekobaudat.de/OEKOBAU.DAT/resource/processes/37532578-b1c0-4ed6-b209-5b4cb1b15729?version=20.23.050">
+        <common:shortDescription xml:lang="en">Foam concrete insulation boards</common:shortDescription>
+      </common:referenceToPrecedingDataSetVersion>
+      <common:referenceToRegistrationAuthority refObjectId="d7fa0337-f279-430d-becf-7f3111a85010" version="24.01.000" type="contact data set" uri="../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml">
+        <common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+      </common:referenceToRegistrationAuthority>
+      <common:referenceToOwnershipOfDataSet refObjectId="d7fa0337-f279-430d-becf-7f3111a85010" version="24.01.000" type="contact data set" uri="../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml">
+        <common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+      </common:referenceToOwnershipOfDataSet>
+      <common:copyright>true</common:copyright>
+      <common:licenseType>Free of charge for all users and uses</common:licenseType>
+      <common:accessRestrictions xml:lang="en">The license conditions as stated on https://www.oekobaudat.de/apply.</common:accessRestrictions>
+      <common:accessRestrictions xml:lang="de">Es gelten die Lizenzbedingungen wie sie auf https://www.oekobaudat.de/ genannt sind.</common:accessRestrictions>
+      <common:other>
+        <epd2:referenceToPublisher refObjectId="f11651e0-7877-11e3-981f-0800200c9a66" version="00.01.000" type="contact data set" uri="../contacts/f11651e0-7877-11e3-981f-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">BBSR</common:shortDescription>
+        </epd2:referenceToPublisher>
+      </common:other>
+    </publicationAndOwnership>
+  </administrativeInformation>
+  <exchanges>
+    <exchange dataSetInternalID="100475">
+      <referenceToFlowDataSet refObjectId="76a1bfad-30aa-4bae-b01d-dff3f72a4c5c" version="24.01.000" type="flow data set" uri="../flows/76a1bfad-30aa-4bae-b01d-dff3f72a4c5c.xml">
+        <common:shortDescription xml:lang="en">Foam concrete insulation boards</common:shortDescription>
+        <common:shortDescription xml:lang="de">Schaumbeton Dämmplatten</common:shortDescription>
+      </referenceToFlowDataSet>
+      <meanAmount>1</meanAmount>
+    </exchange>
+    <exchange dataSetInternalID="100476">
+      <referenceToFlowDataSet refObjectId="20f32be5-0398-4288-9b6d-accddd195317" version="24.01.000" type="flow data set" uri="../flows/20f32be5-0398-4288-9b6d-accddd195317.xml">
+        <common:shortDescription xml:lang="en">Use of renewable primary energy as energy carrier (PERE)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Erneuerbare Primärenergie als Energieträger (PERE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">120.703117103339</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">1.17929832473273</epd:amount>
+        <epd:amount epd:module="A5">52.2631062636131</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.827610626777204</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.428110961660389</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.428110961660389</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-48.2691627335427</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.964297267337683</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100477">
+      <referenceToFlowDataSet refObjectId="fb3ec0de-548d-4508-aea5-00b73bf6f702" version="24.01.000" type="flow data set" uri="../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702.xml">
+        <common:shortDescription xml:lang="en">Use of renewable primary energy resources used as raw materials (PERM)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Erneuerbare Primärenergie zur stofflichen Nutzung (PERM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">51.66</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">-51.66</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100478">
+      <referenceToFlowDataSet refObjectId="53f97275-fa8a-4cdd-9024-65936002acd0" version="24.01.000" type="flow data set" uri="../flows/53f97275-fa8a-4cdd-9024-65936002acd0.xml">
+        <common:shortDescription xml:lang="en">Total use of renewable primary energy (PERT)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Total erneuerbare Primärenergie (PERT)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">172.363117103339</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">1.17929832473273</epd:amount>
+        <epd:amount epd:module="A5">0.603106263613128</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.827610626777204</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.428110961660389</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.428110961660389</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-48.2691627335427</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.964297267337683</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100479">
+      <referenceToFlowDataSet refObjectId="ac857178-2b45-46ec-892a-a9a4332f0372" version="24.01.000" type="flow data set" uri="../flows/ac857178-2b45-46ec-892a-a9a4332f0372.xml">
+        <common:shortDescription xml:lang="en">Use of non renewable primary energy as energy carrier (PENRE)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie als Energieträger (PENRE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">506.66329749011</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">10.8664235457874</epd:amount>
+        <epd:amount epd:module="A5">71.0807290672969</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">7.62586311957486</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">18.9635766077292</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">18.9635766077292</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-531.79113883263</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-84.1578362944181</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100480">
+      <referenceToFlowDataSet refObjectId="1421caa0-679d-4bf4-b282-0eb850ccae27" version="24.01.000" type="flow data set" uri="../flows/1421caa0-679d-4bf4-b282-0eb850ccae27.xml">
+        <common:shortDescription xml:lang="en">Use of non renewable primary energy resources used as raw materials (PENRM)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie zur stofflichen Nutzung (PENRM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">83.95</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">-69</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">-14.95</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">-14.95</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100481">
+      <referenceToFlowDataSet refObjectId="06159210-646b-4c8d-8583-da9b3b95a6c1" version="24.01.000" type="flow data set" uri="../flows/06159210-646b-4c8d-8583-da9b3b95a6c1.xml">
+        <common:shortDescription xml:lang="en">Total use of non renewable primary energy resource (PENRT)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Total nicht-erneuerbare Primärenergie (PENRT)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">590.61329749011</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">10.8664235457874</epd:amount>
+        <epd:amount epd:module="A5">2.08072906729689</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">7.62586311957486</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">4.01357660772922</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">4.01357660772922</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-531.79113883263</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-84.1578362944181</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100482">
+      <referenceToFlowDataSet refObjectId="c6a1f35f-2d09-4f54-8dfb-97e502e1ce92" version="24.01.000" type="flow data set" uri="../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92.xml">
+        <common:shortDescription xml:lang="en">Use of secondary material (SM)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Einsatz von Sekundärstoffen (SM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">14.3</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">63.304898157129</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">63.304898157129</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100483">
+      <referenceToFlowDataSet refObjectId="64333088-a55f-4aa2-9a31-c10b07816787" version="24.01.000" type="flow data set" uri="../flows/64333088-a55f-4aa2-9a31-c10b07816787.xml">
+        <common:shortDescription xml:lang="en">Use of renewable secondary fuels (SF)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Erneuerbare Sekundärbrennstoffe (SF)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100484">
+      <referenceToFlowDataSet refObjectId="89def144-d39a-4287-b86f-efde453ddcb2" version="24.01.000" type="flow data set" uri="../flows/89def144-d39a-4287-b86f-efde453ddcb2.xml">
+        <common:shortDescription xml:lang="en">Use of non renewable secondary fuels (NRSF)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Nicht erneuerbare Sekundärbrennstoffe (NRSF)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100485">
+      <referenceToFlowDataSet refObjectId="3cf952c8-f3a4-461d-8c96-96456ca62246" version="24.01.000" type="flow data set" uri="../flows/3cf952c8-f3a4-461d-8c96-96456ca62246.xml">
+        <common:shortDescription xml:lang="en">Net use of fresh water (FW)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Nettoeinsatz von Süßwasserressourcen (FW)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.111509113111968</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-12da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-12da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">m3</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0.00112128073111383</epd:amount>
+        <epd:amount epd:module="A5">0.0248352158670642</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.000786894909632515</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.00119583929333597</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.00119583929333597</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.0262711470542333</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00730879684648684</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100486">
+      <referenceToFlowDataSet refObjectId="430f9e0f-59b2-46a0-8e0d-55e0e84948fc" version="24.01.000" type="flow data set" uri="../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc.xml">
+        <common:shortDescription xml:lang="en">Hazardous waste disposed (HWD)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Gefährlicher Abfall zur Deponie (HWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">2.42339173169567E-7</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">4.62825854187249E-10</epd:amount>
+        <epd:amount epd:module="A5">1.30500805948773E-9</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">3.24802967357234E-10</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">5.80734927980988E-10</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">5.80734927980988E-10</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-1.1582199331078E-7</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-2.09770991169225E-9</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100487">
+      <referenceToFlowDataSet refObjectId="b29ef66b-e286-4afa-949f-62f1a7b4d7fa" version="24.01.000" type="flow data set" uri="../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa.xml">
+        <common:shortDescription xml:lang="en">Non harzardous waste disposed (NHWD)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Entsorgter nicht gefährlicher Abfall (NHWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.963759411836328</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0.00179932729768424</epd:amount>
+        <epd:amount epd:module="A5">0.130949084484245</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.00126273595186467</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.00110359676391248</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.00110359676391248</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.501785520915116</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-2.66029483521039</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100488">
+      <referenceToFlowDataSet refObjectId="3449546e-52ad-4b39-b809-9fb77cea8ff6" version="24.01.000" type="flow data set" uri="../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6.xml">
+        <common:shortDescription xml:lang="en">Radioactive waste disposed (RWD)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Entsorgter radioaktiver Abfall (RWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.0101390236414125</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">1.46709685235976E-5</epd:amount>
+        <epd:amount epd:module="A5">9.36390782784366E-5</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">1.02958252382789E-5</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">5.05060681169728E-5</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">5.05060681169728E-5</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.00640882390850828</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00230134861411552</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100489">
+      <referenceToFlowDataSet refObjectId="a2b32f97-3fc7-4af2-b209-525bc6426f33" version="24.01.000" type="flow data set" uri="../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33.xml">
+        <common:shortDescription xml:lang="en">Components for re-use (CRU)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Komponenten für die Wiederverwendung (CRU)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100490">
+      <referenceToFlowDataSet refObjectId="d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae" version="24.01.000" type="flow data set" uri="../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae.xml">
+        <common:shortDescription xml:lang="en">Materials for recycling  (MFR)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Stoffe zum Recycling (MFR)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">77.604898157129</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">77.604898157129</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100491">
+      <referenceToFlowDataSet refObjectId="59a9181c-3aaf-46ee-8b13-2b3723b6e447" version="24.01.000" type="flow data set" uri="../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447.xml">
+        <common:shortDescription xml:lang="en">Materials for energy recovery (MER)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Stoffe für die Energierückgewinnung (MER)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">kg</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">0</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100492">
+      <referenceToFlowDataSet refObjectId="4da0c987-2b76-40d6-9e9e-82a017aaaf29" version="24.01.000" type="flow data set" uri="../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29.xml">
+        <common:shortDescription xml:lang="en">Exported electrical energy (EEE)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Exportierte elektrische Energie (EEE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">16.4763115938855</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="100493">
+      <referenceToFlowDataSet refObjectId="98daf38a-7a79-46d3-9a37-2b7bd0955810" version="24.01.000" type="flow data set" uri="../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810.xml">
+        <common:shortDescription xml:lang="en">Exported thermal energy (EET)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Exportierte thermische Energie (EET)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A4">0</epd:amount>
+        <epd:amount epd:module="A5">33.9792778349417</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">0</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">0</epd:amount>
+      </common:other>
+    </exchange>
+  </exchanges>
+  <LCIAResults>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="a7ea142a-9749-11ed-a8fc-0242ac120002" version="24.01.000" type="LCIA method data set" uri="../lciamethods/a7ea142a-9749-11ed-a8fc-0242ac120002.xml">
+        <common:shortDescription xml:lang="en">Climate change</common:shortDescription>
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - total (GWP-total)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">45.0184799221588</epd:amount>
+        <epd:amount epd:module="A4">0.867955207998032</epd:amount>
+        <epd:amount epd:module="A5">10.3955888674484</epd:amount>
+        <epd:amount epd:module="B1">-1.4809</epd:amount>
+        <epd:amount epd:module="C2">0.609115555106543</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.220044336300083</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.220044336300083</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-36.468016467291</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-6.38539527518134</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" type="unit group data set" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+          <common:shortDescription xml:lang="en">kg CO2 eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="a7ea19c0-9749-11ed-a8fc-0242ac120002" version="24.01.000" type="LCIA method data set" uri="../lciamethods/a7ea19c0-9749-11ed-a8fc-0242ac120002.xml">
+        <common:shortDescription xml:lang="en">Climate change-Fossil</common:shortDescription>
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - fossil (GWP-fossil)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">50.4342166571081</epd:amount>
+        <epd:amount epd:module="A4">0.875202447812175</epd:amount>
+        <epd:amount epd:module="A5">4.80679855683057</epd:amount>
+        <epd:amount epd:module="B1">-1.4809</epd:amount>
+        <epd:amount epd:module="C2">0.614201539339028</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.221022564778821</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.221022564778821</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-36.3457453352509</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-6.38144628538132</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" type="unit group data set" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+          <common:shortDescription xml:lang="en">kg CO2 eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="a7ea186c-9749-11ed-a8fc-0242ac120002" version="24.01.000" type="LCIA method data set" uri="../lciamethods/a7ea186c-9749-11ed-a8fc-0242ac120002.xml">
+        <common:shortDescription xml:lang="en">Climate change-Biogenic</common:shortDescription>
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - biogen (GWP-biogenic)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">-5.48096572451954</epd:amount>
+        <epd:amount epd:module="A4">-0.0232819113584481</epd:amount>
+        <epd:amount epd:module="A5">5.58872256488009</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">-0.0163388320392158</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">-0.00387879052072325</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">-0.00387879052072325</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.113998739262527</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00186159534845792</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" type="unit group data set" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+          <common:shortDescription xml:lang="en">kg CO2 eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="a7ea1ae2-9749-11ed-a8fc-0242ac120002" version="24.01.000" type="LCIA method data set" uri="../lciamethods/a7ea1ae2-9749-11ed-a8fc-0242ac120002.xml">
+        <common:shortDescription xml:lang="en">Climate change-Land use and land use change</common:shortDescription>
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - luluc (GWP-luluc)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.0652289895702646</epd:amount>
+        <epd:amount epd:module="A4">0.0160346715443058</epd:amount>
+        <epd:amount epd:module="A5">6.77457377326395E-5</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.0112528478067304</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.00290056204198602</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.00290056204198602</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.00827239277758452</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00208739445156152</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" type="unit group data set" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+          <common:shortDescription xml:lang="en">kg CO2 eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b5c629d6-def3-11e6-bf01-fe55135034f3" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b5c629d6-def3-11e6-bf01-fe55135034f3.xml">
+        <common:shortDescription xml:lang="en">Depletion potenzial of the stratospheric ozone layer (ODP)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Abbaupotenzial der stratosphärischen Ozonschicht (ODP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">2.08541864408621E-10</epd:amount>
+        <epd:amount epd:module="A4">1.94783037524486E-13</epd:amount>
+        <epd:amount epd:module="A5">1.06485409771667E-12</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">1.36695277514061E-13</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">3.87483530272805E-13</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">3.87483530272805E-13</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-9.85093060495613E-11</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-1.14474455675079E-12</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="d9e957c9-7309-4474-bf3a-7777df6c4e5b" version="25.00.000" type="unit group data set" uri="../unitgroups/d9e957c9-7309-4474-bf3a-7777df6c4e5b.xml">
+          <common:shortDescription xml:lang="en">kg CFC-11 eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b5c611c6-def3-11e6-bf01-fe55135034f3" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b5c611c6-def3-11e6-bf01-fe55135034f3.xml">
+        <common:shortDescription xml:lang="en">Acidifcation potential, Accumulated Exceedance (AP)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Versauerungspotenzial, kumulierte Überschreitung (AP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.0639803204111125</epd:amount>
+        <epd:amount epd:module="A4">0.000938600424434001</epd:amount>
+        <epd:amount epd:module="A5">0.00166003480055341</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.000658693113750691</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.0010735719227899</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.0010735719227899</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.0265897444017949</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00593233971807264</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed" version="00.01.000" type="unit group data set" uri="../unitgroups/42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed.xml">
+          <common:shortDescription xml:lang="en">Mole of H+ eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b53ec18f-7377-4ad3-86eb-cc3f4f276b2b" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b53ec18f-7377-4ad3-86eb-cc3f4f276b2b.xml">
+        <common:shortDescription xml:lang="en">Eutrophication, freshwater</common:shortDescription>
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Süßwasser (EP-freshwater)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">9.03714981760936E-5</epd:amount>
+        <epd:amount epd:module="A4">2.2483219500909E-6</epd:amount>
+        <epd:amount epd:module="A5">2.58246088941253E-7</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">1.57783242737446E-6</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">8.34518310007122E-7</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">8.34518310007122E-7</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-2.38725214748284E-5</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-1.00698065727472E-6</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="0429039d-a61d-4590-ba67-aa4a20a810a1" version="25.00.000" type="unit group data set" uri="../unitgroups/0429039d-a61d-4590-ba67-aa4a20a810a1.xml">
+          <common:shortDescription xml:lang="en">kg P eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b5c619fa-def3-11e6-bf01-fe55135034f3" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b5c619fa-def3-11e6-bf01-fe55135034f3.xml">
+        <common:shortDescription xml:lang="en">Eutrophication marine</common:shortDescription>
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Salzwasser (EP-marine)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.0201046031997423</epd:amount>
+        <epd:amount epd:module="A4">0.000313035001298769</epd:amount>
+        <epd:amount epd:module="A5">0.000389656216498657</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.000219682406219641</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.000494201224183931</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.000494201224183931</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.0109289196777992</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00201136997510335</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="d05bb823-ecdf-4686-8c40-bf1d9257859f" version="00.00.003" type="unit group data set" uri="../unitgroups/d05bb823-ecdf-4686-8c40-bf1d9257859f.xml">
+          <common:shortDescription xml:lang="en">kg N eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b5c614d2-def3-11e6-bf01-fe55135034f3" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b5c614d2-def3-11e6-bf01-fe55135034f3.xml">
+        <common:shortDescription xml:lang="en">Eutrophication, terrestrial</common:shortDescription>
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Land (EP-terrestrial)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.22058399512279</epd:amount>
+        <epd:amount epd:module="A4">0.00389929875324353</epd:amount>
+        <epd:amount epd:module="A5">0.00730221357964445</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.00273645863602395</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.00546428179996371</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.00546428179996371</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.119751949490086</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.0220625780373848</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="71b4d617-0ec9-4d3f-b65e-e438940c2401" version="00.00.003" type="unit group data set" uri="../unitgroups/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml">
+          <common:shortDescription xml:lang="en">Mole of N eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b5c610fe-def3-11e6-bf01-fe55135034f3" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b5c610fe-def3-11e6-bf01-fe55135034f3.xml">
+        <common:shortDescription xml:lang="en">Photochemical Ozone Creation Potential  (POCP)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Bildungspotenzial für troposphärisches Ozon (POCP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">0.0557829018062578</epd:amount>
+        <epd:amount epd:module="A4">0.000885567978537543</epd:amount>
+        <epd:amount epd:module="A5">0.00106928700559433</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.000621475884770194</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.00136756260274536</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.00136756260274536</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.0307429881266078</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.00573653478847543</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="d27c25f8-fbc1-44c6-b47b-4adbae4199c6" version="00.00.003" type="unit group data set" uri="../unitgroups/d27c25f8-fbc1-44c6-b47b-4adbae4199c6.xml">
+          <common:shortDescription xml:lang="en">kg NMVOC eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b2ad6494-c78d-11e6-9d9d-cec0c932ce01" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b2ad6494-c78d-11e6-9d9d-cec0c932ce01.xml">
+        <common:shortDescription xml:lang="en">Eutrophication, terrestrial</common:shortDescription>
+        <common:shortDescription xml:lang="de">Potenzial für die Verknappung abiotischer Ressourcen  nicht fossile Ressourcen (ADPE)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">5.1135517170508E-5</epd:amount>
+        <epd:amount epd:module="A4">1.41112409634742E-7</epd:amount>
+        <epd:amount epd:module="A5">1.0057713227829E-8</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">9.90301837410972E-8</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">2.24857707457988E-7</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">2.24857707457988E-7</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-1.31336538244932E-6</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-7.70110867549044E-8</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4" version="25.00.000" type="unit group data set" uri="../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml">
+          <common:shortDescription xml:lang="en">kg Sb eq.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b2ad6110-c78d-11e6-9d9d-cec0c932ce01" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b2ad6110-c78d-11e6-9d9d-cec0c932ce01.xml">
+        <common:shortDescription xml:lang="en">Resource use, fossils</common:shortDescription>
+        <common:shortDescription xml:lang="de">Potenzial für die Verknappung abiotischer Ressourcen  fossile Brennstoffe (ADPF)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">590.606225677992</epd:amount>
+        <epd:amount epd:module="A4">10.8662353762572</epd:amount>
+        <epd:amount epd:module="A5">2.08070919621844</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">7.62573106553933</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">4.01351742666544</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">4.01351742666544</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-531.78704836175</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-84.1572617366388</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="02.00.000" type="unit group data set" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+          <common:shortDescription xml:lang="en">MJ</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet refObjectId="b2ad66ce-c78d-11e6-9d9d-cec0c932ce01" version="24.01.000" type="LCIA method data set" uri="../lciamethods/b2ad66ce-c78d-11e6-9d9d-cec0c932ce01.xml">
+        <common:shortDescription xml:lang="en">Water use</common:shortDescription>
+        <common:shortDescription xml:lang="de">Wasser-Entzugspotenzial (Benutzer) (WDP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:amount epd:module="A1-A3">1.83535027956712</epd:amount>
+        <epd:amount epd:module="A4">0.00588672714826255</epd:amount>
+        <epd:amount epd:module="A5">1.05773069088361</epd:amount>
+        <epd:amount epd:module="B1">0</epd:amount>
+        <epd:amount epd:module="C2">0.00413120059841015</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S1">0.0410274526587133</epd:amount>
+        <epd:amount epd:module="C3" epd:scenario="S2">0.0410274526587133</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S1">-0.281663080192739</epd:amount>
+        <epd:amount epd:module="D" epd:scenario="S2">-0.0348524347196715</epd:amount>
+        <epd:referenceToUnitGroupDataSet refObjectId="6ae2df01-888e-46c8-b17d-49fa3869b476" version="00.00.003" type="unit group data set" uri="../unitgroups/6ae2df01-888e-46c8-b17d-49fa3869b476.xml">
+          <common:shortDescription xml:lang="en">m³ world equiv.</common:shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+      </common:other>
+    </LCIAResult>
+  </LCIAResults>
+</processDataSet>

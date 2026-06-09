@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>e4db5990-0fd9-4dac-96e2-0c2d9d49b4c0</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Lehmplatte (m³)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="ILCD">
+                    <common:class level="0" classId="6">Materials production</common:class>
+                    <common:class level="1" classId="6.6">Other mineralic materials</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">m³</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Lehmplatte (m³)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">1700.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>1</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="6909b449-2e93-4d46-bd89-92d092596878" uri="../contacts/6909b449-2e93-4d46-bd89-92d092596878" xml:lang="">
+                    <common:shortDescription>Argillatherm GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-12-12T09:44:40.871+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.012</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1700.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

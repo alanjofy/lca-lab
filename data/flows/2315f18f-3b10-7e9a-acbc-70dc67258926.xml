@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+            <?xml-stylesheet version='1.0' href='../../stylesheets/flow2html.xsl' type='text/xsl'?>
+            <flowDataSet xmlns:epd='http://www.iai.kit.edu/EPD/2013' xmlns:common='http://lca.jrc.it/ILCD/Common' xmlns='http://lca.jrc.it/ILCD/Flow' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' version='1.1' locations='../ILCDLocations.xml' xsi:schemaLocation='http://lca.jrc.it/ILCD/Flow ../../schemas/ILCD_FlowDataSet.xsd'>
+              <flowInformation>
+                <dataSetInformation>
+                  <common:UUID>2315f18f-3b10-7e9a-acbc-70dc67258926</common:UUID>
+                  <name>
+                      <baseName xml:lang='en'>DL 200/300</baseName>
+                      <baseName xml:lang='de'>DL 200/300</baseName>
+                  </name>
+                  <classificationInformation>
+                    <common:classification name='OEKOBAU.DAT'>
+                      <common:class level='0' classId='7'>Komponenten von Fenstern und Vorhangfassaden</common:class>
+                      <common:class level='1' classId='7.4'>Beschläge</common:class>
+                      <common:class level='2' classId='7.4.01'>Stahlbeschläge</common:class>
+                    </common:classification>
+                  </classificationInformation>
+                  <common:other xmlns='http://www.matml.org/'>
+                <MatML_Doc>
+                    <Material>
+                        <BulkDetails>
+                            <Name>Material</Name>
+                            <PropertyData property="pr1">
+                                <Data format="float">1.35</Data>
+                            </PropertyData>
+                        </BulkDetails>
+                    </Material>
+                    <Metadata>
+                        <PropertyDetails id="pr1">
+                            <Name>weight per piece</Name>
+                            <Units name="kg" description="kilograms">
+                                <Unit>
+                                    <Name>kg</Name>
+                                </Unit>
+                            </Units>
+                        </PropertyDetails>
+                    </Metadata>
+                </MatML_Doc>
+            </common:other>
+                </dataSetInformation>
+                <quantitativeReference>
+                  <referenceToReferenceFlowProperty>0</referenceToReferenceFlowProperty>
+                </quantitativeReference>
+              </flowInformation>
+              <modellingAndValidation>
+                <LCIMethod>
+                  <typeOfDataSet>Product flow</typeOfDataSet>
+                  <common:other>
+                    <epd:vendorSpecificProduct>true</epd:vendorSpecificProduct>
+                  </common:other>
+                </LCIMethod>
+              </modellingAndValidation>
+              <administrativeInformation>
+                <dataEntryBy>
+                  <common:timeStamp>2024-10-24T12:56:46.5868075+02:00</common:timeStamp>
+                </dataEntryBy>
+                <publicationAndOwnership>
+                  <common:dataSetVersion>00.04.000</common:dataSetVersion>
+                </publicationAndOwnership>
+              </administrativeInformation>
+              <flowProperties>
+                <flowProperty dataSetInternalID='0'>
+                  <referenceToFlowPropertyDataSet refObjectId='01846770-4cfe-4a25-8ad9-919d8d378345'
+                                                  type='flow property data set'
+                                                  uri='../flowproperties/01846770-4cfe-4a25-8ad9-919d8d378345.xml'>
+                    <common:shortDescription xml:lang='en'>Piece</common:shortDescription>
+                  </referenceToFlowPropertyDataSet>
+                  <meanValue>1</meanValue>
+                </flowProperty>
+              </flowProperties>
+            </flowDataSet>
+        

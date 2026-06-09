@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>dac47c61-a1b7-467e-acd1-ac5f092b87fe</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Lochblech aus Aluminium mit Oberflächenveredelung (Dillinger Fabrik Gelochter Bleche GmbH)</f:baseName>
+                <f:baseName xml:lang="en">Perforated aluminum sheet with surface finish (Dillinger Fabrik Gelochter Bleche GmbH)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.3">Aluminium</common:class>
+                    <common:class level="2" classId="4.3.01">Aluminiumbleche</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Die Durchschnitts-EPD bezieht sich auf 1 kg Aluminiumlochblech mit eloxierter dekorativer Oberflächenbeschichtung, oder einer Pulverbeschichtung. Die Produkte unterscheiden sich hierbei alleinig in dem Prozess der Oberflächenbeschichtung. Die sich daraus ergebenden Unterschiede in den Ergebnissen der Ökobilanzierung sind vernachlässigbar. Das in der EPD dargestellte Ergebnis ist das des Aluminiumlochbleches mit eloxierter Oberflächenbeschichtung, da dieses das schlechtere Ergebnis vorgewiesen hat. Das Produkt wird in drei verschiedenen Standorten produziert. Die Produktionsstandorte lauten wie folgt: -Bulgarien, Mezhdunarodno shose Nr. 31, 2210 Dragoman (~5%) -Niederlande, Adriaan-Tripweg 13, 9641 Veendam (~25%) -Deutschland, Franz-Méguin-Straße 20, 66763 Dillingen (~70%) Das Produkt ist für den Innen- und Außenbereich vorgesehen, und kann im Bereich Dach, Wand, Decke, Geländer und Fassade eingesetzt werden. Es handelt sich um ein perforiertes, flach oder dreidimensional, kalt umgeformtes Aluminiumblech, welches anschließend dekorativ veredelt wird.  Der wichtigste Bestandteil von Dillinger Fabrik Gelochter Bleche GmbHs Aluminiumlochblechen mit Eloxierung/Pulverbeschichtung ist Aluminium. Dieses wird in Form von Coils von verschiedenen Herstellern / Händlern geliefert. Nach einer internen Bearbeitung, in welcher das Aluminium gestanzt, geschnitten, gerichtet, genibbelt und gekantet wird, wird es an einen externen Dienstleister versendet, welcher die elektrolytische Oxidation, oder Pulverbeschichtung vornimmt.</common:generalComment>
+            <common:generalComment xml:lang="en">This average EPD refers to 1 kg of perforated aluminium sheet with a decorative finish, achieved either through anodizing or powder coating. The only difference between the products is the surface finish. The resulting variations in the LCA results are negligible. The results shown in this EPD are those of the perforated aluminum sheet with an anodized finish, as this is the one with the worse result. The product is produced at the three following sites: -Bulgaria, Mezhdunarodno shose Nr. 31, 2210 Dragoman (~5%); -Netherlands, Adriaan-Tripweg 13, 9641 Veendam (~25%); -Germany, Franz-Méguin-Straße 20, 66763 Dillingen (~70%). The product is intended for indoor and outdoor use and can be used for roofs, walls, ceilings, railings and facades. It is a perforated, flat or three-dimensional, cold-formed aluminium sheet which is then given a decorative finish. The most important component of Dillinger Fabrik Gelochter Bleche GmbH's anodized/ powder-coated perforated aluminium sheets is aluminium. This is supplied in the form of coils from various manufacturers. After internal processing, in which the aluminium is punched, cut, straightened, nibbled and folded, it is sent to an external service provider for electrolytic oxidation or powder coating.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Perforated aluminum sheet with surface finish (Dillinger Fabrik Gelochter Bleche GmbH)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">2698.9</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="cd54aa66-5b1f-4e55-8c39-5ac3e802c7e8" version="00.00.001">
+                    <common:shortDescription xml:lang="de">Dillinger Fabrik Gelochter Bleche GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="9fd7ef4c-fccf-4fc1-8ac2-c70caedd8847" version="00.00.001">
+                    <common:shortDescription xml:lang="de">Lochblech aus Aluminium mit Oberflächenveredelung (Dillinger Fabrik Gelochter Bleche GmbH) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-02-18T12:06:17.526+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>4546ee92-e547-4779-a546-f3725b962b87</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Kaminsysteme - Schiedel - Edelstahl-Kaminsystem, doppelwandig, 25mm Isolierung</f:baseName>
+                <f:baseName xml:lang="en">Chimney systems - Schiedel - Stainless steel chimney systems, double-walled, 25mm insulation</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="8">Gebäudetechnik</common:class>
+                    <common:class level="1" classId="8.1">Heizung</common:class>
+                    <common:class level="2" classId="8.1.01">Wärmeerzeuger</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Chimney systems - Schiedel - Stainless steel chimney systems, double-walled, 25mm insulation</mm:Name>
+                            <mm:PropertyData property="pr8">
+<mm:Data format="float">180.0</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr6">
+<mm:Data format="float">10.01</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr6">
+                            <mm:Name>linear density</mm:Name>
+                            <mm:Units name="kg/m" description="kilograms per metre">
+<mm:Unit>
+    <mm:Name>kg/m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr8">
+                            <mm:Name>diameter</mm:Name>
+                            <mm:Units name="mm" description="diameter">
+<mm:Unit>
+    <mm:Name>mm</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="e85656db-acb7-4d4d-b374-4bcdca8d1f21" version="00.00.001">
+                    <common:shortDescription xml:lang="de">Schiedel s.r.o.</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="b958e9a2-e495-43ee-881a-7bd59c268e58" version="00.00.003">
+                    <common:shortDescription xml:lang="en">EPD - Chimney systems - Schiedel - Stainless steel chimney systems</common:shortDescription>
+                    <common:shortDescription xml:lang="de">EPD - Kaminsysteme - Schiedel - Edelstahl-Kaminsysteme</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-10-14T14:47:31.557+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml">
+                <common:shortDescription xml:lang="de">Länge</common:shortDescription>
+                <common:shortDescription xml:lang="en">Length</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.00.003" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/62e503ce-544a-4599-b2ad-bcea15a7bf20.xml">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="00.01.000">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic) - packaging</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.92</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

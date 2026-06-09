@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>36dac354-4daa-4c18-b890-a3a1f9dfb951</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">DPM ISO-Stroh Einblasdämmung</f:baseName>
+            </f:name>
+            <common:synonyms xml:lang="de">Stroh, Dämmung, Nachwachsende Rohstoffe, NaWaRo</common:synonyms>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="2">Dämmstoffe</common:class>
+                    <common:class level="1" classId="2.23">Stroh</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">ISO-Stroh ist eine Einblasdämmung aus 100 % Weizenstroh. Es weist eine Faserlänge von maximal 30 mm auf, ist einblasfähig und setzungssicher. Die Rohdichte beträgt 105 kg/m³. Die maximale Faserlänge des Produkts beträgt ca. 30 mm, die max. Faserbreite ist ca. 5 mm. Das Produkt enthält max. 5-15 % Feinanteile &lt; 1 mm.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>DPM ISO-Stroh Einblasdämmung</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">105.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-07-19T13:46:34.934+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.007</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.00.003" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/62e503ce-544a-4599-b2ad-bcea15a7bf20.xml">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>41.75</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="00.01.000">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic) - packaging</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.32</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="3">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="4">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

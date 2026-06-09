@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="utf-8"?>
+<processDataSet xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:epd2="http://www.indata.network/EPD/2019" xmlns:common="http://lca.jrc.it/ILCD/Common" version="1.1" locations="../ILCDLocations.xml" xsi:schemaLocation="http://lca.jrc.it/ILCD/Process ../../schemas/EPD_DataSet.xsd" epd2:epd-version="1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://lca.jrc.it/ILCD/Process">
+<processInformation>
+<dataSetInformation>
+<common:UUID>5a705462-f3ef-4451-8d47-d2be6beb6fd9</common:UUID>
+<name>
+<baseName xml:lang="en">Rockpanel Durable &amp; FS-Xtra</baseName>
+<baseName xml:lang="de">Rockpanel Durable &amp; FS-Xtra</baseName>
+<functionalUnitFlowProperties xml:lang="en" />
+</name>
+<classificationInformation>
+<common:classification name="OEKOBAU.DAT">
+<common:class level="0" classId="2">Dämmstoffe</common:class>
+<common:class level="1" classId="2.1">Mineralwolle</common:class>
+<common:class level="2" classId="2.1.03">Steinwolle</common:class>
+</common:classification>
+<common:classification name="IBUCategories">
+<common:class level="0">02 Building products</common:class>
+<common:class level="1">Thermal insulation products</common:class>
+<common:class level="2">Mineral insulating materials</common:class>
+</common:classification>
+</classificationInformation>
+<common:generalComment xml:lang="en">Rockpanel stone wool facade panels are prefabricated compressed mineral wool products with thermosetting binders.
+
+They are traditionally made from volcanic rock (typically basalt or dolomite), and of recycled material and finished with a cured (waterborne) coating.
+
+The unfaced and coated synthetic resin-bonded stone wool products described in this declaration are produced in the form of panels in densities of 1050 kg/m3 for the Durable and 1250 kg/m3 for the A2 (FS-Xtra) panel.</common:generalComment>
+<common:generalComment xml:lang="de">Rockpanel Steinwolle-Fassadentafeln sind vorgefertigte, komprimierte Mineralwolleprodukte mit wärmehärtenden Bindemitteln. Sie werden traditionell aus vulkanischem Gestein (typischerweise Basalt oder Dolomit) und aus recyceltem Material hergestellt und mit einer ausgehärteten (wasserbasierten) Beschichtung versehen. Die in dieser Erklärung beschriebenen unverkleideten und beschichteten kunstharzgebundenen Steinwolleprodukte werden in Form von Platten mit einer Dichte von 1050 kg/m3 für die Durable und 1250 kg/m3 für die A2 (FS-Xtra) Platte hergestellt.</common:generalComment>
+</dataSetInformation>
+<quantitativeReference>
+<referenceToReferenceFlow>0</referenceToReferenceFlow>
+</quantitativeReference>
+<time>
+<common:referenceYear>2019</common:referenceYear>
+<common:dataSetValidUntil>2025</common:dataSetValidUntil>
+<common:other>
+<epd2:publicationDateOfEPD>2019-11-01</epd2:publicationDateOfEPD>
+</common:other>
+</time>
+<geography>
+<locationOfOperationSupplyOrProduction location="NL" />
+</geography>
+<technology>
+<technologyDescriptionAndIncludedProcesses xml:lang="en">Rockpanel stone wool facade panels are prefabricated compressed mineral wool products with thermosetting binders, traditionally made from volcanic rock (typically basalt or dolomite), and of recycled material and finished with a cured (waterborne) coating. The specific product referred to in the declared unit is 1 m2 of Rockpanel Durable cladding panel with a thickness of 8 mm and a density of 1050 kg/m3. During the manufacturing process stone raw materials are melted in a furnace at high temperatures of approx. 1,400-1,500°C and frayed out by means of roller spinning. The added binder is a phenol formaldehyde resin which is polymerized into solid resin during the production of the final stone wool product. The coating is a waterborne acrylic coating and an additional (optional) PU coating. The product is manufactured in Roermond factory (Netherlands). The LCA results cover all relevant life cycle stages from cradle to grave. Production stage, including the provisioning processes of raw materials and intermediates as well as the processing of secondary materials used as inputs, their transport to the factory and the production including all ancillary materials, energy inputs as well as the waste treatment and disposal of residual wastes accruing during production. Further, the modules A4 (transport to the building site), A5 (assembly), B1 (maintenance), C1 (deconstruction), C2 (transport), C3 (waste processing), C4 (disposal) and D (benefit) are declared. Landfill is assumed for the end of life scenario. 
+Technical data: 
+For the products where the above declared properties apply, the performance data are in accordance with the declaration of performance with respect to its essential characteristics according to European Assessment Document (EAD) no. EAD 090001-00-0404 for Prefabricated compressed mineral wool boards with organic or inorganic finish and with specified fastening system, edition May 2014.
+The technical specifications for the products described in the EPD are given by the range below based on the reference standards. For the product specific characteristics please refer to the manufacturer&apos;s specifications, available online in http://www.rockpanel.com/. 
+Declared unit: 
+The specific product referred to in the declared unit is 1 m2 of Rockpanel Durable cladding panel. The reference product has a thickness of 8 mm and a density of 1050 kg/m3.</technologyDescriptionAndIncludedProcesses>
+<technologyDescriptionAndIncludedProcesses xml:lang="de">Rockpanel Steinwolle-Fassadenplatten sind vorgefertigte Produkte aus komprimierter Mineralwolle mit wärmehärtenden Bindemitteln, die traditionell aus vulkanischem Gestein (typischerweise Basalt oder Dolomit) und aus recyceltem Material hergestellt und mit einer ausgehärteten (wasserbasierten) Beschichtung versehen werden. Das spezifische Produkt, auf das sich die angegebene Einheit bezieht, ist 1 m2 Rockpanel Durable Verkleidungsplatte mit einer Dicke von 8 mm und einer Dichte von 1050 kg/m3. Während des Herstellungsprozesses werden die Steinrohstoffe in einem Ofen bei hohen Temperaturen von ca. 1.400-1.500°C geschmolzen und durch Walzendrehen ausgefranst. Das zugesetzte Bindemittel ist ein Phenolformaldehydharz, das bei der Herstellung des endgültigen Steinwollprodukts zu einem festen Harz polymerisiert wird. Bei der Beschichtung handelt es sich um eine Acrylbeschichtung auf Wasserbasis und eine zusätzliche (optionale) PU-Beschichtung. Das Produkt wird in der Fabrik in Roermond (Niederlande) hergestellt. Die LCA-Ergebnisse decken alle relevanten Lebenszyklusphasen von der Wiege bis zur Bahre ab. Produktionsphase, einschließlich der Beschaffungsprozesse von Rohstoffen und Zwischenprodukten sowie der Verarbeitung von Sekundärmaterialien, die als Einsatzstoffe verwendet werden, deren Transport zum Werk und die Produktion einschließlich aller Hilfsstoffe, Energieeinsatz sowie die Abfallbehandlung und Entsorgung von Restabfällen, die während der Produktion anfallen. Weiterhin werden die Module A4 (Transport zur Baustelle), A5 (Montage), B1 (Wartung), C1 (Rückbau), C2 (Transport), C3 (Abfallbehandlung), C4 (Entsorgung) und D (Nutzen) angegeben. Für das End-of-Life-Szenario wird die Deponierung angenommen.   
+Technische Daten: 
+Für die Produkte, auf die die oben genannten Eigenschaften zutreffen, entsprechen die Leistungsdaten der Leistungserklärung in Bezug auf ihre wesentlichen Merkmale gemäß dem Europäischen Bewertungsdokument (EAD) Nr. EAD 090001-00-0404 für vorgefertigte komprimierte Mineralwollplatten mit organischer oder anorganischer Oberfläche und mit spezifiziertem Befestigungssystem, Ausgabe Mai 2014. Die technischen Spezifikationen für die in der EPD beschriebenen Produkte werden durch die nachstehende Reihe auf der Grundlage der Referenznormen angegeben. Die produktspezifischen Eigenschaften entnehmen Sie bitte den Spezifikationen des Herstellers, die Sie online unter http://www.rockpanel.com/ finden. 
+Deklarierte Einheit: 
+Das spezifische Produkt, auf das sich die angegebene Einheit bezieht, ist 1 m2 Rockpanel Durable Verkleidungsplatte. Das Referenzprodukt hat eine Dicke von 8 mm und eine Dichte von 1050 kg/m3.</technologyDescriptionAndIncludedProcesses>
+<technologicalApplicability xml:lang="en">The Rockpanel Durable and A2 (FS-Xtra), which are contained in this EPD, are cladding panels for facade applications. The Rockpanel Durable is offered with a density of 1050 kg/m3 and thicknesses of 6, 8 and 10 mm. A2 (FS-Xtra) has a density of 1250 kg/m3 and thicknesses of 9 mm and 11 mm.
+Product-specific environmental impacts are compiled by applying the relevant scaling factor (listed in the Scaling Factor table) in the Product Specific Scaling formula.
+Product Specific Scaling Formula:
+Environmental Impact per m2 = Environmental Impact reference product * scaling factor Please note that the scaling factors give a good indication of the impacts but they are not an exact measure as such.</technologicalApplicability>
+<technologicalApplicability xml:lang="de">Die Rockpanel Durable und A2 (FS-Xtra), die in dieser EPD enthalten sind, sind Verkleidungsplatten für Fassadenanwendungen. Die Rockpanel Durable wird mit einer Dichte von 1050 kg/m3 und Dicken von 6, 8 und 10 mm angeboten. A2 (FS-Xtra) hat eine Dichte von 1250 kg/m3 und Dicken von 9 mm und 11 mm. Die produktspezifischen Umweltauswirkungen werden durch Anwendung des entsprechenden Skalierungsfaktors (aufgeführt in der Tabelle Skalierungsfaktor) in der produktspezifischen Skalierungsformel ermittelt. Produktspezifische Skalierungsformel: Umweltauswirkungen pro m2 = Umweltauswirkungen Referenzprodukt * Skalierungsfaktor Bitte beachten Sie, dass die Skalierungsfaktoren einen guten Anhaltspunkt für die Auswirkungen geben, aber kein exaktes Maß darstellen.</technologicalApplicability>
+</technology>
+</processInformation>
+<modellingAndValidation>
+<LCIMethodAndAllocation>
+<typeOfDataSet>EPD</typeOfDataSet>
+<referenceToLCAMethodDetails type="source data set" refObjectId="0205c763-8a36-4755-9f2c-cd089f817168">
+<common:shortDescription xml:lang="en">Mineral insulating materials.pdf</common:shortDescription>
+</referenceToLCAMethodDetails>
+<common:other>
+<epd:subType xmlns="http://www.iai.kit.edu/EPD/2013">average dataset</epd:subType>
+</common:other>
+</LCIMethodAndAllocation>
+<dataSourcesTreatmentAndRepresentativeness>
+<referenceToDataSource type="source data set" refObjectId="28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a">
+<common:shortDescription xml:lang="en">GaBi Database (all versions)</common:shortDescription>
+</referenceToDataSource>
+<referenceToDataSource type="source data set" refObjectId="feda7597-12a1-4bd5-93ef-4d8120877b78">
+<common:shortDescription xml:lang="en">GaBi database SP35 2018</common:shortDescription>
+</referenceToDataSource>
+<useAdviceForDataSet xml:lang="en">Scope: 
+This declaration refers to Durable and A2 (FS-Xtra) cladding panels, produced by Rockpanel, a member of ROCKWOOL Group. The declared reference product in this EPD is 1m2 Rockpanel Durable Cladding Panel for facade cladding, roof detailing, soffits and fascias. 
+The Rockpanel products presented in this declaration are produced in Roermond (Netherlands). For the Rockpanel A2 (FS-Xtra) cladding panel, the environmental impacts and indicators are determined by applying the appropriate scaling factor (please refer to section &quot;Technical Data&quot; for guidance).
+The production data correspond to the full year 2017. 
+System boundary: 
+EPD type: Cradle to gate with options, modules C1–C4, and module D. The modules considered in the life cycle assessment as per system boundaries are described as follows:
+Production
+The product stage A1-A3 includes:
+Provision of preliminary products and energy and relevant upstream processes;
+
+Transporting the raw materials and preliminary materials to ROCKWOOL production facilities;
+Production process in the ROCKWOOL production facilities including energy inputs and emissions;
+Electricity consumption, from purchased Renewable Energy Certificates (REC);
+Waste processing up to the end-of-waste state or disposal of waste residues, during the production stage;
+Production of packaging material;
+Manufacturing of products and co-product.The environmental impact of co-products from the steel and coal fired electricity production (slags, alumina and ashes entering the system as inputs to the manufacturing) is accounted for and economic allocation is applied. Recycled stone wool comes free of environmental burden, as it enters the product system as waste. Their transport to the factory is accounted for. Modules A1, A2 and A3 are declared as an aggregated module A1-A3.
+
+Construction/Installation
+The Construction Stage A4-A5 includes:
+
+A4 transport to the building site
+A5 installation to the buildingThe transport in A4 is modelled based on the amount of panels that fit in the truck.The values are based on annual average delivery data. In A5 the default installation is assumed to be manual, therefore no energy consumption or ancillary equipment is needed. The product waste from installation is assumed to be 5% and according to the modularity principle of EN 15804, its impacts are fully allocated to A5.
+The A5 stage, according to EN 15804 includes also waste processing up to the end-of-waste state or disposal of final residues during the construction process stage and impacts and aspects related to product losses during installation.
+Finally, the A5 module includes also the corresponding end-of-life considerations for packaging. The default assumption here for installation waste is 100% landfill.
+
+Building Use
+The use-stage B1-B7, related to the building fabric
+includes:
+
+B1 use or application of the installed product- not part of this EPD;
+B2 maintenance;
+B3 repair;
+B4 replacement;
+B5 refurbishment;
+B6 – Operational energy use:
+B7 – Operational water use:Rockpanel Stone wool cladding panel is installed permanently in the structure and does not require maintenance, repair, replacement or refurbishment under normal use conditions. Similarly, Rockpanel has no operational energy or water use. Rockpanel Durable waterborne coating used on the Rockpanel Durable panel requires re-coating after 15 years. ProtectPlus coating requires maintenance intervals every 25 years. The conservative scenario, in which both coatings are applied, is considered here, even though in reality we have application of only one of them. 
+
+End of Life
+The End-of-life stage C1-C4 includes:
+
+C1 de-construction, demolition;
+C2 transport to waste processing;
+C3 waste processing for reuse, recovery
+and/or recycling;
+ C4 disposal.These stages also include provision and all transport, provision of all materials, products and related energy and water use. Manual deconstruction is assumed for C1 and no impacts are assigned. The benefits from disposal (heat or electricity recovery) are assigned to module D. 
+
+Module D includes reuse, recovery and/or recycling potentials expressed as net loads and benefits. Here the loads from the packaging disposal in A5 and from electricity generation on landfill are considered.
+The product system with the system boundaries is presented in the graph below:
+
+figure: product system with system boundaries</useAdviceForDataSet>
+<useAdviceForDataSet xml:lang="de">Gültigkeitsbereich: 
+Diese Erklärung bezieht sich auf die Fassadentafeln Durable und A2 (FS-Xtra), die von Rockpanel, einem Mitglied der ROCKWOOL Gruppe, hergestellt werden. Das deklarierte Referenzprodukt in dieser EPD ist 1m2 Rockpanel Durable Cladding Panel für Fassadenverkleidungen, Dacheindeckungen, Untersichten und Attiken. 
+Die in dieser Erklärung vorgestellten Rockpanel Produkte werden in Roermond (Niederlande) hergestellt. Für die Rockpanel A2 (FS-Xtra) Fassadentafel wurden die Umweltauswirkungen und -indikatoren durch Anwendung des entsprechenden Skalierungsfaktors ermittelt (siehe Abschnitt "Technische Daten"). Die Produktionsdaten beziehen sich auf das gesamte Jahr 2017. 
+Systemgrenze: 
+EPD-Typ: Cradle to Gate mit Optionen, Module C1-C4 und Modul D. Die in der Ökobilanz berücksichtigten Module gemäß Systemgrenzen werden wie folgt beschrieben: Produktion Die Produktstufe A1-A3 umfasst: Bereitstellung von Vorprodukten und Energie und relevante vorgelagerte Prozesse; Transport der Rohstoffe und Vormaterialien zu den ROCKWOOL Produktionsanlagen; Produktionsprozess in den ROCKWOOL Produktionsanlagen einschließlich Energieeinsatz und Emissionen; Stromverbrauch, aus gekauften Erneuerbare-Energien-Zertifikaten (REC); Abfallverarbeitung bis zum End-of-Waste-Zustand oder Entsorgung von Abfallresten, während der Produktionsstufe; Herstellung von Verpackungsmaterial; Herstellung von Produkten und Nebenprodukten.Die Umweltauswirkungen der Nebenprodukte aus der Stahl- und Kohleverstromung (Schlacken, Tonerde und Asche, die als Input in das System gelangen) werden berücksichtigt und wirtschaftlich zugeordnet. Recycelte Steinwolle belastet die Umwelt nicht, da sie als Abfall in das Produktsystem gelangt. Ihr Transport zur Fabrik wird berücksichtigt. Die Module A1, A2 und A3 werden als aggregiertes Modul A1-A3 deklariert. Bau/Installation Die Bauphase A4-A5 umfasst: A4 Transport zur Baustelle A5 Installation im GebäudeDer Transport in A4 wird auf der Grundlage der Menge an Platten modelliert, die in den Lastwagen passen, wobei die Werte auf durchschnittlichen jährlichen Lieferdaten basieren. Bei A5 wird davon ausgegangen, dass die Installation manuell erfolgt, so dass kein Energieverbrauch und keine Zusatzgeräte erforderlich sind. Der Produktabfall bei der Installation wird mit 5 % angenommen und gemäß dem Modularitätsprinzip der EN 15804 werden seine Auswirkungen vollständig A5 zugeordnet. Die Stufe A5 umfasst gemäß EN 15804 auch die Abfallverarbeitung bis zum End-of-Waste-Zustand oder die Entsorgung der endgültigen Rückstände während des Bauprozesses sowie Auswirkungen und Aspekte im Zusammenhang mit Produktverlusten während der Installation. Schließlich umfasst das Modul A5 auch die entsprechenden End-of-Life-Betrachtungen für die Verpackung. Die Standardannahme für Installationsabfälle ist hier 100 % Deponierung. Gebäudenutzung Die Nutzungsphase B1-B7, die sich auf die Bausubstanz bezieht, umfasst: B1 Nutzung oder Anwendung des installierten Produkts - nicht Teil dieser EPD; B2 Wartung; B3 Reparatur; B4 Austausch; B5 Sanierung; B6 - Betrieblicher Energieverbrauch: B7 - Betrieblicher Wasserverbrauch:Rockpanel Steinwolleverkleidungsplatten sind dauerhaft in der Struktur installiert und erfordern unter normalen Nutzungsbedingungen keine Wartung, Reparatur, Austausch oder Sanierung. Außerdem verbraucht Rockpanel weder Energie noch Wasser. Die Rockpanel Durable Beschichtung auf Wasserbasis, die auf der Rockpanel Durable Platte verwendet wird, muss nach 15 Jahren neu beschichtet werden. Die ProtectPlus-Beschichtung erfordert Wartungsintervalle alle 25 Jahre. Hier wird das konservative Szenario betrachtet, bei dem beide Beschichtungen aufgetragen werden, auch wenn in der Realität nur eine von ihnen zum Einsatz kommt. 
+
+End of Life Die End-of-Life-Phase C1-C4 umfasst: C1 Rückbau, Abriss; C2 Transport zur Abfallverarbeitung; C3 Abfallverarbeitung zur Wiederverwendung, Rückgewinnung und/oder Recycling; C4 Entsorgung. Diese Phasen umfassen auch die Bereitstellung und den gesamten Transport, die Bereitstellung aller Materialien, Produkte und den damit verbundenen Energie- und Wasserverbrauch. Für C1 wird ein manueller Rückbau angenommen und es werden keine Auswirkungen zugeordnet. Der Nutzen aus der Entsorgung (Wärme- oder Stromrückgewinnung) wird dem Modul D zugeordnet. Modul D umfasst Wiederverwendungs-, Rückgewinnungs- und/oder Recyclingpotenziale, die als Nettobelastungen und Nutzen ausgedrückt werden. Hier werden die Belastungen aus der Verpackungsentsorgung in A5 und aus der Stromerzeugung auf der Deponie berücksichtigt. Das Produktsystem mit den Systemgrenzen ist in der folgenden Grafik dargestellt: Abbildung: Produktsystem mit Systemgrenzen</useAdviceForDataSet>
+<common:other>
+<epd2:referenceToOriginalEPD type="source data set" refObjectId="0d75bf90-f445-416f-960a-eca69455b30d">
+<common:shortDescription xml:lang="en">Rockpanel Durable &amp; FS-Xtra.pdf</common:shortDescription>
+</epd2:referenceToOriginalEPD>
+</common:other>
+</dataSourcesTreatmentAndRepresentativeness>
+<validation>
+<review type="Accredited third party review">
+<common:referenceToNameOfReviewerAndInstitution type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</common:referenceToNameOfReviewerAndInstitution>
+</review>
+</validation>
+<complianceDeclarations>
+<compliance>
+<common:referenceToComplianceSystem type="source data set" refObjectId="b00f9ec0-7874-11e3-981f-0800200c9a66" uri="../sources/b00f9ec0-7874-11e3-981f-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">DIN EN 15804</common:shortDescription>
+</common:referenceToComplianceSystem>
+</compliance>
+<compliance>
+<common:referenceToComplianceSystem type="source data set" refObjectId="4f2eb655-6e44-4874-a95a-e28f5442cd4d" uri="../sources/4f2eb655-6e44-4874-a95a-e28f5442cd4d.xml">
+<common:shortDescription xml:lang="en">ISO 14025</common:shortDescription>
+</common:referenceToComplianceSystem>
+</compliance>
+</complianceDeclarations>
+</modellingAndValidation>
+<administrativeInformation>
+<common:commissionerAndGoal>
+<common:referenceToCommissioner type="contact data set" refObjectId="d4e5cc78-7c85-4248-8a72-3d57e60ba4ff" uri="../contacts/d4e5cc78-7c85-4248-8a72-3d57e60ba4ff.xml">
+<common:shortDescription xml:lang="en">ROCKWOOL A/S</common:shortDescription>
+</common:referenceToCommissioner>
+</common:commissionerAndGoal>
+<dataGenerator>
+<common:referenceToPersonOrEntityGeneratingTheDataSet type="contact data set" refObjectId="d4e5cc78-7c85-4248-8a72-3d57e60ba4ff" uri="../contacts/d4e5cc78-7c85-4248-8a72-3d57e60ba4ff.xml">
+<common:shortDescription xml:lang="en">ROCKWOOL A/S</common:shortDescription>
+</common:referenceToPersonOrEntityGeneratingTheDataSet>
+</dataGenerator>
+<dataEntryBy>
+<common:timeStamp>2019-11-01T00:00:00</common:timeStamp>
+<common:referenceToDataSetFormat type="source data set" refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+<common:shortDescription xml:lang="en">ILCD Format</common:shortDescription>
+</common:referenceToDataSetFormat>
+<common:referenceToDataSetFormat type="source data set" refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+<common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+<common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+</common:referenceToDataSetFormat>
+</dataEntryBy>
+<publicationAndOwnership>
+<common:dataSetVersion>00.09.001</common:dataSetVersion>
+<common:referenceToRegistrationAuthority type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</common:referenceToRegistrationAuthority>
+<common:registrationNumber>EPD-RWI-20190158-CCC2-EN</common:registrationNumber>
+<common:referenceToOwnershipOfDataSet type="contact data set" refObjectId="d4e5cc78-7c85-4248-8a72-3d57e60ba4ff" uri="../contacts/d4e5cc78-7c85-4248-8a72-3d57e60ba4ff.xml">
+<common:shortDescription xml:lang="en">ROCKWOOL A/S</common:shortDescription>
+</common:referenceToOwnershipOfDataSet>
+<common:copyright>true</common:copyright>
+<common:licenseType>Free of charge for all users and uses</common:licenseType>
+<common:accessRestrictions xml:lang="en">None</common:accessRestrictions>
+<common:other>
+<epd2:referenceToPublisher type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</epd2:referenceToPublisher>
+</common:other>
+</publicationAndOwnership>
+</administrativeInformation>
+<exchanges>
+<exchange dataSetInternalID="0">
+<referenceToFlowDataSet type="flow data set" refObjectId="b55b0b4a-e6bd-9ad5-39fd-74136f2ad757" uri="../flows/b55b0b4a-e6bd-9ad5-39fd-74136f2ad757.xml">
+<common:shortDescription xml:lang="en">Rockpanel Durable 8 mm (Rockpanel Durable &amp; FS-Xtra)</common:shortDescription>
+</referenceToFlowDataSet>
+<meanAmount>1</meanAmount>
+<referencesToDataSource />
+</exchange>
+<exchange dataSetInternalID="1">
+<referenceToFlowDataSet type="flow data set" refObjectId="20f32be5-0398-4288-9b6d-accddd195317" uri="../flows/20f32be5-0398-4288-9b6d-accddd195317.xml">
+<common:shortDescription xml:lang="en">Renewable primary energy as energy carrier (PERE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Primärenergie als Energieträger (PERE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">92.743888</epd:amount>
+<epd:amount epd:module="A4">0.167</epd:amount>
+<epd:amount epd:module="A5">8.5941112</epd:amount>
+<epd:amount epd:module="B2">5.1</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.0249</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.239</epd:amount>
+<epd:amount epd:module="D">-2.81</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="2">
+<referenceToFlowDataSet type="flow data set" refObjectId="fb3ec0de-548d-4508-aea5-00b73bf6f702" uri="../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702.xml">
+<common:shortDescription xml:lang="en">Renewable primary energy resources as material utilization (PERM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Primärenergie zur stofflichen Nutzung (PERM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">4.256112</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">-3.5441112</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="3">
+<referenceToFlowDataSet type="flow data set" refObjectId="53f97275-fa8a-4cdd-9024-65936002acd0" uri="../flows/53f97275-fa8a-4cdd-9024-65936002acd0.xml">
+<common:shortDescription xml:lang="en">Total use of renewable primary energy resources (PERT)</common:shortDescription>
+<common:shortDescription xml:lang="de">Total erneuerbare Primärenergie (PERT)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">97</epd:amount>
+<epd:amount epd:module="A4">0.167</epd:amount>
+<epd:amount epd:module="A5">5.05</epd:amount>
+<epd:amount epd:module="B2">5.1</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.0249</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.239</epd:amount>
+<epd:amount epd:module="D">-2.81</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="4">
+<referenceToFlowDataSet type="flow data set" refObjectId="ac857178-2b45-46ec-892a-a9a4332f0372" uri="../flows/ac857178-2b45-46ec-892a-a9a4332f0372.xml">
+<common:shortDescription xml:lang="en">Non renewable primary energy as energy carrier (PENRE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie als Energieträger (PENRE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">140.833864</epd:amount>
+<epd:amount epd:module="A4">2.87</epd:amount>
+<epd:amount epd:module="A5">10.1615068</epd:amount>
+<epd:amount epd:module="B2">50.2</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.429</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">1.94</epd:amount>
+<epd:amount epd:module="D">-9.34</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="5">
+<referenceToFlowDataSet type="flow data set" refObjectId="1421caa0-679d-4bf4-b282-0eb850ccae27" uri="../flows/1421caa0-679d-4bf4-b282-0eb850ccae27.xml">
+<common:shortDescription xml:lang="en">Non renewable primary energy as material utilization (PENRM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie zur stofflichen Nutzung (PENRM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">37.166136</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">-0.1615068</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="6">
+<referenceToFlowDataSet type="flow data set" refObjectId="06159210-646b-4c8d-8583-da9b3b95a6c1" uri="../flows/06159210-646b-4c8d-8583-da9b3b95a6c1.xml">
+<common:shortDescription xml:lang="en">Total use of non renewable primary energy resources (PENRT)</common:shortDescription>
+<common:shortDescription xml:lang="de">Total nicht erneuerbare Primärenergie (PENRT)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">178</epd:amount>
+<epd:amount epd:module="A4">2.87</epd:amount>
+<epd:amount epd:module="A5">10</epd:amount>
+<epd:amount epd:module="B2">50.2</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.429</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">1.94</epd:amount>
+<epd:amount epd:module="D">-9.34</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="7">
+<referenceToFlowDataSet type="flow data set" refObjectId="c6a1f35f-2d09-4f54-8dfb-97e502e1ce92" uri="../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92.xml">
+<common:shortDescription xml:lang="en">Use of secondary material (SM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Einsatz von Sekundärstoffen (SM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">5.49</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.274</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">-5.49</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="8">
+<referenceToFlowDataSet type="flow data set" refObjectId="64333088-a55f-4aa2-9a31-c10b07816787" uri="../flows/64333088-a55f-4aa2-9a31-c10b07816787.xml">
+<common:shortDescription xml:lang="en">Use of renewable secondary fuels (RSF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Sekundärbrennstoffe (RSF)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="9">
+<referenceToFlowDataSet type="flow data set" refObjectId="89def144-d39a-4287-b86f-efde453ddcb2" uri="../flows/89def144-d39a-4287-b86f-efde453ddcb2.xml">
+<common:shortDescription xml:lang="en">Use of non renewable secondary fuels (NRSF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht erneuerbare Sekundärbrennstoffe (NRSF)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">15.1</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.753</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="10">
+<referenceToFlowDataSet type="flow data set" refObjectId="3cf952c8-f3a4-461d-8c96-96456ca62246" uri="../flows/3cf952c8-f3a4-461d-8c96-96456ca62246.xml">
+<common:shortDescription xml:lang="en">Use of net fresh water (FW)</common:shortDescription>
+<common:shortDescription xml:lang="de">Einsatz von Süßwasserressourcen (FW)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="cd950537-0a98-4044-9ba7-9f9a68d0a504" uri="../unitgroups/cd950537-0a98-4044-9ba7-9f9a68d0a504.xml">
+<common:shortDescription xml:lang="en">m^3</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0157</epd:amount>
+<epd:amount epd:module="A4">0.000258</epd:amount>
+<epd:amount epd:module="A5">0.00176</epd:amount>
+<epd:amount epd:module="B2">0.0136</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">4.21E-05</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.000476</epd:amount>
+<epd:amount epd:module="D">-0.00397</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="11">
+<referenceToFlowDataSet type="flow data set" refObjectId="430f9e0f-59b2-46a0-8e0d-55e0e84948fc" uri="../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc.xml">
+<common:shortDescription xml:lang="en">Hazardous waste disposed (HWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Gefährlicher Abfall zur Deponie (HWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">5.58E-07</epd:amount>
+<epd:amount epd:module="A4">1.6E-07</epd:amount>
+<epd:amount epd:module="A5">3.94E-08</epd:amount>
+<epd:amount epd:module="B2">7.49E-08</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">2.4E-08</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">3.16E-08</epd:amount>
+<epd:amount epd:module="D">4.21E-09</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="12">
+<referenceToFlowDataSet type="flow data set" refObjectId="b29ef66b-e286-4afa-949f-62f1a7b4d7fa" uri="../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa.xml">
+<common:shortDescription xml:lang="en">Non hazardous waste disposed (NHWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Entsorgter nicht gefährlicher Abfall (NHWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.769</epd:amount>
+<epd:amount epd:module="A4">0.000234</epd:amount>
+<epd:amount epd:module="A5">0.513</epd:amount>
+<epd:amount epd:module="B2">0.679</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">3.49E-05</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">8.55</epd:amount>
+<epd:amount epd:module="D">0.562</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="13">
+<referenceToFlowDataSet type="flow data set" refObjectId="3449546e-52ad-4b39-b809-9fb77cea8ff6" uri="../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6.xml">
+<common:shortDescription xml:lang="en">Radioactive waste disposed (RWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Entsorgter radioaktiver Abfall (RWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.00133</epd:amount>
+<epd:amount epd:module="A4">3.9E-06</epd:amount>
+<epd:amount epd:module="A5">0.000136</epd:amount>
+<epd:amount epd:module="B2">0.00158</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">5.82E-07</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">2.6E-05</epd:amount>
+<epd:amount epd:module="D">-1.71E-05</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="14">
+<referenceToFlowDataSet type="flow data set" refObjectId="a2b32f97-3fc7-4af2-b209-525bc6426f33" uri="../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33.xml">
+<common:shortDescription xml:lang="en">Components for re-use (CRU)</common:shortDescription>
+<common:shortDescription xml:lang="de">Komponenten für die Wiederverwendung (CRU)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="15">
+<referenceToFlowDataSet type="flow data set" refObjectId="d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae" uri="../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae.xml">
+<common:shortDescription xml:lang="en">Materials for recycling (MFR)</common:shortDescription>
+<common:shortDescription xml:lang="de">Stoffe zum Recycling (MFR)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.165</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="16">
+<referenceToFlowDataSet type="flow data set" refObjectId="59a9181c-3aaf-46ee-8b13-2b3723b6e447" uri="../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447.xml">
+<common:shortDescription xml:lang="en">Materials for energy recovery (MER)</common:shortDescription>
+<common:shortDescription xml:lang="de">Stoffe für die Energierückgewinnung (MER)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="17">
+<referenceToFlowDataSet type="flow data set" refObjectId="4da0c987-2b76-40d6-9e9e-82a017aaaf29" uri="../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29.xml">
+<common:shortDescription xml:lang="en">Exported electrical energy (EEE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Exportierte elektrische Energie (EEE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.699</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.0441</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="18">
+<referenceToFlowDataSet type="flow data set" refObjectId="98daf38a-7a79-46d3-9a37-2b7bd0955810" uri="../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810.xml">
+<common:shortDescription xml:lang="en">Exported thermal energy (EET)</common:shortDescription>
+<common:shortDescription xml:lang="de">Exportierte thermische Energie (EET)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">2.08</epd:amount>
+<epd:amount epd:module="B2">0</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+</exchanges>
+<LCIAResults>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="77e416eb-a363-4258-a04e-171d843a6460" uri="../lciamethods/77e416eb-a363-4258-a04e-171d843a6460.xml">
+<common:shortDescription xml:lang="en">Global warming potential (GWP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Globales Erwärmungspotenzial (GWP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+<common:shortDescription xml:lang="en">kg CO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">14.3</epd:amount>
+<epd:amount epd:module="A4">0.21</epd:amount>
+<epd:amount epd:module="A5">1.46</epd:amount>
+<epd:amount epd:module="B2">2.47</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.0315</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.246</epd:amount>
+<epd:amount epd:module="D">-0.332</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="06dcd26f-025f-401a-a7c1-5e457eb54637" uri="../lciamethods/06dcd26f-025f-401a-a7c1-5e457eb54637.xml">
+<common:shortDescription xml:lang="en">Depletion potential of the stratospheric ozone layer (ODP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Abbau Potential der stratosphärischen Ozonschicht (ODP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="88054749-b0a6-47ea-a82b-dc5b29326512" uri="../unitgroups/88054749-b0a6-47ea-a82b-dc5b29326512.xml">
+<common:shortDescription xml:lang="en">kg CFC11 eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">8.15E-08</epd:amount>
+<epd:amount epd:module="A4">3.49E-17</epd:amount>
+<epd:amount epd:module="A5">5E-09</epd:amount>
+<epd:amount epd:module="B2">2.21E-14</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">5.21E-18</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">7.57E-16</epd:amount>
+<epd:amount epd:module="D">2.49E-13</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b4274add-93b7-4905-a5e4-2e878c4e4216" uri="../lciamethods/b4274add-93b7-4905-a5e4-2e878c4e4216.xml">
+<common:shortDescription xml:lang="en">Acidification potential of land and water (AP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Versauerungspotenzial von Boden und Wasser (AP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="bc50c624-a9bc-45b1-a9b0-e6b10d00476f" uri="../unitgroups/bc50c624-a9bc-45b1-a9b0-e6b10d00476f.xml">
+<common:shortDescription xml:lang="en">kg SO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0646</epd:amount>
+<epd:amount epd:module="A4">0.000178</epd:amount>
+<epd:amount epd:module="A5">0.00347</epd:amount>
+<epd:amount epd:module="B2">0.0102</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">2.87E-05</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.000786</epd:amount>
+<epd:amount epd:module="D">-0.00114</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="f58827d0-b407-4ec6-be75-8b69efb98a0f" uri="../lciamethods/f58827d0-b407-4ec6-be75-8b69efb98a0f.xml">
+<common:shortDescription xml:lang="en">Eutrophication potential (EP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Eutrophierungspotenzial (EP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="67b5401d-873c-485f-bcf3-6ae83b918822" uri="../unitgroups/67b5401d-873c-485f-bcf3-6ae83b918822.xml">
+<common:shortDescription xml:lang="en">kg PO_(4)^(3) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0223</epd:amount>
+<epd:amount epd:module="A4">3.93E-05</epd:amount>
+<epd:amount epd:module="A5">0.0012</epd:amount>
+<epd:amount epd:module="B2">0.000781</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">6.47E-06</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0.000127</epd:amount>
+<epd:amount epd:module="D">-0.000101</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="1e84a202-dae6-42aa-9e9d-71ea48b8be00" uri="../lciamethods/1e84a202-dae6-42aa-9e9d-71ea48b8be00.xml">
+<common:shortDescription xml:lang="en">Formation potential of tropospheric ozone photochemical oxidants (POCP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Bildungspotential für troposphärisches Ozon (POCP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="01c26c17-9a76-406e-8295-f17b55fd909e" uri="../unitgroups/01c26c17-9a76-406e-8295-f17b55fd909e.xml">
+<common:shortDescription xml:lang="en">kg Ethen eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.00434</epd:amount>
+<epd:amount epd:module="A4">6.68E-07</epd:amount>
+<epd:amount epd:module="A5">0.000254</epd:amount>
+<epd:amount epd:module="B2">0.000937</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">-7.88E-07</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">8.77E-05</epd:amount>
+<epd:amount epd:module="D">-0.000142</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="f7c73bb9-ab1a-4249-9c6d-379a0de6f67e" uri="../lciamethods/f7c73bb9-ab1a-4249-9c6d-379a0de6f67e.xml">
+<common:shortDescription xml:lang="en">Abiotic depletion potential for non fossil resources (ADPE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Potenzial für den abiotischen Abbau nicht fossiler Ressourcen (ADPE)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4" uri="../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml">
+<common:shortDescription xml:lang="en">kg Sb eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">1.03E-05</epd:amount>
+<epd:amount epd:module="A4">1.63E-08</epd:amount>
+<epd:amount epd:module="A5">5.16E-07</epd:amount>
+<epd:amount epd:module="B2">2.96E-06</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">2.43E-09</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">4.77E-08</epd:amount>
+<epd:amount epd:module="D">-4.07E-08</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="804ebcdf-309d-4098-8ed8-fdaf2f389981" uri="../lciamethods/804ebcdf-309d-4098-8ed8-fdaf2f389981.xml">
+<common:shortDescription xml:lang="en">Abiotic depletion potential for fossil resources (ADPF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Potenzial für den abiotischen Abbau fossiler Brennstoffe (ADPF)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">172</epd:amount>
+<epd:amount epd:module="A4">2.86</epd:amount>
+<epd:amount epd:module="A5">9.52</epd:amount>
+<epd:amount epd:module="B2">46.2</epd:amount>
+<epd:amount epd:module="B6">0</epd:amount>
+<epd:amount epd:module="B7">0</epd:amount>
+<epd:amount epd:module="C1">0</epd:amount>
+<epd:amount epd:module="C2">0.427</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">1.87</epd:amount>
+<epd:amount epd:module="D">-8.84</epd:amount>
+</common:other>
+</LCIAResult>
+</LCIAResults>
+</processDataSet>

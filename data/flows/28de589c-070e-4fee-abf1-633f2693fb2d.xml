@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>28de589c-070e-4fee-abf1-633f2693fb2d</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Punta PXR</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="8">Gebäudetechnik</common:class>
+                    <common:class level="1" classId="8.4">Elektro</common:class>
+                    <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Punta is a luminaire for versatile applications, from precise spot effects to the illumination of peripheral zones and high decorations. The housing is flexibly positioned on a ring bearing to permit maximum rotation. It pivots smoothly and alignment is easily maintained without locking. A large pivot radius provides plenty of flexibility for adaptation to shop design changes. The reflector technology employed ensures very efficient and brilliant light distribution. The Punta PXR delivers a maximum power level of 16W. With a light quality of 3000K and CRI 80, for example, it can achieve a luminous flux of 1780 lumens. The Punta PXR is thus the most powerful recessed spotlight in terms of size. Compared to the previous version (Punta NRL), efficiency has been boosted by over 40% (NRL 85lm/W vs. PXR 123lm/W with a colour temperature of warm white [830]). The smallest Ansorg 3D faceted reflector. The smallest Punta therefore now also has the superior lighting quality (light blending, glare suppression and high ROL) of the larger luminaires in the Punta family. The luminaire can be rotated by 355° and has a swing-out angle of 0°–45°. The Punta PXR consists mainly of the following materials: Aluminium (46%); Electronic connector (26%); Cables (14%); Steel (10%); Plastics (1%). Punta PXR facts: LED technology; Tool-free in-ceiling installation; Floor and wall mounting not admissible; Rotates and pivots (355°/45°); Including SP, MFL or FL reflector; Including power module; Main connection via Wieland plug GST18i3; cable length = 0.5 m; DALI or Casambi lighting control system on request; Colours: white, anthracite, silver. Punta PXR sustainability: Completely sustainable packaging; 100% recyclable luminaire in accordance with the WEEE Directive (Directive 2012/19/EU on waste electrical and electronic equipment); Designed in accordance with the Ecodesign Regulation (2019/2020/EU); High LED lifespan through efficient thermal management; Return of light – significant reduction of connected load through targeted light guidance. Data sheets and further information about the Punta PXR can be found on the product pages of our website www.ansorg.com.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Punta PXR</mm:Name>
+                            <mm:PropertyData property="pr7">
+<mm:Data format="float">0.408</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr7">
+                            <mm:Name>weight per piece</mm:Name>
+                            <mm:Units name="kg" description="kilograms">
+<mm:Unit>
+    <mm:Name>kg</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="05a84b57-b556-4ca2-9638-f1a33750a1e0" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">Ansorg GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="6a8647de-e1e1-4382-b12c-2acefa8f3c28" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">Punta PXR EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2026-01-20T11:44:26.987+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.007</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.001">
+                <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+                <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.408</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.00.003" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/62e503ce-544a-4599-b2ad-bcea15a7bf20.xml">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="3">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="00.01.000">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic) - packaging</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.1025</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

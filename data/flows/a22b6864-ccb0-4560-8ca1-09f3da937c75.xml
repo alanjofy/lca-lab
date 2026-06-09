@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>a22b6864-ccb0-4560-8ca1-09f3da937c75</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">EFA-Füller®</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.2">Zuschläge</common:class>
+                    <common:class level="2" classId="1.2.08">Kraftwerksnebenprodukte</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">EFA-Füller is a hard coal fly ash according to EN 450-1, which is directly delivered from the power plant to the customer without processing. Hard coal fly ash is a fine-grained pozzolanic binder consisting essentially of SiO2 and Al2O3. The content of reactive SiO2 is at least 25% by mass. Hard coal fly ash is produced as a combustion residue during coal-fired power generation. It is separated from the flue gases by electric filters. The composition of the coal fly ash results from the types of coal used and ranges from residual carbon and minerals to trace elements. The manufacturing of BauMineral GmbH's EFA-Füller® takes place at several sites, each exhibiting slight compositional differences: EFA-Füller® D 4 at the Datteln power plant, Block 4 EFA-Füller® MR 3 at the Maasvlakte power plant, Block 3 near Rotterdam EFA-Füller® HP at the Heyden power plant in Petershagen EFA-Füller® HM at the Mehrum power plant in Hohenhameln EFA-Füller® SG 5 at the Staudinger power plant, Block 5 in Großkrotzenburg Among these power plants, EFA-Füller® D 4 is chosen as the representative for EFA-Füller® due to its involvement in numerous processes related to fly ash before loading at the gate. This selection is considered conservative, representing a worst-case scenario. Bulk density, uncompacted: ca. 0.7 – 1.1 kg/dm³</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>EFA-Füller®</mm:Name>
+                            <mm:PropertyData property="pr1">
+<mm:Data format="float">900.0</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr8">
+<mm:Data format="float">0.001</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr8">
+                            <mm:Name>conversion factor to 1 kg</mm:Name>
+                            <mm:Units name="-">
+<mm:Unit>
+    <mm:Name>-</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr1">
+                            <mm:Name>bulk density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="b0f0ef30-a113-4cc2-b2a7-8a2a77ae58e6" version="00.00.003" xml:lang="en">
+                    <common:shortDescription xml:lang="en">BauMineral GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="037f0165-f06b-483a-b582-f09fa2c4e2c2" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">EFA-Füller® EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2026-01-23T10:15:23.748+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.006</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1000.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

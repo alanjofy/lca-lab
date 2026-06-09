@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>6f924921-1ef0-40a6-a4cc-63b96fa02fe3</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Lichtkuppeln - LAMILUX - Lichtkuppel F100 PC (2025)</f:baseName>
+                <f:baseName xml:lang="en">Rooflight domes - LAMILUX - Rooflight F100 PC (2025)</f:baseName>
+            </f:name>
+            <common:synonyms xml:lang="de">Tageslichtsystem</common:synonyms>
+            <common:synonyms xml:lang="en">Daylight system</common:synonyms>
+            <f:classificationInformation>
+                <common:classification>
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.10">Tageslichtsysteme und Rauch- / Wärmeabzugsanlagen</common:class>
+                    <common:class level="2" classId="7.10.01">Oberlichter</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Rooflight domes - LAMILUX - Rooflight F100 PC (2025)</mat:Name>
+                            <mat:PropertyData property="pr4">
+<mat:Data format="float">0.3</mat:Data>
+                            </mat:PropertyData>
+                            <mat:PropertyData property="pr2">
+<mat:Data format="float">28.49</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr4">
+                            <mat:Name>layer thickness</mat:Name>
+                            <mat:Units description="metres" name="m">
+<mat:Unit>
+    <mat:Name>m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                        <mat:PropertyDetails id="pr2">
+                            <mat:Name>grammage</mat:Name>
+                            <mat:Units description="kilograms per square metre" name="kg/m^2">
+<mat:Unit>
+    <mat:Name>kg/m^2</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="534a2cc0-9495-4dec-8354-3d0bf18d1edc" type="contact data set" uri="../contacts/534a2cc0-9495-4dec-8354-3d0bf18d1edc" xml:lang="">
+                    <common:shortDescription>LAMILUX Heinrich Strunz GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="e8bc8a84-a947-4949-a699-9f177f935d13" type="source data set" uri="../sources/e8bc8a84-a947-4949-a699-9f177f935d13" xml:lang="">
+                    <common:shortDescription>EPD - Lichtkuppeln - LAMILUX - Lichtkuppel F100</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-04-17T15:10:22.014+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.001">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

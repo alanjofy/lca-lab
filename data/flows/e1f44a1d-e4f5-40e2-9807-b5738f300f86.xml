@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<flowDataSet xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:mm="http://www.matml.org" version="1.1" locations="../ILCDLocations.xml" xsi:schemaLocation="http://lca.jrc.it/ILCD/Flow ../../schemas/ILCD_FlowDataSet.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://lca.jrc.it/ILCD/Flow">
+  <flowInformation>
+    <dataSetInformation>
+      <common:UUID>e1f44a1d-e4f5-40e2-9807-b5738f300f86</common:UUID>
+      <name>
+        <baseName xml:lang="en">TECTON C LED5500-840 L1500 WB LDE WH [1 pcs]</baseName>
+        <baseName xml:lang="de">TECTON C LED5500-840 L1500 WB LDE WH [1 Stück]</baseName>
+      </name>
+      <classificationInformation>
+        <common:elementaryFlowCategorization name="GaBiFlowCategorization" categories="../GaBiCategories.xml">
+          <common:category level="0" catId="4a938ffe-59f7-4b32-a12f-cb240e413585">Valuable substances</common:category>
+          <common:category level="1" catId="b9671266-d655-43df-adbe-87b6edb87b20">Materials</common:category>
+        </common:elementaryFlowCategorization>
+        <common:classification name="OEKOBAU.DAT">
+          <common:class level="0" classId="8">Gebäudetechnik</common:class>
+          <common:class level="1" classId="8.4">Elektro</common:class>
+          <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+        </common:classification>
+      </classificationInformation>
+      <common:other>
+        <MatML_Doc xmlns:mm="http://www.matml.org" xmlns="http://www.matml.org/">
+          <Material>
+            <BulkDetails>
+              <Name>TECTON C LED5500-840 L1500 WB LDE WH [1 pcs]</Name>
+              <PropertyData property="pr1">
+                <Data format="float">2.2</Data>
+              </PropertyData>
+            </BulkDetails>
+          </Material>
+          <Metadata>
+            <PropertyDetails id="pr1">
+              <Name>Weight per piece</Name>
+              <Units name="kg">
+                <Unit>
+                  <Name>kg</Name>
+                </Unit>
+              </Units>
+            </PropertyDetails>
+          </Metadata>
+        </MatML_Doc>
+      </common:other>
+    </dataSetInformation>
+    <quantitativeReference>
+      <referenceToReferenceFlowProperty>0</referenceToReferenceFlowProperty>
+    </quantitativeReference>
+  </flowInformation>
+  <modellingAndValidation>
+    <LCIMethod>
+      <typeOfDataSet>Product flow</typeOfDataSet>
+    </LCIMethod>
+    <complianceDeclarations>
+      <compliance>
+        <common:referenceToComplianceSystem type="source data set" refObjectId="c0016b33-8cf7-415c-ac6e-deba0d21440d" version="00.01.000" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+          <common:shortDescription xml:lang="en">EN 15804+A2</common:shortDescription>
+          <common:shortDescription xml:lang="de">EN 15804+A2</common:shortDescription>
+        </common:referenceToComplianceSystem>
+      </compliance>
+    </complianceDeclarations>
+  </modellingAndValidation>
+  <administrativeInformation>
+    <dataEntryBy>
+      <common:timeStamp>2025-05-28T00:00:00</common:timeStamp>
+      <common:referenceToDataSetFormat type="source data set" refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" version="00.03.002" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+        <common:shortDescription xml:lang="en">ILCD format 1.1</common:shortDescription>
+        <common:shortDescription xml:lang="de">ILCD format 1.1</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToDataSetFormat type="source data set" refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" version="00.01.000" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+        <common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+        <common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+      </common:referenceToDataSetFormat>
+    </dataEntryBy>
+    <publicationAndOwnership>
+      <common:dataSetVersion>12.00.000</common:dataSetVersion>
+    </publicationAndOwnership>
+  </administrativeInformation>
+  <flowProperties>
+    <flowProperty dataSetInternalID="0">
+      <referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.000" uri="../flows/01846770-4cfe-4a25-8ad9-919d8d378345.xml">
+        <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+        <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+      </referenceToFlowPropertyDataSet>
+      <meanValue>1</meanValue>
+    </flowProperty>
+    <flowProperty dataSetInternalID="1">
+      <referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000" uri="../flows/93a60a56-a3c8-11da-a746-0800200b9a66.xml">
+        <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+        <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+      </referenceToFlowPropertyDataSet>
+      <meanValue>2.2</meanValue>
+    </flowProperty>
+  </flowProperties>
+</flowDataSet>

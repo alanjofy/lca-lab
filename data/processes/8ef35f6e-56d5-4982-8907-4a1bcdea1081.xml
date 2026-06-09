@@ -1,0 +1,946 @@
+<?xml version="1.0" encoding="utf-8"?>
+<processDataSet xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:epd2="http://www.indata.network/EPD/2019" xmlns:common="http://lca.jrc.it/ILCD/Common" version="1.1" locations="../ILCDLocations.xml" xsi:schemaLocation="http://lca.jrc.it/ILCD/Process ../../schemas/EPD_DataSet.xsd" epd2:epd-version="1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://lca.jrc.it/ILCD/Process">
+<processInformation>
+<dataSetInformation>
+<common:UUID>8ef35f6e-56d5-4982-8907-4a1bcdea1081</common:UUID>
+<name>
+<baseName xml:lang="en">Cencon ATM Cash Vault Security System</baseName>
+<baseName xml:lang="de">Cencon ATM Cash Vault Security System</baseName>
+<functionalUnitFlowProperties xml:lang="en" />
+</name>
+<classificationInformation>
+<common:classification name="OEKOBAU.DAT">
+<common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+<common:class level="1" classId="7.4">Beschläge</common:class>
+<common:class level="2" classId="7.4.08">Zinkbeschläge</common:class>
+</common:classification>
+<common:classification name="IBUCategories">
+<common:class level="0">02 Building products</common:class>
+<common:class level="1">Doors, windows, shutters, and related products</common:class>
+<common:class level="2">Electronic and physical Access Control Systems</common:class>
+</common:classification>
+</classificationInformation>
+<common:generalComment xml:lang="en">The Cencon ATM Cash Vault Security System from dormakaba is designed to combat insider theft from ATMs through the combined use of lock hardware, systems software and Smart Keys™. Cencon offers total access control and accountability with its One Time Combination™ feature. The One Time Combination is dispatched from a central location and cannot be reused at a later date, thus eliminating temptation.
+
+Unique software allows you to control and monitor nearly unlimited numbers of locks located anywhere in the world - from one central location. Cencon is a solution to todays most serious security challenges.
+Cencon and CenTran system supporting software
+Three independent operating modes in one lock
+Unlimited Cencon system users/100 Bank Mode users
+One Time Combination for FLM and CIT (Route) users
+Dead bolt or Swing bolt available
+EN 1300 B, VdS class 2, SBSC, UL type 1For placing the Cencon ATM Cash Vault Security System on the market in the European Union/European Free Trade Association (EU/EFTA) (with the exception of Switzerland) the following legal provisions apply:
+
+VdS 2344:2014-07
+VdS 2396:2014-07
+
+UL 2058:2005-06
+
+DIN EN1300:2019-05
+
+Restriction of Hazardous Substances (RoHS)</common:generalComment>
+<common:generalComment xml:lang="de">Das Cencon ATM Cash Vault Security System von dormakaba wurde entwickelt, um Insider-Diebstähle aus Geldautomaten durch den kombinierten Einsatz von Schlosshardware, Systemsoftware und Smart Keys™ zu bekämpfen. Cencon bietet mit seiner One Time Combination™-Funktion eine vollständige Zugangskontrolle und Rechenschaftspflicht. Die Einmalkombination wird von einer zentralen Stelle aus versandt und kann später nicht wiederverwendet werden, wodurch die Versuchung beseitigt wird. Mit der einzigartigen Software können Sie eine nahezu unbegrenzte Anzahl von Schlössern an jedem Ort der Welt kontrollieren und überwachen - von einer zentralen Stelle aus. Cencon ist eine Lösung für die größten Sicherheitsherausforderungen von heute.
+Cencon und CenTran Systemunterstützende Software Drei unabhängige Betriebsmodi in einem Schloss Unbegrenzte Cencon Systembenutzer/100 Bankmodusbenutzer Einmalige Kombination für FLM und CIT (Route) Benutzer Riegel oder Schwenkriegel verfügbar EN 1300 B, VdS Klasse 2, SBSC, UL Typ 1Für das Inverkehrbringen des Cencon ATM Cash Vault Sicherheitssystems in der Europäischen Union/Europäischen Freihandelsassoziation (EU/EFTA) (mit Ausnahme der Schweiz) gelten die folgenden gesetzlichen Bestimmungen:
+
+VdS 2344:2014-07 VdS 2396:2014-07 UL 2058:2005-06 DIN EN1300:2019-05 Restriction of Hazardous Substances (RoHS)</common:generalComment>
+</dataSetInformation>
+<quantitativeReference>
+<referenceToReferenceFlow>0</referenceToReferenceFlow>
+</quantitativeReference>
+<time>
+<common:referenceYear>2022</common:referenceYear>
+<common:dataSetValidUntil>2027</common:dataSetValidUntil>
+<common:other>
+<epd2:publicationDateOfEPD>2022-10-18</epd2:publicationDateOfEPD>
+</common:other>
+</time>
+<geography>
+<locationOfOperationSupplyOrProduction location="US" />
+</geography>
+<technology>
+<technologyDescriptionAndIncludedProcesses xml:lang="en">The Cencon ATM Cash Vault Security System from dormakaba is designed to combat insider theft from ATMs through the combined use of lock hardware, systems software and Smart Keys™. Cencon offers total access control and accountability with its One Time Combination™ feature. The One Time Combination is dispatched from a central location and cannot be reused at a later date, thus eliminating temptation. 
+Technical data: 
+Access Control
+• User Authentication: Combination + Smart Key
+• Operating Modes: Three Modes (FLM, Route and Bank)
+• Single or Dual User Access: For any of the three modes
+• Factory (Shelved) Mode: 50-25-50 or changeable by user
+• One Time Combination: For FLM &amp; Route Mode
+• User-Defined Combinations: For Bank Mode users
+• Wrong Combo Penalty: After five incorrect attempts
+• Central Control: With Cencon 5 software
+
+Audit Trail:
+• Lock: Can achieve more than 1,000 events
+• Key: Up to 32 events
+• Software: Unlimited events
+• Time Windows: by User Optional
+• Time Delay: 1-99 minutes, Bank mode only
+• Number of Users: Unlimited for FLM &amp; Route mode,
+100 per lock for Bank mode
+
+Alarm Interface
+• Silent Duress Alarm: Standard – combination +10
+• Bolt Status: Standard
+• Alarm Shunt: Optional 
+Declared unit: 
+The declared unit is 1 piece of the product: 0.982kg without packaging</technologyDescriptionAndIncludedProcesses>
+<technologyDescriptionAndIncludedProcesses xml:lang="de">Das Cencon ATM Cash Vault Security System von dormakaba wurde entwickelt, um Insider-Diebstähle aus Geldautomaten durch den kombinierten Einsatz von Schlosshardware, Systemsoftware und Smart Keys™ zu bekämpfen. Cencon bietet mit seiner One Time Combination™-Funktion eine vollständige Zugangskontrolle und Rechenschaftspflicht. Die Einmalkombination wird von einer zentralen Stelle aus versandt und kann später nicht wiederverwendet werden, wodurch die Versuchung beseitigt wird. 
+Technische Daten: 
+Zugangskontrolle - Benutzerauthentifizierung: Kombination + Smart Key - Betriebsmodi: Drei Modi (FLM, Route und Bank) - Zugang für einen oder zwei Benutzer: Für jeden der drei Modi - Werksmodus (Shelved): 50-25-50 oder vom Benutzer änderbar - Einmalige Kombination: Für FLM &amp; Route Modus - Benutzerdefinierte Kombinationen: Für Benutzer des Bankmodus - Strafe für falsche Kombinationen: Nach fünf falschen Versuchen - Zentrale Steuerung: Mit Cencon 5 Software Audit Trail: - Sperren: Kann mehr als 1.000 Ereignisse erreichen - Schlüssel: Bis zu 32 Ereignisse - Software: Unbegrenzte Ereignisse - Zeitfenster: durch Benutzer optional - Zeitverzögerung: 1-99 Minuten, nur Bankmodus - Anzahl der Benutzer: Unbegrenzt für den FLM &amp; Route Modus, 100 pro Schloss für den Bank Modus Alarm Interface - Silent Duress Alarm: Standard - Kombination +10 - Riegelstatus: Standard - Alarm-Shunt: Optional 
+Deklarierte Einheit: 
+Die angegebene Einheit ist 1 Stück des Produkts: 0,982kg ohne Verpackung</technologyDescriptionAndIncludedProcesses>
+<technologicalApplicability xml:lang="en">The Cencon Locks can work individually and give shared access.
+
+Three modes are available
+
+1 FLM Mode: For the First Line Maintenance personnel.
+2. Route Mode: For cash replenisher or armored service.
+3. Bank Mode: For bank branch employees.
+
+Each mode addresses the individual access needs for each category of user.</technologicalApplicability>
+<technologicalApplicability xml:lang="de">Die Cencon-Schlösser können sowohl einzeln als auch gemeinsam genutzt werden.
+Drei Modi sind verfügbar
+
+1 FLM-Modus: Für das Wartungspersonal der ersten Linie.
+
+2. Routen-Modus: Für Bargeldauffüller oder gepanzerte Dienste.
+
+3. Bank-Modus: Für Mitarbeiter von Bankfilialen.
+
+Jeder Modus ist auf die individuellen Zugangsbedürfnisse der einzelnen Benutzerkategorien abgestimmt.</technologicalApplicability>
+</technology>
+</processInformation>
+<modellingAndValidation>
+<LCIMethodAndAllocation>
+<typeOfDataSet>EPD</typeOfDataSet>
+<referenceToLCAMethodDetails type="source data set" refObjectId="00dc23f7-f6be-42e9-988c-f2eda33a200c">
+<common:shortDescription xml:lang="en">Electronic and physical Access Control Systems.pdf</common:shortDescription>
+</referenceToLCAMethodDetails>
+<common:other>
+<epd:subType xmlns="http://www.iai.kit.edu/EPD/2013">specific dataset</epd:subType>
+</common:other>
+</LCIMethodAndAllocation>
+<dataSourcesTreatmentAndRepresentativeness>
+<referenceToDataSource type="source data set" refObjectId="28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a">
+<common:shortDescription xml:lang="en">GaBi Database (all versions)</common:shortDescription>
+</referenceToDataSource>
+<referenceToDataSource type="source data set" refObjectId="1cece811-7501-44d4-8067-9259bd5cb835">
+<common:shortDescription xml:lang="en">GaBi Database Edition 2021, CUP 2021.01</common:shortDescription>
+</referenceToDataSource>
+<useAdviceForDataSet xml:lang="en">Scope: 
+This declaration is a specific product declaration for the Cencon ATM Cash Vault Security System.
+The underlying life cycle assessment is based on the entire life cycle of this specific Cencon ATM Cash Vault Security System manufactured by dormakaba. The various technical features are outlined in chapter 2. The products are manufactured at the dormakaba production facility in Nogales (Mexico).
+The year of data collection is 2021. The declared product is a self-powered solution. 
+System boundary: 
+The type of EPD is: cradle to gate with options, modules C1–C4, and module D (A1–A3 + C + D and additional modules: A4 + A5 + B6)
+
+Production - Module A1-A3
+The product stage includes:
+— A1, raw material extraction, processing and mechanical treatments, processing of secondary material input (e.g. recycling processes),
+— A2, transport to the manufacturer,
+— A3, manufacturing and assembly including provision of all materials, products and energy, as well as waste processing up to the end-of waste state.
+
+Construction stage - Modules A4-A5
+The construction process stage includes:
+— A4, transport to the building site;
+— A5, installation into the building;
+including provision of all materials, products and energy, as well as waste processing up to the end-of-waste state or disposal of final residues during the construction process stage.
+
+End-of-life stage– Modules C1-C4 and D
+The end-of-life stage includes:
+— C1, de-construction, demolition:
+— C2, transport to waste processing;
+— C3, waste processing for reuse, recovery and/or recycling;
+— C4, disposal;
+including provision and all transport, provision of all materials, products and related energy and water use.
+
+Module D (Benefits and loads beyond the system boundary) includes:
+— D, recycling potentials, expressed as net impacts and benefits.</useAdviceForDataSet>
+<useAdviceForDataSet xml:lang="de">Gültigkeitsbereich: 
+Diese Deklaration ist eine spezifische Produktdeklaration für das Cencon ATM Cash Vault Security System. Die zugrundeliegende Ökobilanz basiert auf dem gesamten Lebenszyklus dieses spezifischen Cencon ATM Cash Vault Security Systems, das von dormakaba hergestellt wird. Die verschiedenen technischen Merkmale werden in Kapitel 2 beschrieben. Die Produkte werden in der dormakaba Produktionsstätte in Nogales (Mexiko) hergestellt. Das Jahr der Datenerhebung ist 2021. Bei dem angegebenen Produkt handelt es sich um eine energieautarke Lösung. 
+Systemgrenze: 
+Die Art der EPD ist: Cradle to Gate mit Optionen, Modulen C1-C4 und Modul D (A1-A3 + C + D und zusätzliche Module: A4 + A5 + B6) Produktion - Modul A1-A3 Die Produktphase umfasst: - A1, Rohstoffgewinnung, Verarbeitung und mechanische Behandlungen, Verarbeitung von Sekundärmaterialinput (z.B. Recyclingprozesse), - A2, Transport zum Hersteller, - A3, Herstellung und Montage einschließlich Bereitstellung aller Materialien, Produkte und Energie sowie Abfallverarbeitung bis zum End-of-Waste-Zustand.
+
+Bauphase - Module A4-A5 Die Bauprozessphase umfasst: - A4, Transport zur Baustelle; - A5, Einbau in das Gebäude; einschließlich der Bereitstellung aller Materialien, Produkte und Energie sowie der Abfallverarbeitung bis zum Abfallende oder der Entsorgung der letzten Rückstände während der Bauprozessphase.
+
+End-of-Life-Phase - Module C1-C4 und D Die End-of-Life-Phase umfasst: - C1, Rückbau, Abriss; - C2, Transport zur Abfallverarbeitung; - C3, Abfallverarbeitung zur Wiederverwendung, Rückgewinnung und/oder zum Recycling; - C4, Entsorgung; einschließlich Bereitstellung und sämtlicher Transporte, Bereitstellung aller Materialien, Produkte und des damit verbundenen Energie- und Wasserverbrauchs. Modul D (Nutzen und Belastungen jenseits der Systemgrenze) umfasst: - D, Recyclingpotenziale, ausgedrückt als Nettoauswirkungen und Nutzen.</useAdviceForDataSet>
+<common:other>
+<epd2:referenceToOriginalEPD type="source data set" refObjectId="0717bba1-47d5-4dc2-8dc2-39b98614ac2b">
+<common:shortDescription xml:lang="en">Cencon ATM Cash Vault Security System.pdf</common:shortDescription>
+</epd2:referenceToOriginalEPD>
+</common:other>
+</dataSourcesTreatmentAndRepresentativeness>
+<validation>
+<review type="Accredited third party review">
+<common:referenceToNameOfReviewerAndInstitution type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</common:referenceToNameOfReviewerAndInstitution>
+</review>
+</validation>
+<complianceDeclarations>
+<compliance>
+<common:referenceToComplianceSystem type="source data set" refObjectId="c0016b33-8cf7-415c-ac6e-deba0d21440d" uri="../sources/c0016b33-8cf7-415c-ac6e-deba0d21440d.xml">
+<common:shortDescription xml:lang="en">DIN EN 15804+A2</common:shortDescription>
+</common:referenceToComplianceSystem>
+</compliance>
+<compliance>
+<common:referenceToComplianceSystem type="source data set" refObjectId="4f2eb655-6e44-4874-a95a-e28f5442cd4d" uri="../sources/4f2eb655-6e44-4874-a95a-e28f5442cd4d.xml">
+<common:shortDescription xml:lang="en">ISO 14025</common:shortDescription>
+</common:referenceToComplianceSystem>
+</compliance>
+</complianceDeclarations>
+</modellingAndValidation>
+<administrativeInformation>
+<common:commissionerAndGoal>
+<common:referenceToCommissioner type="contact data set" refObjectId="33313944-7b37-498a-b458-25a295c1017d" uri="../contacts/33313944-7b37-498a-b458-25a295c1017d.xml">
+<common:shortDescription xml:lang="en">dormakaba International Holding GmbH</common:shortDescription>
+</common:referenceToCommissioner>
+</common:commissionerAndGoal>
+<dataGenerator>
+<common:referenceToPersonOrEntityGeneratingTheDataSet type="contact data set" refObjectId="623edf96-39d1-4e6f-9892-674c7228546b" uri="../contacts/623edf96-39d1-4e6f-9892-674c7228546b.xml">
+<common:shortDescription xml:lang="en">Sphera Solutions GmbH</common:shortDescription>
+</common:referenceToPersonOrEntityGeneratingTheDataSet>
+</dataGenerator>
+<dataEntryBy>
+<common:timeStamp>2022-10-18T00:00:00</common:timeStamp>
+<common:referenceToDataSetFormat type="source data set" refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+<common:shortDescription xml:lang="en">ILCD Format</common:shortDescription>
+</common:referenceToDataSetFormat>
+<common:referenceToDataSetFormat type="source data set" refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+<common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+<common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+</common:referenceToDataSetFormat>
+</dataEntryBy>
+<publicationAndOwnership>
+<common:dataSetVersion>00.12.000</common:dataSetVersion>
+<common:referenceToRegistrationAuthority type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</common:referenceToRegistrationAuthority>
+<common:registrationNumber>EPD-DOR-20220168-CBA5-EN</common:registrationNumber>
+<common:referenceToOwnershipOfDataSet type="contact data set" refObjectId="33313944-7b37-498a-b458-25a295c1017d" uri="../contacts/33313944-7b37-498a-b458-25a295c1017d.xml">
+<common:shortDescription xml:lang="en">dormakaba International Holding GmbH</common:shortDescription>
+</common:referenceToOwnershipOfDataSet>
+<common:copyright>true</common:copyright>
+<common:licenseType>Free of charge for all users and uses</common:licenseType>
+<common:accessRestrictions xml:lang="en">None</common:accessRestrictions>
+<common:other>
+<epd2:referenceToPublisher type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" uri="../contacts/d111dbec-b024-4be5-86c5-752d6eb2cf95.xml">
+<common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V.</common:shortDescription>
+</epd2:referenceToPublisher>
+</common:other>
+</publicationAndOwnership>
+</administrativeInformation>
+<exchanges>
+<exchange dataSetInternalID="0">
+<referenceToFlowDataSet type="flow data set" refObjectId="6c5eade9-6fa5-22c0-8e5a-ed50e5322624" uri="../flows/6c5eade9-6fa5-22c0-8e5a-ed50e5322624.xml">
+<common:shortDescription xml:lang="en">Cencon ATM Cash Vault Security System (Cencon ATM Cash Vault Security System)</common:shortDescription>
+</referenceToFlowDataSet>
+<meanAmount>1</meanAmount>
+<referencesToDataSource />
+</exchange>
+<exchange dataSetInternalID="1">
+<referenceToFlowDataSet type="flow data set" refObjectId="20f32be5-0398-4288-9b6d-accddd195317" uri="../flows/20f32be5-0398-4288-9b6d-accddd195317.xml">
+<common:shortDescription xml:lang="en">Renewable primary energy as energy carrier (PERE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Primärenergie als Energieträger (PERE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">35.366</epd:amount>
+<epd:amount epd:module="A4">0.056</epd:amount>
+<epd:amount epd:module="A5">0.188</epd:amount>
+<epd:amount epd:module="C2">0.0001793</epd:amount>
+<epd:amount epd:module="C3">0.101</epd:amount>
+<epd:amount epd:module="C4">0.001</epd:amount>
+<epd:amount epd:module="D">-8.889</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="2">
+<referenceToFlowDataSet type="flow data set" refObjectId="fb3ec0de-548d-4508-aea5-00b73bf6f702" uri="../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702.xml">
+<common:shortDescription xml:lang="en">Renewable primary energy resources as material utilization (PERM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Primärenergie zur stofflichen Nutzung (PERM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.186</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">-0.186</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="3">
+<referenceToFlowDataSet type="flow data set" refObjectId="53f97275-fa8a-4cdd-9024-65936002acd0" uri="../flows/53f97275-fa8a-4cdd-9024-65936002acd0.xml">
+<common:shortDescription xml:lang="en">Total use of renewable primary energy resources (PERT)</common:shortDescription>
+<common:shortDescription xml:lang="de">Total erneuerbare Primärenergie (PERT)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">35.552</epd:amount>
+<epd:amount epd:module="A4">0.056</epd:amount>
+<epd:amount epd:module="A5">0.002</epd:amount>
+<epd:amount epd:module="C2">0.0001793</epd:amount>
+<epd:amount epd:module="C3">0.101</epd:amount>
+<epd:amount epd:module="C4">0.001</epd:amount>
+<epd:amount epd:module="D">-8.889</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="4">
+<referenceToFlowDataSet type="flow data set" refObjectId="ac857178-2b45-46ec-892a-a9a4332f0372" uri="../flows/ac857178-2b45-46ec-892a-a9a4332f0372.xml">
+<common:shortDescription xml:lang="en">Non renewable primary energy as energy carrier (PENRE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie als Energieträger (PENRE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">210.468</epd:amount>
+<epd:amount epd:module="A4">23.268</epd:amount>
+<epd:amount epd:module="A5">0.071</epd:amount>
+<epd:amount epd:module="C2">0.057</epd:amount>
+<epd:amount epd:module="C3">11.389</epd:amount>
+<epd:amount epd:module="C4">0.01</epd:amount>
+<epd:amount epd:module="D">-76.651</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="5">
+<referenceToFlowDataSet type="flow data set" refObjectId="1421caa0-679d-4bf4-b282-0eb850ccae27" uri="../flows/1421caa0-679d-4bf4-b282-0eb850ccae27.xml">
+<common:shortDescription xml:lang="en">Non renewable primary energy as material utilization (PENRM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie zur stofflichen Nutzung (PENRM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">11.061</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">-0.062</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">-10.999</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="6">
+<referenceToFlowDataSet type="flow data set" refObjectId="06159210-646b-4c8d-8583-da9b3b95a6c1" uri="../flows/06159210-646b-4c8d-8583-da9b3b95a6c1.xml">
+<common:shortDescription xml:lang="en">Total use of non renewable primary energy resources (PENRT)</common:shortDescription>
+<common:shortDescription xml:lang="de">Total nicht erneuerbare Primärenergie (PENRT)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">221.531</epd:amount>
+<epd:amount epd:module="A4">23.268</epd:amount>
+<epd:amount epd:module="A5">0.009</epd:amount>
+<epd:amount epd:module="C2">0.057</epd:amount>
+<epd:amount epd:module="C3">0.39</epd:amount>
+<epd:amount epd:module="C4">0.01</epd:amount>
+<epd:amount epd:module="D">-76.651</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="7">
+<referenceToFlowDataSet type="flow data set" refObjectId="c6a1f35f-2d09-4f54-8dfb-97e502e1ce92" uri="../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92.xml">
+<common:shortDescription xml:lang="en">Use of secondary material (SM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Einsatz von Sekundärstoffen (SM)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.045</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="8">
+<referenceToFlowDataSet type="flow data set" refObjectId="64333088-a55f-4aa2-9a31-c10b07816787" uri="../flows/64333088-a55f-4aa2-9a31-c10b07816787.xml">
+<common:shortDescription xml:lang="en">Use of renewable secondary fuels (RSF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Erneuerbare Sekundärbrennstoffe (RSF)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="9">
+<referenceToFlowDataSet type="flow data set" refObjectId="89def144-d39a-4287-b86f-efde453ddcb2" uri="../flows/89def144-d39a-4287-b86f-efde453ddcb2.xml">
+<common:shortDescription xml:lang="en">Use of non renewable secondary fuels (NRSF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Nicht erneuerbare Sekundärbrennstoffe (NRSF)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="10">
+<referenceToFlowDataSet type="flow data set" refObjectId="3cf952c8-f3a4-461d-8c96-96456ca62246" uri="../flows/3cf952c8-f3a4-461d-8c96-96456ca62246.xml">
+<common:shortDescription xml:lang="en">Use of net fresh water (FW)</common:shortDescription>
+<common:shortDescription xml:lang="de">Einsatz von Süßwasserressourcen (FW)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Input</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="cd950537-0a98-4044-9ba7-9f9a68d0a504" uri="../unitgroups/cd950537-0a98-4044-9ba7-9f9a68d0a504.xml">
+<common:shortDescription xml:lang="en">m^3</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.1110199</epd:amount>
+<epd:amount epd:module="A4">0.0001087</epd:amount>
+<epd:amount epd:module="A5">7.316E-05</epd:amount>
+<epd:amount epd:module="C2">3.216E-07</epd:amount>
+<epd:amount epd:module="C3">0.002</epd:amount>
+<epd:amount epd:module="C4">2.498E-06</epd:amount>
+<epd:amount epd:module="D">-0.03</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="11">
+<referenceToFlowDataSet type="flow data set" refObjectId="430f9e0f-59b2-46a0-8e0d-55e0e84948fc" uri="../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc.xml">
+<common:shortDescription xml:lang="en">Hazardous waste disposed (HWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Gefährlicher Abfall zur Deponie (HWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">3.0562769E-06</epd:amount>
+<epd:amount epd:module="A4">2.221E-09</epd:amount>
+<epd:amount epd:module="A5">1.674E-11</epd:amount>
+<epd:amount epd:module="C2">5.521E-12</epd:amount>
+<epd:amount epd:module="C3">1.487E-09</epd:amount>
+<epd:amount epd:module="C4">1.51E-10</epd:amount>
+<epd:amount epd:module="D">-7.252E-07</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="12">
+<referenceToFlowDataSet type="flow data set" refObjectId="b29ef66b-e286-4afa-949f-62f1a7b4d7fa" uri="../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa.xml">
+<common:shortDescription xml:lang="en">Non hazardous waste disposed (NHWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Entsorgter nicht gefährlicher Abfall (NHWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.4031704</epd:amount>
+<epd:amount epd:module="A4">0.002</epd:amount>
+<epd:amount epd:module="A5">0.001</epd:amount>
+<epd:amount epd:module="C2">5.82E-06</epd:amount>
+<epd:amount epd:module="C3">0.087</epd:amount>
+<epd:amount epd:module="C4">0.05</epd:amount>
+<epd:amount epd:module="D">0.061</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="13">
+<referenceToFlowDataSet type="flow data set" refObjectId="3449546e-52ad-4b39-b809-9fb77cea8ff6" uri="../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6.xml">
+<common:shortDescription xml:lang="en">Radioactive waste disposed (RWD)</common:shortDescription>
+<common:shortDescription xml:lang="de">Entsorgter radioaktiver Abfall (RWD)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.008069913</epd:amount>
+<epd:amount epd:module="A4">1.911E-05</epd:amount>
+<epd:amount epd:module="A5">4.281E-07</epd:amount>
+<epd:amount epd:module="C2">6.11E-08</epd:amount>
+<epd:amount epd:module="C3">1.448E-05</epd:amount>
+<epd:amount epd:module="C4">1.128E-07</epd:amount>
+<epd:amount epd:module="D">-0.002</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="14">
+<referenceToFlowDataSet type="flow data set" refObjectId="a2b32f97-3fc7-4af2-b209-525bc6426f33" uri="../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33.xml">
+<common:shortDescription xml:lang="en">Components for re-use (CRU)</common:shortDescription>
+<common:shortDescription xml:lang="de">Komponenten für die Wiederverwendung (CRU)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="15">
+<referenceToFlowDataSet type="flow data set" refObjectId="d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae" uri="../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae.xml">
+<common:shortDescription xml:lang="en">Materials for recycling (MFR)</common:shortDescription>
+<common:shortDescription xml:lang="de">Stoffe zum Recycling (MFR)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0.6</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="16">
+<referenceToFlowDataSet type="flow data set" refObjectId="59a9181c-3aaf-46ee-8b13-2b3723b6e447" uri="../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447.xml">
+<common:shortDescription xml:lang="en">Materials for energy recovery (MER)</common:shortDescription>
+<common:shortDescription xml:lang="de">Stoffe für die Energierückgewinnung (MER)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="ad38d542-3fe9-439d-9b95-2f5f7752acaf" uri="../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf.xml">
+<common:shortDescription xml:lang="en">kg</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="17">
+<referenceToFlowDataSet type="flow data set" refObjectId="4da0c987-2b76-40d6-9e9e-82a017aaaf29" uri="../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29.xml">
+<common:shortDescription xml:lang="en">Exported electrical energy (EEE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Exportierte elektrische Energie (EEE)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0001072</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.04</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+<exchange dataSetInternalID="18">
+<referenceToFlowDataSet type="flow data set" refObjectId="98daf38a-7a79-46d3-9a37-2b7bd0955810" uri="../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810.xml">
+<common:shortDescription xml:lang="en">Exported thermal energy (EET)</common:shortDescription>
+<common:shortDescription xml:lang="de">Exportierte thermische Energie (EET)</common:shortDescription>
+</referenceToFlowDataSet>
+<functionType>General reminder flow</functionType>
+<exchangeDirection>Output</exchangeDirection>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0001945</epd:amount>
+<epd:amount epd:module="A4">0</epd:amount>
+<epd:amount epd:module="A5">0.076</epd:amount>
+<epd:amount epd:module="C2">0</epd:amount>
+<epd:amount epd:module="C3">0</epd:amount>
+<epd:amount epd:module="C4">0</epd:amount>
+<epd:amount epd:module="D">0</epd:amount>
+</common:other>
+</exchange>
+</exchanges>
+<LCIAResults>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="6a37f984-a4b3-458a-a20a-64418c145fa2" uri="../lciamethods/6a37f984-a4b3-458a-a20a-64418c145fa2.xml">
+<common:shortDescription xml:lang="en">Global Warming Potential total (GWP-total)</common:shortDescription>
+<common:shortDescription xml:lang="de">Globales Erwärmungspotenzial total (GWP-total)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+<common:shortDescription xml:lang="en">kg CO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">15.938</epd:amount>
+<epd:amount epd:module="A4">1.717</epd:amount>
+<epd:amount epd:module="A5">0.026</epd:amount>
+<epd:amount epd:module="C2">0.004</epd:amount>
+<epd:amount epd:module="C3">0.841</epd:amount>
+<epd:amount epd:module="C4">0.0007597</epd:amount>
+<epd:amount epd:module="D">-6.796</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="5f635281-343e-44fb-83df-1971b155e6b6" uri="../lciamethods/5f635281-343e-44fb-83df-1971b155e6b6.xml">
+<common:shortDescription xml:lang="en">Global Warming Potential fossil fuels (GWP-fossil)</common:shortDescription>
+<common:shortDescription xml:lang="de">Globales Erwärmungspotenzial fossil (GWP-fossil)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+<common:shortDescription xml:lang="en">kg CO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">15.903</epd:amount>
+<epd:amount epd:module="A4">1.714</epd:amount>
+<epd:amount epd:module="A5">0.004</epd:amount>
+<epd:amount epd:module="C2">0.004</epd:amount>
+<epd:amount epd:module="C3">0.841</epd:amount>
+<epd:amount epd:module="C4">0.000755</epd:amount>
+<epd:amount epd:module="D">-6.779</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="2356e1ab-0185-4db5-86e5-16de51c7485c" uri="../lciamethods/2356e1ab-0185-4db5-86e5-16de51c7485c.xml">
+<common:shortDescription xml:lang="en">Global Warming Potential biogenic (GWP-biogenic)</common:shortDescription>
+<common:shortDescription xml:lang="de">Globales Erwärmungspotenzial biogen (GWP-biogenic)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+<common:shortDescription xml:lang="en">kg CO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.025</epd:amount>
+<epd:amount epd:module="A4">0.003</epd:amount>
+<epd:amount epd:module="A5">0.021</epd:amount>
+<epd:amount epd:module="C2">0.0001854</epd:amount>
+<epd:amount epd:module="C3">1.96E-05</epd:amount>
+<epd:amount epd:module="C4">2.58E-06</epd:amount>
+<epd:amount epd:module="D">-0.014</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="4331bbdb-978a-490d-8707-eeb047f01a55" uri="../lciamethods/4331bbdb-978a-490d-8707-eeb047f01a55.xml">
+<common:shortDescription xml:lang="en">Global Warming Potential luluc (GWP-luluc)</common:shortDescription>
+<common:shortDescription xml:lang="de">Globales Erwärmungspotenzial luluc (GWP-luluc)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" uri="../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml">
+<common:shortDescription xml:lang="en">kg CO_(2) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.011074465</epd:amount>
+<epd:amount epd:module="A4">3.584E-05</epd:amount>
+<epd:amount epd:module="A5">5.699E-07</epd:amount>
+<epd:amount epd:module="C2">9.544E-08</epd:amount>
+<epd:amount epd:module="C3">4.756E-05</epd:amount>
+<epd:amount epd:module="C4">2.173E-06</epd:amount>
+<epd:amount epd:module="D">-0.003</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c629d6-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c629d6-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Depletion potential of the stratospheric ozone layer (ODP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Abbau Potential der stratosphärischen Ozonschicht (ODP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d9e957c9-7309-4474-bf3a-7777df6c4e5b" uri="../unitgroups/d9e957c9-7309-4474-bf3a-7777df6c4e5b.xml">
+<common:shortDescription xml:lang="en">kg CFC11 eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">3.5757152617E-10</epd:amount>
+<epd:amount epd:module="A4">1.245E-16</epd:amount>
+<epd:amount epd:module="A5">5.819E-18</epd:amount>
+<epd:amount epd:module="C2">4.233E-19</epd:amount>
+<epd:amount epd:module="C3">4.243E-16</epd:amount>
+<epd:amount epd:module="C4">2.799E-18</epd:amount>
+<epd:amount epd:module="D">-2.153E-14</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c611c6-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c611c6-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Acidification potential of land and water (AP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Versauerungspotenzial von Boden und Wasser (AP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed" uri="../unitgroups/42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed.xml">
+<common:shortDescription xml:lang="en">mol H^(+) eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.112</epd:amount>
+<epd:amount epd:module="A4">0.007</epd:amount>
+<epd:amount epd:module="A5">6.811E-06</epd:amount>
+<epd:amount epd:module="C2">4.013E-06</epd:amount>
+<epd:amount epd:module="C3">0.0001498</epd:amount>
+<epd:amount epd:module="C4">5.416E-06</epd:amount>
+<epd:amount epd:module="D">-0.067</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b53ec18f-7377-4ad3-86eb-cc3f4f276b2b" uri="../lciamethods/b53ec18f-7377-4ad3-86eb-cc3f4f276b2b.xml">
+<common:shortDescription xml:lang="en">Eutrophication potential aquatic freshwater (EP-freshwater)</common:shortDescription>
+<common:shortDescription xml:lang="de">Eutrophierungspotenzial Süßwasser (EP-freshwater)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="0429039d-a61d-4590-ba67-aa4a20a810a1" uri="../unitgroups/0429039d-a61d-4590-ba67-aa4a20a810a1.xml">
+<common:shortDescription xml:lang="en">kg P eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">3.520182E-05</epd:amount>
+<epd:amount epd:module="A4">2.802E-07</epd:amount>
+<epd:amount epd:module="A5">1.071E-09</epd:amount>
+<epd:amount epd:module="C2">8.582E-10</epd:amount>
+<epd:amount epd:module="C3">6.768E-08</epd:amount>
+<epd:amount epd:module="C4">1.297E-09</epd:amount>
+<epd:amount epd:module="D">-5.898E-06</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c619fa-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c619fa-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Eutrophication potential aquatic marine (EP-marine)</common:shortDescription>
+<common:shortDescription xml:lang="de">Eutrophierungspotenzial Salzwasser (EP-marine)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d05bb823-ecdf-4686-8c40-bf1d9257859f" uri="../unitgroups/d05bb823-ecdf-4686-8c40-bf1d9257859f.xml">
+<common:shortDescription xml:lang="en">kg N eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.0176536</epd:amount>
+<epd:amount epd:module="A4">0.003</epd:amount>
+<epd:amount epd:module="A5">2.37E-06</epd:amount>
+<epd:amount epd:module="C2">1.277E-06</epd:amount>
+<epd:amount epd:module="C3">3.378E-05</epd:amount>
+<epd:amount epd:module="C4">1.394E-06</epd:amount>
+<epd:amount epd:module="D">-0.01</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c614d2-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c614d2-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Eutrophication potential terrestrial (EP-terrestrial)</common:shortDescription>
+<common:shortDescription xml:lang="de">Eutrophierungspotenzial Land (EP-terrestrial)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="71b4d617-0ec9-4d3f-b65e-e438940c2401" uri="../unitgroups/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml">
+<common:shortDescription xml:lang="en">mol N eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.191</epd:amount>
+<epd:amount epd:module="A4">0.034</epd:amount>
+<epd:amount epd:module="A5">3.069E-05</epd:amount>
+<epd:amount epd:module="C2">1.42E-05</epd:amount>
+<epd:amount epd:module="C3">0.0006822</epd:amount>
+<epd:amount epd:module="C4">1.532E-05</epd:amount>
+<epd:amount epd:module="D">-0.114</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c610fe-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c610fe-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Formation potential of tropospheric ozone photochemical oxidants (POCP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Bildungspotential für troposphärisches Ozon (POCP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d27c25f8-fbc1-44c6-b47b-4adbae4199c6" uri="../unitgroups/d27c25f8-fbc1-44c6-b47b-4adbae4199c6.xml">
+<common:shortDescription xml:lang="en">kg NMVOC eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.051734</epd:amount>
+<epd:amount epd:module="A4">0.009</epd:amount>
+<epd:amount epd:module="A5">6.3E-06</epd:amount>
+<epd:amount epd:module="C2">3.611E-06</epd:amount>
+<epd:amount epd:module="C3">9.347E-05</epd:amount>
+<epd:amount epd:module="C4">4.221E-06</epd:amount>
+<epd:amount epd:module="D">-0.031</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad6494-c78d-11e6-9d9d-cec0c932ce01" uri="../lciamethods/b2ad6494-c78d-11e6-9d9d-cec0c932ce01.xml">
+<common:shortDescription xml:lang="en">Abiotic depletion potential for non fossil resources (ADPE)</common:shortDescription>
+<common:shortDescription xml:lang="de">Potenzial für den abiotischen Abbau nicht fossiler Ressourcen (ADPE)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4" uri="../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml">
+<common:shortDescription xml:lang="en">kg Sb eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.006000505294</epd:amount>
+<epd:amount epd:module="A4">4.851E-08</epd:amount>
+<epd:amount epd:module="A5">8.805E-11</epd:amount>
+<epd:amount epd:module="C2">1.203E-10</epd:amount>
+<epd:amount epd:module="C3">5.82E-09</epd:amount>
+<epd:amount epd:module="C4">6.781E-11</epd:amount>
+<epd:amount epd:module="D">-0.005</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad6110-c78d-11e6-9d9d-cec0c932ce01" uri="../lciamethods/b2ad6110-c78d-11e6-9d9d-cec0c932ce01.xml">
+<common:shortDescription xml:lang="en">Abiotic depletion potential for fossil resources (ADPF)</common:shortDescription>
+<common:shortDescription xml:lang="de">Potenzial für den abiotischen Abbau fossiler Brennstoffe (ADPF)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" uri="../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml">
+<common:shortDescription xml:lang="en">MJ</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">220.776</epd:amount>
+<epd:amount epd:module="A4">23.245</epd:amount>
+<epd:amount epd:module="A5">0.009</epd:amount>
+<epd:amount epd:module="C2">0.057</epd:amount>
+<epd:amount epd:module="C3">0.39</epd:amount>
+<epd:amount epd:module="C4">0.01</epd:amount>
+<epd:amount epd:module="D">-76.628</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad66ce-c78d-11e6-9d9d-cec0c932ce01" uri="../lciamethods/b2ad66ce-c78d-11e6-9d9d-cec0c932ce01.xml">
+<common:shortDescription xml:lang="en">Water use (WDP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Wassernutzung (WDP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="6ae2df01-888e-46c8-b17d-49fa3869b476" uri="../unitgroups/6ae2df01-888e-46c8-b17d-49fa3869b476.xml">
+<common:shortDescription xml:lang="en">m^(3) world eq deprived</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">4.0124875</epd:amount>
+<epd:amount epd:module="A4">0.003</epd:amount>
+<epd:amount epd:module="A5">0.003</epd:amount>
+<epd:amount epd:module="C2">7.858E-06</epd:amount>
+<epd:amount epd:module="C3">0.086</epd:amount>
+<epd:amount epd:module="C4">7.914E-05</epd:amount>
+<epd:amount epd:module="D">-1.008</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c602c6-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c602c6-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Incidence of disease due to PM emissions (PM)</common:shortDescription>
+<common:shortDescription xml:lang="de">Auftreten von Krankheiten aufgrund von Feinstaubemissionen (PM)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="3883559b-648f-4afc-8ba2-0bd24f3affa3" uri="../unitgroups/3883559b-648f-4afc-8ba2-0bd24f3affa3.xml">
+<common:shortDescription xml:lang="en">Disease incidence</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">1.06027E-06</epd:amount>
+<epd:amount epd:module="A4">2.251E-08</epd:amount>
+<epd:amount epd:module="A5">4.246E-11</epd:amount>
+<epd:amount epd:module="C2">2.11E-11</epd:amount>
+<epd:amount epd:module="C3">1.911E-09</epd:amount>
+<epd:amount epd:module="C4">6.705E-11</epd:amount>
+<epd:amount epd:module="D">-6.052E-07</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c632be-def3-11e6-bf01-fe55135034f3" uri="../lciamethods/b5c632be-def3-11e6-bf01-fe55135034f3.xml">
+<common:shortDescription xml:lang="en">Human exposure efficiency relative to U235 (IR)</common:shortDescription>
+<common:shortDescription xml:lang="de">Wirkung durch Exposition des Menschen mit U235 (IR)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="456b05bf-1415-44a9-9993-02452f554c09" uri="../unitgroups/456b05bf-1415-44a9-9993-02452f554c09.xml">
+<common:shortDescription xml:lang="en">kBq U235 eq</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">0.8285396</epd:amount>
+<epd:amount epd:module="A4">0.003</epd:amount>
+<epd:amount epd:module="A5">6.214E-05</epd:amount>
+<epd:amount epd:module="C2">8.731E-06</epd:amount>
+<epd:amount epd:module="C3">0.001</epd:amount>
+<epd:amount epd:module="C4">1.16E-05</epd:amount>
+<epd:amount epd:module="D">-0.245</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="ee1082d1-b0f7-43ca-a1f0-21e2a4a74511" uri="../lciamethods/ee1082d1-b0f7-43ca-a1f0-21e2a4a74511.xml">
+<common:shortDescription xml:lang="en">Comparative toxic unit for ecosystems (ETP-fw)</common:shortDescription>
+<common:shortDescription xml:lang="de">Toxizitätsvergleichseinheit für Ökosysteme (ETP-fw)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="aa959ded-f1eb-4efb-9c5c-2d60be36b3e6" uri="../unitgroups/aa959ded-f1eb-4efb-9c5c-2d60be36b3e6.xml">
+<common:shortDescription xml:lang="en">CTUe</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">119.545</epd:amount>
+<epd:amount epd:module="A4">16.53</epd:amount>
+<epd:amount epd:module="A5">0.004</epd:amount>
+<epd:amount epd:module="C2">0.04</epd:amount>
+<epd:amount epd:module="C3">0.146</epd:amount>
+<epd:amount epd:module="C4">0.006</epd:amount>
+<epd:amount epd:module="D">-18.844</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="2299222a-bbd8-474f-9d4f-4dd1f18aea7c" uri="../lciamethods/2299222a-bbd8-474f-9d4f-4dd1f18aea7c.xml">
+<common:shortDescription xml:lang="en">Comparative toxic unit for humans (carcinogenic) (HTP-c)</common:shortDescription>
+<common:shortDescription xml:lang="de">Toxizitätsvergleichseinheit für Menschen (krebserregend) (HTP-c)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d4c9523e-2d7e-49fd-8469-998f547d3a70" uri="../unitgroups/d4c9523e-2d7e-49fd-8469-998f547d3a70.xml">
+<common:shortDescription xml:lang="en">CTUh</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">5.461543E-08</epd:amount>
+<epd:amount epd:module="A4">3.099E-10</epd:amount>
+<epd:amount epd:module="A5">2.296E-13</epd:amount>
+<epd:amount epd:module="C2">7.582E-13</epd:amount>
+<epd:amount epd:module="C3">1.267E-11</epd:amount>
+<epd:amount epd:module="C4">8.386E-13</epd:amount>
+<epd:amount epd:module="D">5.399E-09</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="3af763a5-b7a1-48c9-9cee-1f223481fcef" uri="../lciamethods/3af763a5-b7a1-48c9-9cee-1f223481fcef.xml">
+<common:shortDescription xml:lang="en">Comparative toxic unit for humans (noncarcinogenic) (HTP-nc)</common:shortDescription>
+<common:shortDescription xml:lang="de">Toxizitätsvergleichseinheit für Menschen (nicht krebserregend) (HTP-nc)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d4c9523e-2d7e-49fd-8469-998f547d3a70" uri="../unitgroups/d4c9523e-2d7e-49fd-8469-998f547d3a70.xml">
+<common:shortDescription xml:lang="en">CTUh</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">3.97924E-07</epd:amount>
+<epd:amount epd:module="A4">1.427E-08</epd:amount>
+<epd:amount epd:module="A5">1.317E-11</epd:amount>
+<epd:amount epd:module="C2">3.243E-11</epd:amount>
+<epd:amount epd:module="C3">1.283E-09</epd:amount>
+<epd:amount epd:module="C4">9.243E-11</epd:amount>
+<epd:amount epd:module="D">6.888E-07</epd:amount>
+</common:other>
+</LCIAResult>
+<LCIAResult>
+<referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad6890-c78d-11e6-9d9d-cec0c932ce01" uri="../lciamethods/b2ad6890-c78d-11e6-9d9d-cec0c932ce01.xml">
+<common:shortDescription xml:lang="en">Soil quality index (SQP)</common:shortDescription>
+<common:shortDescription xml:lang="de">Bodenqualitätsindex (SQP)</common:shortDescription>
+</referenceToLCIAMethodDataSet>
+<common:other>
+<epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="f130951c-e67f-4f7f-8dd4-665de3974e18" uri="../unitgroups/f130951c-e67f-4f7f-8dd4-665de3974e18.xml">
+<common:shortDescription xml:lang="en">SQP</common:shortDescription>
+</epd:referenceToUnitGroupDataSet>
+<epd:amount epd:module="A1-A3">43.687</epd:amount>
+<epd:amount epd:module="A4">0.047</epd:amount>
+<epd:amount epd:module="A5">0.002</epd:amount>
+<epd:amount epd:module="C2">0.0001462</epd:amount>
+<epd:amount epd:module="C3">0.117</epd:amount>
+<epd:amount epd:module="C4">0.002</epd:amount>
+<epd:amount epd:module="D">-4.27</epd:amount>
+</common:other>
+</LCIAResult>
+</LCIAResults>
+</processDataSet>

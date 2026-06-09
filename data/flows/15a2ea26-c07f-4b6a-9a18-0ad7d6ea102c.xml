@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>15a2ea26-c07f-4b6a-9a18-0ad7d6ea102c</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">SIMA Cosinus Gleitprofil®</f:baseName>
+                <f:baseName xml:lang="de">SIMA Cosinus Gleitprofil®</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.1">Stahl und Eisen</common:class>
+                    <common:class level="2" classId="4.1.03">Stahlprofile</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Das SIMACosinus Gleitprofil® ist ein selbsttragendes Fugensystem der neuesten Generation. Es generiert eine planmäßige kalkulierbare Lastverteilung. Die zwei nebeneinanderliegenden vertikalen, gewellten und versetzten Stahlkonsolen auf Ober- und Unterseite, das ergänzende Zusammenwirken mit dem Beton-Profiler und der 3D-Bügelbewehrung bestimmen die Tragfähigkeit des Fugensystems. Außerdem gewährt es einen permanenten Kontakt mit dem Beton für alle üblichen Rad-Typen in Flurförderfahrzeugen. Das EPD besteht bildet ein Durchschnittsprodukt (15,60 kg / lfm) ab, dessen Ökobilanzwerte mit Hilfe des Massenvergleichs auf folgenden Produktausführungen skaliert werden können: • SIMA Cosinus 90 mm – 120 mm (9,94 kg/lfm) • SIMA Cosinus 115 mm – 160 mm, (11,49 kg/lfm) • SIMA Cosinus 160 mm – 215 mm, (16,16 kg/lfm) • SIMA Cosinus 205 mm – 300 mm, (17,60 kg/lfm) • SIMA Cosinus 255 mm – 370 mm, (20,31 kg/lfm) • SIMA Cosinus 375 mm – 500 mm, (26,90 kg/lfm)</common:generalComment>
+            <common:generalComment xml:lang="de">Das SIMACosinus Gleitprofil® ist ein selbsttragendes Fugensystem der neuesten Generation. Es generiert eine planmäßige kalkulierbare Lastverteilung. Die zwei nebeneinanderliegenden vertikalen, gewellten und versetzten Stahlkonsolen auf Ober- und Unterseite, das ergänzende Zusammenwirken mit dem Beton-Profiler und der 3D-Bügelbewehrung bestimmen die Tragfähigkeit des Fugensystems. Außerdem gewährt es einen permanenten Kontakt mit dem Beton für alle üblichen Rad-Typen in Flurförderfahrzeugen. Das EPD besteht bildet ein Durchschnittsprodukt (15,60 kg / lfm) ab, dessen Ökobilanzwerte mit Hilfe des Massenvergleichs auf folgenden Produktausführungen skaliert werden können: • SIMA Cosinus 90 mm – 120 mm (9,94 kg/lfm) • SIMA Cosinus 115 mm – 160 mm, (11,49 kg/lfm) • SIMA Cosinus 160 mm – 215 mm, (16,16 kg/lfm) • SIMA Cosinus 205 mm – 300 mm, (17,60 kg/lfm) • SIMA Cosinus 255 mm – 370 mm, (20,31 kg/lfm) • SIMA Cosinus 375 mm – 500 mm, (26,90 kg/lfm)</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>SIMA Cosinus Gleitprofil®</mm:Name>
+                            <mm:PropertyData property="pr6">
+<mm:Data format="float">15.6</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr6">
+                            <mm:Name>linear density</mm:Name>
+                            <mm:Units name="kg/m" description="kilograms per metre">
+<mm:Unit>
+    <mm:Name>kg/m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="6782c4c9-e6c4-4eaa-b7ce-cac7eff85497" version="00.00.001">
+                    <common:shortDescription xml:lang="en">SIMA Industriebödentechnlogie GmbH </common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="66d39aba-efeb-476a-9a48-25a239287c06" version="00.00.003">
+                    <common:shortDescription xml:lang="en">EPD for SIMA Cosinus Gleitprofil®</common:shortDescription>
+                    <common:shortDescription xml:lang="de">EPD for SIMA Cosinus Gleitprofil®</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-03-27T10:49:39.944+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml">
+                <common:shortDescription xml:lang="de">Länge</common:shortDescription>
+                <common:shortDescription xml:lang="en">Length</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

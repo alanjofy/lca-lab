@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>42991bd1-8053-4937-95b7-048547d72dff</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Jumpax® Basic / Heat-Pak®</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="3">Holz</common:class>
+                    <common:class level="1" classId="3.3">Holzböden</common:class>
+                    <common:class level="2" classId="3.3.04">Mehrschichtig modulare Bodenbeläge</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Jumpax® Basic / Heat-Pak® is a floating underfloor system, specially developed as a load distribution layer for all types of underfloor heating systems. This unique system is an extremely stable subfloor on which many floor coverings can be glued directly. Jumpax® Basic / Heat-Pak® offers a perfectly smooth and seamless subfloor, and the possibility of impact marks in the floor covering is virtually eliminated. This system is therefore ideally suited for bonding carpet, linoleum, design flooring and cork. Jumpax® Basic / Heat-Pak® is the solution to quickly and easily create a very stable floor without cumbersome and time-consuming trowel work. By using Jumpax® Basic / Heat-Pak®, the floor is created quickly, cleanly, dryly and very conveniently. Due to a very low thermal resistance, the heat from all floor heating systems can easily enter the room. The floor is warm evenly and over a wide area. This means that "hot spots" cannot occur in the first place.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Jumpax® Basic / Heat-Pak®</mat:Name>
+                            <mat:PropertyData property="pr4">
+<mat:Data format="float">0.007</mat:Data>
+                            </mat:PropertyData>
+                            <mat:PropertyData property="pr2">
+<mat:Data format="float">5.3</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr4">
+                            <mat:Name>layer thickness</mat:Name>
+                            <mat:Units description="metres" name="m">
+<mat:Unit>
+    <mat:Name>m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                        <mat:PropertyDetails id="pr2">
+                            <mat:Name>grammage</mat:Name>
+                            <mat:Units description="kilograms per square metre" name="kg/m^2">
+<mat:Unit>
+    <mat:Name>kg/m^2</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="f6402eaa-32a7-48a3-bc5d-4d17ce976de4" type="contact data set" uri="../contacts/f6402eaa-32a7-48a3-bc5d-4d17ce976de4" xml:lang="">
+                    <common:shortDescription>Unifloor B.V.</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="974c6b4d-1872-49ec-91e8-17188dd4a203" type="source data set" uri="../sources/974c6b4d-1872-49ec-91e8-17188dd4a203" xml:lang="">
+                    <common:shortDescription>Jumpax® Basic / Heat-Pak® EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-08-03T17:32:37.546+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.001">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

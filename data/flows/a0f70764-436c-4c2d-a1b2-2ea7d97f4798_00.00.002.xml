@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>a0f70764-436c-4c2d-a1b2-2ea7d97f4798</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Microsit®20</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.4">Mörtel und Beton</common:class>
+                    <common:class level="2" classId="1.4.06">Betonzusatzmittel</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Microsit®20 ist die durch besondere Aufbereitung hergestellte Feinstflugasche von BauMineral. Sie wird als zertifizierter Zusatzstoff für die Herstellung zementgebundener Hochleistungsbaustoffe verwendet. Aufgrund der hohen Feinheit und der definierten Korngrößen kann Microsit®20 zur Optimierung der Sieblinien im Feinstkornbereich eingesetzt werden, wodurch zum einen die rheologischen Eigenschaften von Leimen, Mörteln und Betonen verbessert werden und zum anderen die Packungsdichte der Baustoffe erhöht wird. Da sich Microsit®20 genauso sicher verarbeiten lässt wie herkömmliche Steinkohlenflugasche, gestaltet sich die Herstellung der Hochleistungsbaustoffe einfach und unkompliziert. Microsit®20 ist eine durch Sichtung hergestellte Flugasche der Feinheitskategorie S nach EN 450-1 mit definiertem Größtkorn von 20 μm.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Microsit®20</mat:Name>
+                            <mat:PropertyData property="pr3">
+<mat:Data format="float">2300.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr3">
+                            <mat:Name>gross density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="b0f0ef30-a113-4cc2-b2a7-8a2a77ae58e6" type="contact data set" uri="../contacts/b0f0ef30-a113-4cc2-b2a7-8a2a77ae58e6" xml:lang="de">
+                    <common:shortDescription>BauMineral GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="f47b7e5d-dd59-4531-9b74-f9a98b6bfe73" type="source data set" uri="../sources/f47b7e5d-dd59-4531-9b74-f9a98b6bfe73" xml:lang="de">
+                    <common:shortDescription>Microsit®20 EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-04-23T11:14:10.827+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1000.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

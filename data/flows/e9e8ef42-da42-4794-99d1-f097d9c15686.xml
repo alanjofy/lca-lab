@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>e9e8ef42-da42-4794-99d1-f097d9c15686</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Polyethylene piping systems for supply and disposal, industrial applications and cable protection applications</f:baseName>
+                <f:baseName xml:lang="de">Polyethylen Rohrleitungssysteme für die Ver- und Entsorgung, industrielle Anwendungen und Kabelschutzanwendungen</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="6">Kunststoffe</common:class>
+                    <common:class level="1" classId="6.1">Rohre</common:class>
+                    <common:class level="2" classId="6.1.01">Trinkwasserrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The EPD is declared as average environmental performance for PE pipes that are being used for different types of supply and disposal, industrial and environmental technology as well as industrial cable conduits. The pipes are produced from polyethylen in different thicknesses, lengths and colors and are marked with colored stripes depending on the used material.&#13;
+Multiple product families with no significant distinction in production, raw materials, transports and packaging are included in this EPD. &#13;
+RCprotect®:  Pipes made of PE100-RC with colored stripes (PAS 1075 type 1) or coextruded solid wall pressure pipes with a dimensionally integrated, colored outer layer (PAS 1075 type 2) for marking the medium in accordance with the DIN EN 12201 or DIN EN 1555 standard. RCprotect® is particularly resistant to the consequences of scratches caused by the absence of sand bedding and the point loads that occur over a longer period of time. &#13;
+GEROthen®: Either single-layer extruded black pipes with medium-specific color stripe marking or double-layer co-extruded solid-wall pipes in material class PE100 in accordance with DIN EN 12201 or DIN EN 1555.  &#13;
+GEROblanco®: Sewer pipe systems in accordance with DIN EN 12201. They are a fully weldable pipe system made of PE100 or PE100-RC. It is so flexible that deformations can be absorbed by the system without causing cracks and, thus, leaks. Welding using electrofusion couplings guarantees a permanently tight and longitudinally and transversely force-locked connection between the pipes.  &#13;
+LHT INDUSTRY®: Pressure pipes made of PE-RT (Raised Temperature) in accordance with DIN EN ISO 15494 for industrial and environmental applications. Extended application potential and new areas of use at operating temperatures from -40°C to +95°C. &#13;
+GEROtec MINING®: Abrasion-resistant pressure pipe made of PE100 or PE100-RC in accordance with DIN EN 12201 for mining and open-cast mining. The inner protective layer made of TPE guarantees long-term resistance to abrasive wear during the transportation of materials containing solids. Available as 2-layer (GEROtec MINING I) or 3-layer (GEROtec MINING II) system pipe.  &#13;
+GEROtec FIRE-MAIN®:  Pipe system in accordance with DIN EN ISO 15494 for underground, public and industrial extinguishing water networks made of PE100-RC material with colored longitudinal stripes evenly distributed around the pipe circumference or co-extruded colored outer layer. &#13;
+GEROtec ANERGIE®: Solid-wall pressure pipes made of resistant PE100-RC in accordance with DIN EN ISO 15494 with colored longitudinal stripes distributed around the pipe circumference. Used for highly efficient cooling and heating of buildings with cold district heating. Optimized as a supply and return pipe for heat absorption and dissipation.  &#13;
+LHT E-Power cable conduit®:  Protective pipes made of PE-RT (Raised Temperature) in accordance with DIN 16874, DIN 16876 and DIN 16842 with colored longitudinal stripes evenly distributed around the pipe circumference or coextruded colored outer layer. Used for underground cabling of high and extra-high voltage lines up to 525 kV and a continuous service temperature of over 70°C. &#13;
+EMDS®:  Cable protection conduits made of the material PE-HD+ (PE according to DIN 16874), PE100 or PE100-RC according to DIN 16874, DIN 16876 and DIN 16842 with or without colored longitudinal stripes evenly distributed around the circumference of the conduit or a colored outer layer. GEROtherm ground collector pipe®: Pressure pipe made of PE100-RC material to DIN EN ISO 15494 with green longitudinal stripes evenly distributed around the circumference of the pipe or co-extruded green outer layer. Used for underground installation and brine distribution up to 40°C.&#13;
+</common:generalComment>
+            <common:generalComment xml:lang="de">Die Umweltproduktdeklaration (EPD) wird als durchschnittliche Umweltleistung für PE Rohre angegeben, die für verschiedene Arten der Ver- und Entsorgung, Industrie- und Umwelttechnik sowie für industrielle Kabelkanäle verwendet werden. Die Rohre werden aus Polyethylen in verschiedenen Stärken, Längen und Farben hergestellt und je nach verwendetem Material mit farbigen Streifen gekennzeichnet. &#13;
+Diese Umweltproduktdeklaration umfasst mehrere Produktfamilien ohne wesentliche Unterschiede in der Produktion, den Rohstoffen, den Transporten und der Verpackung. RCprotect®: Rohre aus PE100-RC mit Farbstreifen (PAS 1075 Typ 1) oder coextrudierte Vollwand-Druckrohre mit maßlich integrierter farbiger Außenschicht (PAS 1075 Typ 2) zur Kennzeichnung des Mediums nach DIN EN 12201 bzw. DIN EN 1555. &#13;
+RCprotect® ist besonders widerstandsfähig gegen die Folgen von Kratzern, die durch das Fehlen einer Sandbettung entstehen, und gegen Punktlasten, die über einen längeren Zeitraum auftreten. GEROthen®: Entweder einschichtig extrudierte schwarze Rohre mit medienspezifischer Farbstreifenmarkierung oder zweischichtig coextrudierte Vollwandrohre der Materialklasse PE100 nach DIN EN 12201 oder DIN EN 1555. &#13;
+GEROblanco®: Kanalrohrsysteme nach DIN EN 12201. Es handelt sich um ein vollverschweißbares Rohrsystem aus PE100 oder PE100-RC. Es ist so flexibel, dass Verformungen vom System aufgenommen werden können, ohne dass es zu Rissen und damit zu Undichtigkeiten kommt. Die Verschweißung mittels Elektroschweißmuffen garantiert eine dauerhaft dichte und längs- und querkraftschlüssige Verbindung der Rohre. &#13;
+LHT INDUSTRY®: Druckrohre aus PE-RT (Raised Temperature) nach DIN EN ISO 15494 für Industrie- und Umweltanwendungen. Erweitertes Anwendungspotenzial und neue Einsatzbereiche bei Betriebstemperaturen von -40 °C bis +95 °C. &#13;
+GEROtec MINING®: Abriebfestes Druckrohr aus PE100 oder PE100-RC nach DIN EN 12201 für den Berg- und Tagebau. Die Innenschutzschicht aus TPE garantiert eine dauerhafte Beständigkeit gegen abrasiven Verschleiß beim Transport feststoffhaltiger Materialien. Als 2-Schicht- (GEROtec MINING I) oder 3-Schicht-Systemrohr (GEROtec MINING II) erhältlich.&#13;
+GEROtec FIRE-MAIN®: Rohrsystem nach DIN EN ISO 15494 für erdverlegte, öffentliche und industrielle Löschwasserleitungen aus PE100-RC-Material mit gleichmäßig über den Rohrumfang verteilten farbigen Längsstreifen oder coextrudierter farbiger Außenschicht. &#13;
+GEROtec ANERGIE®: Vollwandige Druckrohre aus widerstandsfähigem PE100-RC nach DIN EN ISO 15494 mit um den Rohrumfang verteilten farbigen Längsstreifen. Einsatz zur hocheffizienten Kühlung und Beheizung von Gebäuden mit kalter Fernwärme. Optimiert als Vor- und Rücklaufleitung zur Wärmeaufnahme und -abgabe. &#13;
+LHT E-Power cable conduit®: Schutzrohre aus PE-RT (Raised Temperature) nach DIN 16874, DIN 16876 und DIN 16842 mit gleichmäßig über den Rohrumfang verteilten farbigen Längsstreifen oder koextrudierter farbiger Außenschicht. Einsatz für die Erdverkabelung von Hoch- und Höchstspannungsleitungen bis 525 kV und einer Dauergebrauchstemperatur von über 70 °C. &#13;
+EMDS®: Kabelschutzrohre aus dem Werkstoff PE-HD+ (PE nach DIN 16874), PE100 oder PE100-RC nach DIN 16874, DIN 16876 und DIN 16842 mit oder ohne gleichmäßig über den Umfang verteilten farbigen Längsstreifen oder farbiger Außenschicht. &#13;
+GEROtherm Erdkollektorrohr®: Druckrohr aus PE100-RC-Material nach DIN EN ISO 15494 mit gleichmäßig über den Rohrumfang verteilten grünen Längsstreifen oder coextrudierter grüner Außenschicht. Verwendung für die Erdverlegung und Soleverteilung bis 40 °C.&#13;
+</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Polyethylene piping systems for supply and disposal, industrial applications and cable protection applications</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">950.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="daf67ca3-4ec5-400d-9586-f796c3d55f59" version="00.00.001">
+                    <common:shortDescription xml:lang="en">Gerodur MPM Kunststoffverarbeitung GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="e97a3113-b1d6-403c-af91-94f2d15540ce" version="00.00.001">
+                    <common:shortDescription xml:lang="en">Polyethylene piping systems for supply and disposal, industrial applications and cable protection applications (Gerodur MPM Kunststoffverarbeitung) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-01-29T11:55:18.817+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

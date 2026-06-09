@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>7a219adc-0931-4d1f-bc4d-18ee1135d600</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">ARL Side - Hung Wooden Window (Two Sashes) (UAB "ARLANGA wood")</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.8">Fenster</common:class>
+                    <common:class level="2" classId="7.8.01">Holzfenster</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">This Environmental Product Declaration (EPD) covers Side hung wood windows, which are outward-opening, triple-glazed, customized building components. The dimensions (1000mm x 1000mm) are tailored to meet the customer's requirements. This is a manufacturer-specific EPD based on data from a single production site and does not represent an average or product group declaration.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>ARL Side - Hung Wooden Window (Two Sashes) (UAB "ARLANGA wood")</mm:Name>
+                            <mm:PropertyData property="pr2">
+<mm:Data format="float">59.421</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr4">
+<mm:Data format="float">0.12</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr2">
+                            <mm:Name>grammage</mm:Name>
+                            <mm:Units name="kg/m^2" description="kilograms per square metre">
+<mm:Unit>
+    <mm:Name>kg/m^2</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr4">
+                            <mm:Name>layer thickness</mm:Name>
+                            <mm:Units name="m" description="metres">
+<mm:Unit>
+    <mm:Name>m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="5a6a429d-7d58-43dd-94ab-2b7508cc5b41" version="00.00.001">
+                    <common:shortDescription xml:lang="en">UAB "ARLANGA wood"</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="ee33c7d8-6e74-4af2-a9e9-a341f751382e" version="00.00.001">
+                    <common:shortDescription xml:lang="en">EPD of ARL Side - Hung Wooden Window (Two Sashes)</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-06-10T10:22:11.990+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

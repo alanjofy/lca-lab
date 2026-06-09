@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>6974b74e-8c32-497c-bc1e-4c3cfc515ee9</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Schiedel Absolut Parat </f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.10">Tageslichtsysteme und Rauch- / Wärmeabzugsanlagen </common:class>
+                    <common:class level="2" classId="7.10.02">Rauch-/Wärmeabzugsanlagen</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The Absolut Parat is a double-shell, moisture-resistant chimney system with integrated thermal insulation and W3G profile pipes as floor-to-ceiling prefabricated elements. Consisting of plane-parallel formed compound mantle bricks with integrated thermal insulation made of foamed concrete, ceramic, isostatically pressed profile pipes with integrally formed socket push-in joint and a moisture penetration &lt; 2.0 g/hm². It is available as a single line or double-track and with or without ventilation/installation train in different diameters for the exhaust pipe(s). It is resistant to installation damage and chemical and biological long-term degradation. Within this EPD Absoult Parat single duct with ventilation/installation based on 4,7 m chimney length and 18 cm diameter was examined.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Schiedel Absolut Parat </mm:Name>
+                            <mm:PropertyData property="pr6">
+<mm:Data format="float">119.33</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr6">
+                            <mm:Name>linear density</mm:Name>
+                            <mm:Units name="kg/m" description="kilograms per metre">
+<mm:Unit>
+    <mm:Name>kg/m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="91ff6c83-bb9c-40c7-b627-f11d3a92afc4" version="00.00.001" xml:lang="en">
+                    <common:shortDescription xml:lang="en">Schiedel GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="3863a822-0e9e-4669-bfd1-b70072998f28" version="00.00.001" xml:lang="en">
+                    <common:shortDescription xml:lang="en">EPD for Schiedel Absolut Parat</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-07-29T09:05:48.195+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.005</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

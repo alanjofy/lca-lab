@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>abb5f400-002d-4cae-8b16-196279223d8f</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Betonsorte 16345450 (Sehring Beton)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.4">Mörtel und Beton</common:class>
+                    <common:class level="2" classId="1.4.01">Beton</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Das Produkt ist ein Sehring Beton der Sorte 16345450, der Güte C30/37, F3, Größtkorn 32 mm, der Expositionsklassen XC4 XF1 XA1 und der Feuchteklasse WA, im Folgenden kurz als C30/37 bezeichnet.  Das deklarierte Produkt ist unbewehrter Beton, der als Transportbeton auf die Baustelle geliefert wird. Bei bewehrten Bauteilen ist der Anteil des Bewehrungsstahls gesondert zu berücksichtigen. Zur Berechnung der Ökobilanz des Betons wurden die Ökobilanzen für die betrachtete Druckfestigkeitsklasse C 30/37 auf Grundlage der Produktionsdaten ermittelt.  Für die Verwendung von Transportbeton gelten die jeweiligen nationalen Bestimmungen, am Ort der Verwendung, in Deutschland zum Beispiel die Bauordnungen der Länder und die technischen Bestimmungen aufgrund dieser Vorschriften.  Beton ist im Bauwesen ein vielfältig eingesetzter Baustoff. Er findet Anwendung im Hochbau vor allem für Decken, Wände, Treppen, Fundamente, Stützen und Binder, im Tiefbau bei erdberührten Bauteilen, Fundamenten, Bodenplatten, Bohrpfählen und im Ingenieurbau z. B. bei Brücken. </common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Betonsorte 16345450 (Sehring Beton)</mat:Name>
+                            <mat:PropertyData property="pr3">
+<mat:Data format="float">2380.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr3">
+                            <mat:Name>gross density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="34823a73-96dd-4234-a5c1-40ed5e72f7c5" type="contact data set" uri="../contacts/34823a73-96dd-4234-a5c1-40ed5e72f7c5" xml:lang="de">
+                    <common:shortDescription>Sehring Beton GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="53652a3d-67a0-4ee5-844d-bd8c82338f07" type="source data set" uri="../sources/53652a3d-67a0-4ee5-844d-bd8c82338f07" xml:lang="de">
+                    <common:shortDescription>Betonsorte 16345450 (Sehring Beton) EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-07T15:42:53.767+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

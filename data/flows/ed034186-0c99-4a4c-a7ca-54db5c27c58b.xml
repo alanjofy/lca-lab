@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>ed034186-0c99-4a4c-a7ca-54db5c27c58b</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Betonpflastersteine/-platten (Durchschnittsprodukt)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.3">Steine und Elemente</common:class>
+                    <common:class level="2" classId="1.3.05">Betonfertigteile und Betonwaren</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Das Sortiment an Betonpflaster- und Plattensystemen von Baustoffwerk LIMEX-Venusberg GmbH wird in verschiedenen Formaten, Abmessungen, Oberflächen und Farben hergestellt. Betonpflastersteine in unterschiedlichen Größen und Steinstärken werden zur Befestigung und Gestaltung von Verkehrsflächen, Außenanlagen und Freiräumen hergestellt. Die Produktion und Rezepturen der verschiedenen Betonpflaster und Plattensysteme sind automatisiert und dadurch nahezu identisch in Rezeptur und Produktionsverfahren. Diese Deklaration bezieht sich deshalb auf ein durchschnittliches Produkt. Betonpflastersteine/-platten werden aus natürlichen Gesteinskörnungen, hydraulischen Bindemitteln (Zement) unter Zugabe von Wasser und speziellen Betonzusatzmitteln hergestellt. Dieses Dokument bezieht sich auf Betonpflastersteine/-platten der Firma Baustoffwerk LIMEX-Venusberg GmbH, hergestellt im Werk Venusberg und Diethensdorf, Deutschland. Für das Inverkehrbringen der Produkte in der EU/EFTA (mit Ausnahme der Schweiz) gilt die Verordnung (EU) Nr. 305/2011 (CPR). Die Produkte benötigen eine Leistungserklärung unter Berücksichtigung der harmonisierten Normen EN 1338: 2003, Pflastersteine aus Beton, bzw. EN 1339: 2003, Platten aus Beton und die CE-Kennzeichnung. Für die Verwendung gelten die jeweiligen nationalen Bestimmungen.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Betonpflastersteine/-platten (Durchschnittsprodukt)</mat:Name>
+                            <mat:PropertyData property="pr4">
+<mat:Data format="float">0.08</mat:Data>
+                            </mat:PropertyData>
+                            <mat:PropertyData property="pr2">
+<mat:Data format="float">189.056</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr4">
+                            <mat:Name>layer thickness</mat:Name>
+                            <mat:Units description="metres" name="m">
+<mat:Unit>
+    <mat:Name>m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                        <mat:PropertyDetails id="pr2">
+                            <mat:Name>grammage</mat:Name>
+                            <mat:Units description="kilograms per square metre" name="kg/m^2">
+<mat:Unit>
+    <mat:Name>kg/m^2</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="e3f2adf1-8f1b-4735-8b54-691dcd63be29" type="contact data set" uri="../contacts/e3f2adf1-8f1b-4735-8b54-691dcd63be29" xml:lang="de">
+                    <common:shortDescription>Baustoffwerk LIMEX-VENUSBERG GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="db36edd5-e35e-49e6-bbef-8fd189e66089" type="source data set" uri="../sources/db36edd5-e35e-49e6-bbef-8fd189e66089" xml:lang="de">
+                    <common:shortDescription>Betonpflastersteine/-platten (Durchschnittsprodukt) EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-29T22:00:48.590+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.002">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

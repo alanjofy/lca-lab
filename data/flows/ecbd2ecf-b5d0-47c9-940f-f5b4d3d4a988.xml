@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<flowDataSet xmlns:c="http://lca.jrc.it/ILCD/Common" xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:epd2="http://www.indata.network/EPD/2019" xmlns="http://lca.jrc.it/ILCD/Flow" version="1.1">
+    <flowInformation>
+        <dataSetInformation>
+            <c:UUID>ecbd2ecf-b5d0-47c9-940f-f5b4d3d4a988</c:UUID>
+            <name>
+                <baseName xml:lang="en">Kerb CSK Kerb Classic 914x145x255</baseName>
+            </name>
+            <c:other>
+                <MatML_Doc xmlns:c="http://lca.jrc.it/ILCD/Common" xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:epd2="http://www.indata.network/EPD/2019" xmlns="http://www.matml.org/">
+                    <Material>
+                        <BulkDetails>
+                            <Name>Material</Name>
+                            <PropertyData property="pr1.1">
+                                <Data format="float">2300</Data>
+                            </PropertyData>
+                        <PropertyData property="pr1.2">
+                                <Data format="float">85</Data>
+                            </PropertyData>
+                        </BulkDetails>
+                    </Material>
+                    <Metadata>
+                        <PropertyDetails id="pr1.1">
+                            <Name>gross density</Name>
+                            <Units name="kg/m^3" description="kilograms per cubic meter">
+                                <Unit>
+                                    <Name>kg</Name>
+                                </Unit>
+                                <Unit power="-3">
+                                    <Name>m</Name>
+                                </Unit>
+                            </Units>
+                        </PropertyDetails>
+                    <PropertyDetails id="pr1.2">
+                            <Name>linear density</Name>
+                            <Units name="kg/m" description="kilograms per linear metre">
+                                <Unit>
+                                    <Name>kg/m</Name>
+                                </Unit>
+                                </Units>
+                        </PropertyDetails>
+                    </Metadata>
+                </MatML_Doc>
+            </c:other>
+        </dataSetInformation>
+        <quantitativeReference>
+            <referenceToReferenceFlowProperty>0</referenceToReferenceFlowProperty>
+        </quantitativeReference>
+    </flowInformation>
+    <modellingAndValidation>
+        <LCIMethod>
+            <typeOfDataSet>Product flow</typeOfDataSet>
+            <c:other>
+                <epd:vendorSpecificProduct>true</epd:vendorSpecificProduct>
+            </c:other>
+        </LCIMethod>
+    </modellingAndValidation>
+    <administrativeInformation>
+        <dataEntryBy>
+            <c:timeStamp>2025-08-18T13:58:49.394694</c:timeStamp>
+        </dataEntryBy>
+        <publicationAndOwnership>
+            <c:dataSetVersion>00.01.000</c:dataSetVersion>
+        </publicationAndOwnership>
+    </administrativeInformation>
+    <flowProperties>
+        <flowProperty dataSetInternalID="0">
+            <referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.000">
+                <c:shortDescription xml:lang="de">Länge</c:shortDescription>
+				<c:shortDescription xml:lang="en">Length</c:shortDescription>
+            </referenceToFlowPropertyDataSet>
+            <meanValue>1</meanValue>
+        </flowProperty>
+        <flowProperty dataSetInternalID="1">
+            <referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <c:shortDescription xml:lang="en">Mass</c:shortDescription>
+				<c:shortDescription xml:lang="de">Masse</c:shortDescription>
+            </referenceToFlowPropertyDataSet>
+            <meanValue>85</meanValue>
+        </flowProperty>
+    <flowProperty dataSetInternalID="2">
+		<referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.03.000">
+			<c:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt im Produkt</c:shortDescription>
+			<c:shortDescription xml:lang="en">Biogenic carbon content in product</c:shortDescription>
+		</referenceToFlowPropertyDataSet>
+		<meanValue>0</meanValue>
+		<minimumValue>0</minimumValue>
+		<maximumValue>0</maximumValue>
+		<uncertaintyDistributionType>undefined</uncertaintyDistributionType>
+		<relativeStandardDeviation95In>0</relativeStandardDeviation95In>
+		<dataDerivationTypeStatus>Measured</dataDerivationTypeStatus>
+    </flowProperty>
+    <flowProperty dataSetInternalID="3">
+		<referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="00.01.000">
+			<c:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt in der Begleitverpackung</c:shortDescription>
+			<c:shortDescription xml:lang="en">Biogenic carbon content in accompanying packaging</c:shortDescription>
+		</referenceToFlowPropertyDataSet>
+		<meanValue>0.016</meanValue>
+		<minimumValue>0</minimumValue>
+		<maximumValue>0</maximumValue>
+		<uncertaintyDistributionType>undefined</uncertaintyDistributionType>
+		<relativeStandardDeviation95In>0</relativeStandardDeviation95In>
+		<dataDerivationTypeStatus>Measured</dataDerivationTypeStatus>
+    </flowProperty>
+    </flowProperties>
+</flowDataSet>

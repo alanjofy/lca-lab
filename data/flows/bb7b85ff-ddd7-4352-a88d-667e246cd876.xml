@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>bb7b85ff-ddd7-4352-a88d-667e246cd876</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">StoCarrier Aero (Sto SE &amp; Co. KGaA)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="2">Dämmstoffe</common:class>
+                    <common:class level="1" classId="2.6">Schaumglas</common:class>
+                    <common:class level="2" classId="2.6.01">Platten</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">StoCarrier Aero (12 mm) is made of lightweight fillers (expanded glass granulate) and reactive resins with glass fibre mesh reinforcement on both sides. The expanded glass granulate consists mainly of recycled glass. StoCarrier Aero is made with formulation in the quality (class) in accordance with EN 13501-1.&#13;
+1. This product does not contain substances listed in the candidate list (17 January 2023) exceeding 0.1 % by mass. 2. This product does not contain other CMR substances in categories 1A or 1B which are not on the candidate list, exceeding 0.1 % by mass. 3. There are no Biocide products added to this construction product or has it been treated with biocide products (in accordance with the (EU) Ordinance on Biocide Products No. 528/2012.) 4. This product contains fire retardants in form of aluminum hydroxide.&#13;
+</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>StoCarrier Aero (Sto SE &amp; Co. KGaA)</mm:Name>
+                            <mm:PropertyData property="pr2">
+<mm:Data format="float">6.2</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr4">
+<mm:Data format="float">0.012</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr2">
+                            <mm:Name>grammage</mm:Name>
+                            <mm:Units name="kg/m^2" description="kilograms per square metre">
+<mm:Unit>
+    <mm:Name>kg/m^2</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr4">
+                            <mm:Name>layer thickness</mm:Name>
+                            <mm:Units name="m" description="metres">
+<mm:Unit>
+    <mm:Name>m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="cac5aef9-26f0-4d83-beb8-d9f54cb53669" version="00.00.001">
+                    <common:shortDescription xml:lang="en">Sto SE &amp; Co. KGaA</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="cf66a0af-a4c5-403f-864f-44de78c671b5" version="00.00.001">
+                    <common:shortDescription xml:lang="en">StoCarrier Aero EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-09-18T15:56:25.694+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="62e503ce-544a-4599-b2ad-bcea15a7bf20" version="03.00.003" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/62e503ce-544a-4599-b2ad-bcea15a7bf20.xml">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.02054</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="2">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="00.01.000">
+                <common:shortDescription xml:lang="en">Carbon content (biogenic) - packaging</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.09893</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

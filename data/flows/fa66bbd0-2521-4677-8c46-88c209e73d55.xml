@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>fa66bbd0-2521-4677-8c46-88c209e73d55</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">GEROfit®- Schutzmantelrohre für die Ver-/Entsorgung und industrielle Anwendungen (Gerodur MPM Kunststoffverarbeitung)</f:baseName>
+                <f:baseName xml:lang="en">GEROfit®- protective jacket pipes for supply/disposal and industrial applications (Gerodur MPM Kunststoffverarbeitung)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="6">Kunststoffe</common:class>
+                    <common:class level="1" classId="6.1">Rohre</common:class>
+                    <common:class level="2" classId="6.1.02">Abwasserrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Die EPD gibt die durchschnittliche Umweltleistung von PE-Rohren für die Gas- und Wasserversorgung, die Entsorgung und industrielle Anwendungen an. Die Rohre bestehen aus Polyethylen mit einer zusätzlichen Schutzschicht aus Polypropylen in verschiedenen Abmessungen, Längen und Farben und sind je nach Anwendung mit farbigen Längsstreifen gekennzeichnet. Als Erkennungsmerkmal haben die Rohre mit Schutzschicht grüne Längsstreifen auf der äußeren farbigen Schutzschicht. Die folgende Tabelle zeigt die durchschnittliche Materialzusammensetzung der in der Studie untersuchten Produkte.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>GEROfit®- protective jacket pipes for supply/disposal and industrial applications (Gerodur MPM Kunststoffverarbeitung)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">960.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="daf67ca3-4ec5-400d-9586-f796c3d55f59" version="00.00.001">
+                    <common:shortDescription xml:lang="en">Gerodur MPM Kunststoffverarbeitung GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="fb88105c-6460-4743-8c62-a4551acc3a3d" version="00.00.002">
+                    <common:shortDescription xml:lang="de">GEROfit®- Schutzmantelrohre für die Ver-/Entsorgung und industrielle Anwendungen EPD</common:shortDescription>
+                    <common:shortDescription xml:lang="en">GEROfit® protective jacket pipes for supply/disposal and industrial applications  EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-05-16T13:29:18.439+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

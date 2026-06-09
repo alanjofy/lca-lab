@@ -1,0 +1,1109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<processDataSet xmlns:epd="http://www.iai.kit.edu/EPD/2013" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:epd2="http://www.indata.network/EPD/2019" version="1.1" locations="../ILCDLocations.xml" epd2:epd-version="1.2" xsi:schemaLocation="http://lca.jrc.it/ILCD/Process ../../schemas/EPD_DataSet.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://lca.jrc.it/ILCD/Process">
+  <processInformation>
+    <dataSetInformation>
+      <common:UUID>59d29051-aae3-4619-af35-d99b5a02c3fa</common:UUID>
+      <name>
+        <baseName xml:lang="en">LCO 40/200-1050/58 2xCH pD+ NF C PRE3</baseName>
+        <baseName xml:lang="de">LCO 40/200-1050/58 2xCH pD+ NF C PRE3</baseName>
+      </name>
+      <classificationInformation>
+        <common:classification name="OEKOBAU.DAT">
+          <common:class level="0" classId="8">Gebäudetechnik</common:class>
+          <common:class level="1" classId="8.4">Elektro</common:class>
+          <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+        </common:classification>
+      </classificationInformation>
+      <common:generalComment xml:lang="en">This data set has been modeled according to the European Standard EN 15804+A2 for Sustainable Building. Results are depicted in modules that allow the structured expression of results over the entire life cycle.
+
+Transport modul:
+A Standard scenario with a truck with a transport distance of 700 km in Europe is considered. The weight of the transported unit includes product with packaging.
+
+Use-stage modul:
+During the use-stage, consumption of electricity is calculated, based on a for the declared product characteristical, standardardised scenario. All use-scenarios are defined in the [PCR part B] of IBU. Not only annual operating time, average product lifetime and power consumption is considered but also additional influences like stand-by circuits, dimming function and more. The following electricity grid mix is applied by default: EU
+
+Allocation of waste material:
+For the treatment of production residues the calculation considers the increased demand of materials' input resulting in production residues during manufacturing. These material flows are not connected to an EoL-scenario. Avoided burdens for secondary material in case of potential recycling are not included.
+
+End-of-life modul:
+As an EoL scenario the product as well as the replacement parts are assumed to be collected to 100% (legal requirements defined within WEEE directive). The product and replacement parts are fed to a generic shredding process with fixed demand on electrical energy per input mass (C3) of 1,2 MJ/kg, resulting in different waste fractions. For the amount of metal flows respective recycling processes are considered, including recycling losses. Environmental burdens of recycling processes, as well as avoided burdens for secondary materials are assigned as total value in module D. The plastic fraction is fed into a process for waste incineration (B4/C3). The calculation of emissions from the waste incineration plant follows a partial stream consideration for the combustion process, according to an average mix of plastics.</common:generalComment>
+      <common:generalComment xml:lang="de">Dieser Datensatz wurde nach dem European Standard EN 15804+A2 für Nachhaltiges Bauen modelliert. Ergebnisse werden in Modulen abgebildet, die den strukturierten Ausdruck von Ergebnissen über den gesamten Lebenszyklus zulassen.
+
+Transport modul:
+Es wird ein Standardszenario mit einem LKW mit einer Transportdistanz von 700 km in Europa betrachtet. Das Gewicht der transportierten Einheit umfasst das Produkt und die Verpackung.
+
+Modul "Nutzungsphase":
+Während der Nutzungsphase wird der Stromverbrauch auf der Grundlage eines für das deklarierte Produkt charakteristischen, standardisierten Szenarios berechnet. Alle Nutzungsszenarien sind in der [PCR Teil B] des IBU definiert. Dabei werden nicht nur die jährliche Betriebszeit, die durchschnittliche Produktlebensdauer und der Leistungsverbrauch berücksichtigt, sondern auch zusätzliche Einflüsse wie Stand-by-Schaltungen, Dimmfunktion und mehr. Der folgende Stromnetzmix wird standardmäßig verwendet: EU
+
+Allokation von Abfallstoffen:
+Für die Behandlung von Produktionsrückständen wird in der Berechnung der erhöhte Bedarf an Materialeinsatz berücksichtigt, der bei der Herstellung von Produktionsrückständen anfällt. Diese Stoffströme sind nicht mit einem EoL-Szenario verknüpft. Vermiedene Belastungen für Sekundärmaterial bei potenziellem Recycling sind nicht enthalten.
+
+"End-of-life" Modul:
+Als EoL-Szenario wird angenommen, dass sowohl das Produkt als auch die Ersatzteile zu 100% gesammelt werden (gesetzliche Vorgaben der WEEE-Richtlinie). Das Produkt und die Ersatzteile werden einem generischen Zerkleinerungsprozess mit einem festen Bedarf an elektrischer Energie pro Inputmasse (C3) von 1,2 MJ/kg zugeführt, was zu unterschiedlichen Abfallfraktionen führt. Für die Menge der Metallströme werden die jeweiligen Recyclingprozesse einschließlich der Recyclingverluste berücksichtigt. Die Umweltbelastungen der Recyclingprozesse sowie die vermiedenen Belastungen für Sekundärmaterialien werden als Gesamtwert in Modul D ausgewiesen. Kunststofffraktionen werden einem Prozess zur Abfallverbrennung (B4/C3) zugeführt. Die Berechnung der Emissionen aus der Müllverbrennungsanlage folgt einer Teilstrombetrachtung für den Verbrennungsprozess, entsprechend einem durchschnittlichen Kunststoffmix.</common:generalComment>
+      <common:other>
+        <epd2:contentDeclaration xmlns:epd2="http://www.indata.network/EPD/2019">
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Epoxy resin</epd2:name>
+            <epd2:weightPerc epd2:value="6.71939930418368" />
+            <epd2:mass epd2:value="0.0403738399025596" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Silicon dioxide (SiO2)</epd2:name>
+            <epd2:weightPerc epd2:value="1.60650067825379" />
+            <epd2:mass epd2:value="0.0096527380277561" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Tin</epd2:name>
+            <epd2:weightPerc epd2:value="1.68019517992125" />
+            <epd2:mass epd2:value="0.0100955350513187" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Aluminum and alloys</epd2:name>
+            <epd2:weightPerc epd2:value="1.01114685030563" />
+            <epd2:mass epd2:value="0.0060755253861456" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Aluminum Oxide (Al2O3)</epd2:name>
+            <epd2:weightPerc epd2:value="1.00044769111233" />
+            <epd2:mass epd2:value="0.00601123896398081" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Copper alloys</epd2:name>
+            <epd2:weightPerc epd2:value="1.1492376592642" />
+            <epd2:mass epd2:value="0.00690525077684186" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Tin in alloy</epd2:name>
+            <epd2:weightPerc epd2:value="1.66424758436778" />
+            <epd2:mass epd2:value="0.00999971314216295" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Copper</epd2:name>
+            <epd2:weightPerc epd2:value="7.70843457647869" />
+            <epd2:mass epd2:value="0.0463165067889821" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Ferrites</epd2:name>
+            <epd2:weightPerc epd2:value="3.49876184440965" />
+            <epd2:mass epd2:value="0.0210224819464782" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">PA6</epd2:name>
+            <epd2:weightPerc epd2:value="1.05601097050544" />
+            <epd2:mass epd2:value="0.0063450936502594" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">PC</epd2:name>
+            <epd2:weightPerc epd2:value="19.3915750511094" />
+            <epd2:mass epd2:value="0.116515228687852" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Silicone rubber</epd2:name>
+            <epd2:weightPerc epd2:value="50.4340552769594" />
+            <epd2:mass epd2:value="0.303035491895978" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="false">
+            <epd2:name xml:lang="en">Total Weight</epd2:name>
+            <epd2:weightPerc epd2:value="100" />
+            <epd2:mass epd2:value="0.600854899" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="true">
+            <epd2:name xml:lang="en">Cardboard/Paper</epd2:name>
+            <epd2:weightPerc epd2:value="100" />
+            <epd2:mass epd2:value="0.029211" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="true">
+            <epd2:name xml:lang="en">Not Considered</epd2:name>
+            <epd2:weightPerc epd2:value="0" />
+            <epd2:mass epd2:value="0" />
+          </epd2:material>
+          <epd2:material epd2:recycled="0" epd2:packaging="true">
+            <epd2:name xml:lang="en">Total Weight</epd2:name>
+            <epd2:weightPerc epd2:value="100" />
+            <epd2:mass epd2:value="0.029211" />
+          </epd2:material>
+        </epd2:contentDeclaration>
+      </common:other>
+    </dataSetInformation>
+    <quantitativeReference>
+      <referenceToReferenceFlow>9999</referenceToReferenceFlow>
+    </quantitativeReference>
+    <time>
+      <common:referenceYear>2025</common:referenceYear>
+      <common:dataSetValidUntil>2030</common:dataSetValidUntil>
+      <common:timeRepresentativenessDescription xml:lang="en">Annual average</common:timeRepresentativenessDescription>
+      <common:timeRepresentativenessDescription xml:lang="de">Jährlicher Durchschnitt</common:timeRepresentativenessDescription>
+      <common:other>
+        <epd2:publicationDateOfEPD>2025-06-24</epd2:publicationDateOfEPD>
+      </common:other>
+    </time>
+    <geography>
+      <locationOfOperationSupplyOrProduction location="EU">
+        <descriptionOfRestrictions xml:lang="en">All primary and secondary data are collected specifically to the countries / regions under study. Where country / region specific data are unavailable, proxy data are used. Geographical representativeness is considered to be good.</descriptionOfRestrictions>
+        <descriptionOfRestrictions xml:lang="de">Alle Primär- und Sekundärdaten werden speziell für die untersuchten Länder / untersuchten Regionen erhoben. Wo länder- / regionsspezifische Daten nicht verfügbar sind, werden Ersatzdaten verwendet. Die geografische Repräsentativität wird als gut erachtet.</descriptionOfRestrictions>
+      </locationOfOperationSupplyOrProduction>
+    </geography>
+    <technology>
+      <technologyDescriptionAndIncludedProcesses xml:lang="en">{PDB.ProductDescription}
+
+The manufacturing process includes production technologies such as plastic injection moulding, plastics processing, metalworking and powder coating, as well as the operation of highly automated systems for assembling the products.
+
+All primary and secondary data are modelled to be specific to the technologies or technology mixes under study. Where technology-specific data are unavailable, proxy data are used. Technological representativeness is considered to be good.</technologyDescriptionAndIncludedProcesses>
+      <technologyDescriptionAndIncludedProcesses xml:lang="de">{PDB.ProductDescription}
+
+Der Herstellungsprozess umfasst Fertigungstechnologien, wie Kunststoff-Spritzguss, Kunststoffverarbeitung, Metallbearbeitung und Pulverbeschichtung, sowie den Betrieb von hoch-automatisierten Anlagen zum Zusammenbau der Produkte.
+
+Alle Primär- und Sekundärdaten werden so modelliert, dass sie spezifisch für die untersuchten Technologien oder den untersuchten Technologiemixen. Wenn keine  technologiespezifischen Daten verfügbar sind, werden Proxy-Daten verwendet. Die technologische Repräsentativität wird als gut erachtet.</technologyDescriptionAndIncludedProcesses>
+      <technologicalApplicability xml:lang="en">The declared product offers smart functionalities for LED-based luminaires. This dataset either represents a LED module for the provisioning of light or a LED control gear to controll LED lightsources.</technologicalApplicability>
+      <technologicalApplicability xml:lang="de">Das deklarierte Produkt stellt  intelligente Funktionalitäten für LED-basierte Leuchten zur Verfügung. Dieser Datensatz repräsentiert entweder ein LED-Modul für die Bereitstellung von Licht oder ein LED-Betriebsgerät zur Steuerung von LED-Lichtquellen.</technologicalApplicability>
+    </technology>
+  </processInformation>
+  <modellingAndValidation>
+    <LCIMethodAndAllocation>
+      <typeOfDataSet>EPD</typeOfDataSet>
+      <common:other>
+        <epd:subType>average dataset</epd:subType>
+      </common:other>
+    </LCIMethodAndAllocation>
+    <dataSourcesTreatmentAndRepresentativeness>
+      <referenceToDataSource type="source data set" refObjectId="28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a" version="00.03.001" uri="http://openlca.org/ilcd/resource/sources/28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a">
+        <common:shortDescription xml:lang="de">GaBi database (all versions)</common:shortDescription>
+        <common:shortDescription xml:lang="en">GaBi database (all versions)</common:shortDescription>
+      </referenceToDataSource>
+      <referenceToDataSource type="source data set" refObjectId="1174298a-61e6-430b-b847-bb58a76981b9" version="00.02.000" uri="https://scn.spherasolutions.com/client/login.aspx?session=timeout">
+        <common:shortDescription xml:lang="de">ZG BOM Import GaBi v10.7.2.5 (customized)</common:shortDescription>
+        <common:shortDescription xml:lang="en">ZG BOM Import GaBi v10.7.2.5 (customized)</common:shortDescription>
+      </referenceToDataSource>
+      <useAdviceForDataSet xml:lang="en">EPD type of this dataset is "Cradle-to-grave" and module D (A + B + C + D). 
+
+The primary energy demand and environmental impact of the considered product is basically determined by the expenditure in the use-stage. This is due to electric energy consumption of for artificial light required electronic components and the related upstream processes for electricity generation.
+
+Module B6 considers a standardized use-scenario. Results in this module should not be compared with a dataset of comparable professional lighting product/component that has considered a different use-scenario.
+
+The heating value, resulting from the content of plastic determines the energy gain during the end-of-life scenario. Recycled material can be used in next systems. The avoided burden of primary energy and of the respective impact categories are declared in module D.</useAdviceForDataSet>
+      <useAdviceForDataSet xml:lang="de">Der EPD-Typ dieses Datensatzes ist „Cradle-to-Grave“ und Modul D (A + B + C + D). 
+
+Der Primärenergiebedarf und die Umweltauswirkungen des betrachteten Produkts werden im Wesentlichen durch den Aufwand in der Nutzungsphase bestimmt. Dies liegt am Energieverbrauch der, für die Erzeugung von künstlichem Licht benötigten elektronischen Komponenten und den damit verbundenen vorgelagerten Prozessen zur Stromerzeugung.
+
+Das Modul B6 betrachtet ein standardisiertes Nutzungsszenario. Die Ergebnisse in diesem Modul sollten nicht mit einem Datensatz einer vergleichbaren Leuchte(n)-Komponente verglichen werden, bei dem ein anderes Nutzungsszenario berücksichtigt wurde.
+
+Der Heizwert, der sich aus dem Kunststoffanteil ergibt, bestimmt den Energiegewinn während des End-of-Life-Szenarios. Recyceltes Material kann in den nächsten Systemen verwendet werden. Die vermiedene Belastung durch Primärenergie und die entsprechenden Wirkungskategorien werden in Modul D angegeben.</useAdviceForDataSet>
+      <common:other>
+        <epd2:referenceToOriginalEPD type="source data set" refObjectId="4fe852ce-c615-41dc-930e-22584336afa1" version="12.01.000" xmlns:epd2="http://www.indata.network/EPD/2019">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">IBU-ZGR-TRI-2410725-EU202587501040-ISUG1201000-EN</shortDescription>
+          <shortDescription xml:lang="de" xmlns="http://lca.jrc.it/ILCD/Common">IBU-ZGR-TRI-2410725-EU202587501040-ISUG1201000-EN</shortDescription>
+        </epd2:referenceToOriginalEPD>
+      </common:other>
+    </dataSourcesTreatmentAndRepresentativeness>
+    <validation>
+      <review type="Independent external review">
+        <common:referenceToNameOfReviewerAndInstitution type="contact data set" refObjectId="ad8ad627-3991-42b7-a7ca-5a3fe0a34c28" version="00.02.000" uri="www.daxner-merl.com">
+          <common:shortDescription xml:lang="de">Daxner &amp; Merl GmbH</common:shortDescription>
+          <common:shortDescription xml:lang="en">Daxner &amp; Merl GmbH</common:shortDescription>
+        </common:referenceToNameOfReviewerAndInstitution>
+      </review>
+    </validation>
+    <complianceDeclarations>
+      <compliance>
+        <common:referenceToComplianceSystem type="source data set" refObjectId="c0016b33-8cf7-415c-ac6e-deba0d21440d" version="00.01.000" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+          <common:shortDescription xml:lang="en">EN 15804+A2</common:shortDescription>
+          <common:shortDescription xml:lang="de">EN 15804+A2</common:shortDescription>
+        </common:referenceToComplianceSystem>
+      </compliance>
+    </complianceDeclarations>
+  </modellingAndValidation>
+  <administrativeInformation>
+    <dataGenerator>
+      <common:referenceToPersonOrEntityGeneratingTheDataSet type="contact data set" refObjectId="71c824cb-9c03-4544-8d56-cd3a108a5788" version="00.01.000" uri="https://www.tridonic.com/en/int">
+        <common:shortDescription xml:lang="en">Tridonic GmbH &amp; CoKG</common:shortDescription>
+        <common:shortDescription xml:lang="de">Tridonic GmbH &amp; CoKG</common:shortDescription>
+      </common:referenceToPersonOrEntityGeneratingTheDataSet>
+    </dataGenerator>
+    <dataEntryBy>
+      <common:timeStamp>2025-06-24T00:00:00</common:timeStamp>
+      <common:referenceToDataSetFormat type="source data set" refObjectId="a97a0155-0234-4b87-b4ce-a45da52f2a40" version="00.03.002" uri="../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml">
+        <common:shortDescription xml:lang="de">ILCD format 1.1</common:shortDescription>
+        <common:shortDescription xml:lang="en">ILCD format 1.1</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToDataSetFormat type="source data set" refObjectId="a29449fd-aa2f-4de8-b5d7-4b06b43c6fde" version="00.01.000" uri="../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml">
+        <common:shortDescription xml:lang="de">EPD-Datenformaterweiterungen v1.2</common:shortDescription>
+        <common:shortDescription xml:lang="en">EPD Data Format Extensions v1.2</common:shortDescription>
+      </common:referenceToDataSetFormat>
+    </dataEntryBy>
+    <publicationAndOwnership>
+      <common:dataSetVersion>12.01.000</common:dataSetVersion>
+      <common:referenceToRegistrationAuthority type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" version="00.01.000" uri="../contact/b1fcc1a9-5e3a-4613-8ac9-f1823499574d.xml">
+        <common:shortDescription xml:lang="en">Institut Bauen und Umwelt e. V. (IBU), Germania (www.ibu-epd.com)</common:shortDescription>
+        <common:shortDescription xml:lang="de">Institut Bauen und Umwelt e. V. (IBU), Deutschland (www.ibu-epd.com)</common:shortDescription>
+      </common:referenceToRegistrationAuthority>
+      <common:registrationNumber>IBU-ZGR-TRI-2410725-EU202587501040-ISUG1201000-EN</common:registrationNumber>
+      <common:referenceToOwnershipOfDataSet type="contact data set" refObjectId="71c824cb-9c03-4544-8d56-cd3a108a5788" version="00.01.000" uri="https://www.tridonic.com/en/int">
+        <common:shortDescription xml:lang="en">Tridonic GmbH &amp; CoKG</common:shortDescription>
+        <common:shortDescription xml:lang="de">Tridonic GmbH &amp; CoKG</common:shortDescription>
+      </common:referenceToOwnershipOfDataSet>
+      <common:copyright>true</common:copyright>
+      <common:licenseType>Free of charge for all users and uses</common:licenseType>
+      <common:accessRestrictions xml:lang="en">none</common:accessRestrictions>
+      <common:accessRestrictions xml:lang="de">keine</common:accessRestrictions>
+      <common:other>
+        <epd2:referenceToPublisher type="contact data set" refObjectId="d111dbec-b024-4be5-86c5-752d6eb2cf95" version="00.01.000" uri="https://ibudata.lca-data.com/datasetdetail/contact.xhtml?uuid=d111dbec-b024-4be5-86c5-752d6eb2cf95&amp;version=25.00.000" xmlns:epd2="http://www.indata.network/EPD/2019">
+          <shortDescription xml:lang="de" xmlns="http://lca.jrc.it/ILCD/Common">Institut Bauen und Umwelt e. V. (IBU), Deutschland (www.ibu-epd.com)</shortDescription>
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">Institut Bauen und Umwelt e. V. (IBU), Germania (www.ibu-epd.com)</shortDescription>
+        </epd2:referenceToPublisher>
+      </common:other>
+    </publicationAndOwnership>
+  </administrativeInformation>
+  <exchanges>
+    <exchange dataSetInternalID="9999">
+      <referenceToFlowDataSet type="flow data set" refObjectId="6caf6344-b0d4-4a49-a2e2-8137e136dffd" version="12.00.000" uri="../flows/6caf6344-b0d4-4a49-a2e2-8137e136dffd_12.00.000.xml">
+        <common:shortDescription xml:lang="de">LCO 40/200-1050/58 2xCH pD+ NF C PRE3</common:shortDescription>
+        <common:shortDescription xml:lang="en">LCO 40/200-1050/58 2xCH pD+ NF C PRE3</common:shortDescription>
+      </referenceToFlowDataSet>
+      <meanAmount>1</meanAmount>
+    </exchange>
+    <exchange dataSetInternalID="10000">
+      <referenceToFlowDataSet type="flow data set" refObjectId="20f32be5-0398-4288-9b6d-accddd195317" version="30.00.000" uri="../flows/20f32be5-0398-4288-9b6d-accddd195317.xml">
+        <common:shortDescription xml:lang="de">Erneuerbare Primärenergie als Energieträger (PERE)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of renewable primary energy as energy carrier (PERE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">69.172555190327</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0196606653514277</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0390224975184716</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1572.60121916309</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0650195453053319</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00280866647877538</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.932159402615447</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000426798676892236</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-7.87365981242227</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10001">
+      <referenceToFlowDataSet type="flow data set" refObjectId="fb3ec0de-548d-4508-aea5-00b73bf6f702" version="30.00.000" uri="../flows/Erneuerbare Primärenergie zur stofflichen Nutzung (PERM).xml">
+        <common:shortDescription xml:lang="de">Erneuerbare Primärenergie zur stofflichen Nutzung (PERM)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of renewable primary energy resources used as raw materials (PERM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10002">
+      <referenceToFlowDataSet type="flow data set" refObjectId="53f97275-fa8a-4cdd-9024-65936002acd0" version="30.00.000" uri="../flows/Total erneuerbare Primärenergie (PERT).xml">
+        <common:shortDescription xml:lang="de">Total erneuerbare Primärenergie (PERT)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Total use of renewable primary energy (PERT)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">69.172555190327</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0196606653514277</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0390224975184716</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1572.60121916309</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0650195453053319</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00280866647877538</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.932159402615447</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000426798676892236</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-7.87365981242227</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10003">
+      <referenceToFlowDataSet type="flow data set" refObjectId="ac857178-2b45-46ec-892a-a9a4332f0372" version="30.00.000" uri="../flows/Nicht-erneuerbare Primärenergie als Energieträger (PENRE).xml">
+        <common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie als Energieträger (PENRE)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of non renewable primary energy as energy carrier (PENRE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">260.840823118032</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.346668641275788</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0777472572880313</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">10882.443864128</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.11713108699522</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0495240916108269</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">14.2483139827268</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00501288355624312</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-55.7026981758112</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10004">
+      <referenceToFlowDataSet type="flow data set" refObjectId="1421caa0-679d-4bf4-b282-0eb850ccae27" version="30.00.000" uri="../flows/Nicht-erneuerbare Primärenergie zur stofflichen Nutzung (PENRM).xml">
+        <common:shortDescription xml:lang="de">Nicht-erneuerbare Primärenergie zur stofflichen Nutzung (PENRM)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of non renewable primary energy resources used as raw materials (PENRM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">12.3425352628766</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-12.3425352628766</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10005">
+      <referenceToFlowDataSet type="flow data set" refObjectId="06159210-646b-4c8d-8583-da9b3b95a6c1" version="30.00.000" uri="../flows/Total nicht-erneuerbare Primärenergie (PENRT).xml">
+        <common:shortDescription xml:lang="de">Total nicht-erneuerbare Primärenergie (PENRT)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Total use of non renewable primary energy resource (PENRT)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">273.183358380909</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.346668641275788</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0777472572880313</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">10882.443864128</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.11713108699522</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0495240916108269</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.90577871985016</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00501288355624312</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-55.7026981758112</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10006">
+      <referenceToFlowDataSet type="flow data set" refObjectId="c6a1f35f-2d09-4f54-8dfb-97e502e1ce92" version="30.00.000" uri="../flows/Einsatz von Sekundärstoffen (SM).xml">
+        <common:shortDescription xml:lang="de">Einsatz von Sekundärstoffen (SM)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of secondary material (SM)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10007">
+      <referenceToFlowDataSet type="flow data set" refObjectId="64333088-a55f-4aa2-9a31-c10b07816787" version="30.00.000" uri="../flows/Erneuerbare Sekundärbrennstoffe (RSF).xml">
+        <common:shortDescription xml:lang="de">Erneuerbare Sekundärbrennstoffe (RSF)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of renewable secondary fuels (RSF)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10008">
+      <referenceToFlowDataSet type="flow data set" refObjectId="89def144-d39a-4287-b86f-efde453ddcb2" version="30.00.000" uri="../flows/Nicht erneuerbare Sekundärbrennstoffe (NRSF).xml">
+        <common:shortDescription xml:lang="de">Nicht erneuerbare Sekundärbrennstoffe (NRSF)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Use of non renewable secondary fuels (NRSF)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10009">
+      <referenceToFlowDataSet type="flow data set" refObjectId="3cf952c8-f3a4-461d-8c96-96456ca62246" version="30.00.000" uri="../flows/Nettoeinsatz von Süßwasserressourcen (FW).xml">
+        <common:shortDescription xml:lang="de">Nettoeinsatz von Süßwasserressourcen (FW)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Net use of fresh water (FW)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Input</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-12da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-12da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">144.209451694507</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0222352109097015</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.155343962812125</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2381.77741976516</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.062024766556803</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00317645870138594</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.62868958524723</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000849185103239364</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-28.5258122979794</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10010">
+      <referenceToFlowDataSet type="flow data set" refObjectId="430f9e0f-59b2-46a0-8e0d-55e0e84948fc" version="30.00.000" uri="../flows/Gefährlicher Abfall zur Deponie (HWD).xml">
+        <common:shortDescription xml:lang="de">Gefährlicher Abfall zur Deponie (HWD)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Hazardous waste disposed (HWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.13633493782478E-6</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.66011279517432E-12</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">6.89496803456658E-12</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.77949890437242E-7</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.01356329697614E-11</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.37158970739189E-13</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.65177881731823E-10</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.56439679582689E-13</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-2.77304601459452E-9</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10011">
+      <referenceToFlowDataSet type="flow data set" refObjectId="b29ef66b-e286-4afa-949f-62f1a7b4d7fa" version="30.00.000" uri="../flows/Entsorgter nicht gefährlicher Abfall (NHWD).xml">
+        <common:shortDescription xml:lang="de">Entsorgter nicht gefährlicher Abfall (NHWD)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Non harzardous waste disposed (NHWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.09417142085779</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.9682618998655E-5</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00134695480082477</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.31231142868483</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">8.82415716293841E-5</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.09751699980786E-6</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.133172233472291</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00518435336921728</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.72003727870951</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10012">
+      <referenceToFlowDataSet type="flow data set" refObjectId="3449546e-52ad-4b39-b809-9fb77cea8ff6" version="30.00.000" uri="../flows/Entsorgter radioaktiver Abfall (RWD).xml">
+        <common:shortDescription xml:lang="de">Entsorgter radioaktiver Abfall (RWD)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Radioactive waste disposed (RWD)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0115970127750152</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.26983021463666E-7</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.10967729432261E-5</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.80846008720208</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.87224627702288E-5</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">6.09975744948095E-8</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000235209816873283</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">6.33182838768594E-8</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.00108310647064945</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10013">
+      <referenceToFlowDataSet type="flow data set" refObjectId="a2b32f97-3fc7-4af2-b209-525bc6426f33" version="30.00.000" uri="../flows/Komponenten für die Wiederverwendung (CRU).xml">
+        <common:shortDescription xml:lang="de">Komponenten für die Wiederverwendung (CRU)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Components for re-use (CRU)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10014">
+      <referenceToFlowDataSet type="flow data set" refObjectId="d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae" version="30.00.000" uri="../flows/Stoffe zum Recycling (MFR).xml">
+        <common:shortDescription xml:lang="de">Stoffe zum Recycling (MFR)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Materials for recycling  (MFR</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10015">
+      <referenceToFlowDataSet type="flow data set" refObjectId="59a9181c-3aaf-46ee-8b13-2b3723b6e447" version="30.00.000" uri="../flows/Stoffe für die Energierückgewinnung (MER).xml">
+        <common:shortDescription xml:lang="de">Stoffe für die Energierückgewinnung (MER)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Materials for energy recovery (MER)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a4c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10016">
+      <referenceToFlowDataSet type="flow data set" refObjectId="4da0c987-2b76-40d6-9e9e-82a017aaaf29" version="30.00.000" uri="../flows/Exportierte elektrische Energie (EEE).xml">
+        <common:shortDescription xml:lang="de">Exportierte elektrische Energie (EEE)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Exported electrical energy (EEE)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+    <exchange dataSetInternalID="10017">
+      <referenceToFlowDataSet type="flow data set" refObjectId="98daf38a-7a79-46d3-9a37-2b7bd0955810" version="30.00.000" uri="../flows/Exportierte thermische Energie (EET).xml">
+        <common:shortDescription xml:lang="de">Exportierte thermische Energie (EET)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Exported thermal energy (EET)</common:shortDescription>
+      </referenceToFlowDataSet>
+      <functionType>General reminder flow</functionType>
+      <exchangeDirection>Output</exchangeDirection>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.227273109523978</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">8.83099423907112</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+      </common:other>
+    </exchange>
+  </exchanges>
+  <LCIAResults>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="6a37f984-a4b3-458a-a20a-64418c145fa2" version="04.00.017" uri="../flows/Globales Erwärmungspotenzial - total (GWP-total).xml">
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - total (GWP-total)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Global Warming Potential - total (GWP-total)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" uri="../flows/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg CO2-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">19.6743835566529</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0260629065734123</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0505486050234219</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">513.456240224102</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00651378899144632</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00372327236763033</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.35054312489546</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00852046700343354</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-4.37804900118667</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="5f635281-343e-44fb-83df-1971b155e6b6" version="01.00.009" uri="../flows/Globales Erwärmungspotenzial - fossil (GWP-fossil).xml">
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - fossil (GWP-fossil)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Global Warming Potential - fossil fuels (GWP-fossil)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" uri="../flows/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg CO2-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">19.6676841729996</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0255888636435645</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00459211119259961</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">513.12005044068</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0064542977103184</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00365555194908064</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.34855872110278</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000834836250934789</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-4.37202472639551</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="2356e1ab-0185-4db5-86e5-16de51c7485c" version="01.00.006" uri="../flows/Globales Erwärmungspotenzial - biogen (GWP-biogenic).xml">
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - biogen (GWP-biogenic)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Global Warming Potential - biogenic (GWP-biogenic)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" uri="../flows/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg CO2-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.0016173786045246</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000329758915180787</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0459555504066705</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.302907485585667</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.81262502142672E-5</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.71084164543978E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00194783050701186</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00768542520342323</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.00489567115047128</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="4331bbdb-978a-490d-8707-eeb047f01a55" version="01.00.006" uri="../flows/Globales Erwärmungspotenzial - luluc (GWP-luluc).xml">
+        <common:shortDescription xml:lang="de">Globales Erwärmungspotenzial - luluc (GWP-luluc)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Global Warming Potential - land use and land use change (GWP-luluc)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="1ebf3012-d0db-4de2-aefd-ef30cedb0be1" version="25.00.000" uri="../flows/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg CO2-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00831676225781398</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000144284014667047</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">9.4342415180468E-7</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0332822978365966</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.36503091365041E-6</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.06120020952924E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.65732856768517E-5</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.05549075524031E-7</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.00112860364069042</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c629d6-def3-11e6-bf01-fe55135034f3" version="02.00.013" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/8b723200-3d8f-4eec-9e10-444edb029476.xml">
+        <common:shortDescription xml:lang="de">Abbaupotenzial der stratosphärischen Ozonschicht (ODP)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Depletion potenzial of the stratospheric ozone layer (ODP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d9e957c9-7309-4474-bf3a-7777df6c4e5b" version="25.00.000" uri="../flows/42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg R11-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.5040135656394E-10</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.55048514254959E-15</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.71612132219526E-14</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.06847830982664E-9</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">9.44839429591244E-14</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.21497877507084E-16</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.4780577928643E-12</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.87597612631782E-16</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-7.22942273594746E-12</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c611c6-def3-11e6-bf01-fe55135034f3" version="01.03.010" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/f6cbd466-253f-4145-a4bb-8dae7d266e89.xml">
+        <common:shortDescription xml:lang="de">Versauerungspotenzial, kumulierte Überschreitung (AP)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Acidifcation potential, Accumulated Exceedance (AP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed" version="00.01.000" uri="../flows/93a60a57-a4c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">mol H+- Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.31967016003758</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">8.01905208354921E-5</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.93248959739294E-5</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.753600010990563</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.4167285225993E-5</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.14557886907846E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000388963673755641</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.96814612936986E-6</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.17220211845244</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b53ec18f-7377-4ad3-86eb-cc3f4f276b2b" version="01.00.011" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/a4630d5b-df2f-48ae-b3f2-5e5257606d68.xml">
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Süßwasser (EP-freshwater)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Eutrophication potential - freshwater (EP-freshwater)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="0429039d-a61d-4590-ba67-aa4a20a810a1" version="25.00.000" uri="../flows/d05bb823-ecdf-4686-8c40-bf1d9257859f.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg P eq.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.62320312394035E-5</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.7248849118438E-8</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.19126198918553E-8</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000230261864077156</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.88308044385098E-8</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.10355498740626E-8</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.11053452576817E-7</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.5060943077035E-7</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-1.32039053094521E-6</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c619fa-def3-11e6-bf01-fe55135034f3" version="02.00.011" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/5296e2be-060b-4e50-b033-d45f85f6ac92.xml">
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Salzwasser (EP-marine)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Eutrophication potential - marine (EP-marine)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d05bb823-ecdf-4686-8c40-bf1d9257859f" version="00.00.003" uri="../flows/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg N-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0199977500511484</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.6841297354235E-5</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.92379586983636E-6</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.205966771383274</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.17904152350086E-6</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.26304247917642E-6</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">9.08424430248989E-5</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.79875451926363E-6</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.00700185725191702</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c614d2-def3-11e6-bf01-fe55135034f3" version="01.02.010" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/40054970-5936-477c-9bec-29fa23b1cb77.xml">
+        <common:shortDescription xml:lang="de">Eutrophierungspotenzial - Land (EP-terrestrial)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Eutrophication potential - terrestrial (EP-terrestrial)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="71b4d617-0ec9-4d3f-b65e-e438940c2401" version="00.00.003" uri="../flows/0429039d-a61d-4590-ba67-aa4a20a810a1.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">mol N-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.217882751424397</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000411981394720211</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.04054656158481E-5</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.201129989597</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.33516905353305E-5</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">5.88544849600302E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0014476167079981</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.28322526680612E-6</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.0763719045351237</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b5c610fe-def3-11e6-bf01-fe55135034f3" version="02.00.015" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/elcd/lciamethods/ec7836be-83eb-41da-bcda-1a6a3fe2d149.xml">
+        <common:shortDescription xml:lang="de">Bildungspotenzial für troposphärisches Ozon (POCP)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Photochemical Ozone Creation Potential (POCP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="d27c25f8-fbc1-44c6-b47b-4adbae4199c6" version="00.00.003" uri="../flows/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg NMVOC eq.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0717992278357093</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">7.25397461992161E-5</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.57814560544046E-5</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.581731855786815</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">8.59285753119595E-6</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.03628208856023E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000247798060326839</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.31296303776089E-6</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.0281446150133672</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad6494-c78d-11e6-9d9d-cec0c932ce01" version="01.00.011" uri="../flows/Potenzial für die Verknappung abiotischer Ressourcen  nicht fossile Ressourcen (ADPE).xml">
+        <common:shortDescription xml:lang="de">Potenzial für die Verknappung abiotischer Ressourcen  nicht fossile Ressourcen (ADPE)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Abiotic depletion potential - non-fossil resources (ADPE)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4" version="25.00.000" uri="../flows/d27c25f8-fbc1-44c6-b47b-4adbae4199c6.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">kg Sb-Equiv.</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00179516475521352</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.16344479027138E-9</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.09141435156322E-9</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">6.10290431153265E-5</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.7587083561383E-9</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.09063541467341E-10</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.94262344171971E-8</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.49975715992828E-11</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.000970816480776204</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad6110-c78d-11e6-9d9d-cec0c932ce01" version="01.00.011" uri="../flows/Potenzial für die Verknappung abiotischer Ressourcen  fossile Brennstoffe (ADPF).xml">
+        <common:shortDescription xml:lang="de">Potenzial für die Verknappung abiotischer Ressourcen  fossile Brennstoffe (ADPF)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Abiotic depletion potential - fossil resources (ADPF)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="93a60a57-a3c8-11da-a746-0800200c9a66" version="03.00.000" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">MJ</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">272.763070118476</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.345841498749368</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0777223191939531</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">10880.3265730119</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.117101150354087</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.0494059283927669</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">1.90523607530267</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00501072962943142</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-55.7016338068231</epd:amount>
+      </common:other>
+    </LCIAResult>
+    <LCIAResult>
+      <referenceToLCIAMethodDataSet type="LCIA method data set" refObjectId="b2ad66ce-c78d-11e6-9d9d-cec0c932ce01" version="03.00.015" uri="../flows/Wasser-Entzugspotenzial (Benutzer) (WDP).xml">
+        <common:shortDescription xml:lang="de">Wasser-Entzugspotenzial (Benutzer) (WDP)</common:shortDescription>
+        <common:shortDescription xml:lang="en">Water (user) deprivation potential (WDP)</common:shortDescription>
+      </referenceToLCIAMethodDataSet>
+      <common:other>
+        <epd:referenceToUnitGroupDataSet type="unit group data set" refObjectId="6ae2df01-888e-46c8-b17d-49fa3869b476" version="00.00.003" uri="../flows/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml" xmlns:epd="http://www.iai.kit.edu/EPD/2013">
+          <shortDescription xml:lang="en" xmlns="http://lca.jrc.it/ILCD/Common">m3 world- Equiv. deprived</shortDescription>
+        </epd:referenceToUnitGroupDataSet>
+        <epd:amount epd:module="A1-A3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">4.50692308671307</epd:amount>
+        <epd:amount epd:module="A4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.000232134684323513</epd:amount>
+        <epd:amount epd:module="A5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00595213865080765</epd:amount>
+        <epd:amount epd:module="B1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B5" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="B6" xmlns:epd="http://www.iai.kit.edu/EPD/2013">38.3151712045506</epd:amount>
+        <epd:amount epd:module="B7" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0</epd:amount>
+        <epd:amount epd:module="C1" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.00147210013667548</epd:amount>
+        <epd:amount epd:module="C2" xmlns:epd="http://www.iai.kit.edu/EPD/2013">3.31620977605015E-5</epd:amount>
+        <epd:amount epd:module="C3" xmlns:epd="http://www.iai.kit.edu/EPD/2013">0.138939121073181</epd:amount>
+        <epd:amount epd:module="C4" xmlns:epd="http://www.iai.kit.edu/EPD/2013">2.99126882525112E-5</epd:amount>
+        <epd:amount epd:module="D" xmlns:epd="http://www.iai.kit.edu/EPD/2013">-0.913161812811325</epd:amount>
+      </common:other>
+    </LCIAResult>
+  </LCIAResults>
+</processDataSet>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>7ef77425-ec6e-4328-aa62-ba6cf9ebce8e</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Enka®Grip&amp;Drain</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="6">Kunststoffe</common:class>
+                    <common:class level="1" classId="6.6">Folien und Vliese</common:class>
+                    <common:class level="2" classId="6.6.07">Technische Textilien</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Enka®Grip&amp;Drain is a multifunctional geocomposite consisting of 3 or 4 layers that combines veneer stabilization, reinforcement, drainage, filtration and seperation. The upper layer is a 10 mm thick 3D open structure mat which is made of polyamide mono-filaments that are firmly fused. The 3D mat features an open void up to 95 % allowing for soil retention capacity. The middle layer is a reinforcing PET woven geotextile providing tensile strength. The needed strength of the woven is calculated based on project specific needs. The third and down facing layer consists of a polypropylene V-shape structured drainage mat of 4 or 6 mm height that ensures optimal discharge of rain water when it saturates the cover soil. As an addition to this down facing layer there is the possibility to choose an additional polypropylene non-woven layer above or below the drainage core, providing further filtration and separation functionality. All layers are connected by means of stitching. The PET woven geotextile is wider than the structure mat, allowing for an overlap between lanes during installation. The rolls are 5 m wide, saving labor time on the job site. Note: The results table shown in this data set refers to the product Enka®Grip&amp;Drain 7010/300.50PET/5004F/M110PP with the specific mass of 1.25 kg/m^2.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Enka®Grip&amp;Drain</mat:Name>
+                            <mat:PropertyData property="pr4">
+<mat:Data format="float">0.016</mat:Data>
+                            </mat:PropertyData>
+                            <mat:PropertyData property="pr2">
+<mat:Data format="float">1.25</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr4">
+                            <mat:Name>layer thickness</mat:Name>
+                            <mat:Units description="metres" name="m">
+<mat:Unit>
+    <mat:Name>m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                        <mat:PropertyDetails id="pr2">
+                            <mat:Name>grammage</mat:Name>
+                            <mat:Units description="kilograms per square metre" name="kg/m^2">
+<mat:Unit>
+    <mat:Name>kg/m^2</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="adc064d8-4c1f-4127-8ae9-cae8ea04141f" type="contact data set" uri="../contacts/adc064d8-4c1f-4127-8ae9-cae8ea04141f" xml:lang="">
+                    <common:shortDescription>Freudenberg Performance Materials B.V.</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="b13b46f7-4489-4e04-be1e-d43b9361eabc" type="source data set" uri="../sources/b13b46f7-4489-4e04-be1e-d43b9361eabc" xml:lang="">
+                    <common:shortDescription>Enka®Grip&amp;Drain EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-11T09:45:57.612+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.002">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

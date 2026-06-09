@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>a96c86c7-e930-4cdd-9e5c-1943e201b99f</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">SN 40.01 - Modified flour</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="2">Dämmstoffe</common:class>
+                    <common:class level="1" classId="2.21">Wärmedämmverbundsystem</common:class>
+                    <common:class level="2" classId="2.21.01">Wärmedämmverbundsystem</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Ceresan Erfurt GmbH, a medium-sized company established in 1990 in Markranstädt, Germany, specializes in processing cereal flours into technical products for the paper and gypsum board industry. One of its notable products is Ceresan SN40.01. Following cultivation and harvesting, wheat is transported to the mill for processing into flour, with bran produced as a by-product. The flour is then conveyed to the production site and stored in silos alongside necessary process chemicals. In the manufacturing process, the flour is continuously mixed with these chemicals and subjected to heat to initiate the reaction. Post-reaction, the product undergoes temporary storage, grinding, sieving, and subsequent shipment. The product is then shipped to customers either in bulk loads directly in trucks or using big bags with wooden pallets. This production process is characterized by minimal waste generation, with no wastewater or additional by-products produced.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>SN 40.01 - Modified flour</mat:Name>
+                            <mat:PropertyData property="pr3">
+<mat:Data format="float">530.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr3">
+                            <mat:Name>gross density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="a3c6cc37-5273-4288-87b6-15e8637a589f" type="contact data set" uri="../contacts/a3c6cc37-5273-4288-87b6-15e8637a589f" xml:lang="">
+                    <common:shortDescription>ceresan Erfurt GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="d96fa13f-6146-4eab-b41c-4e4bf8cae37b" type="source data set" uri="../sources/d96fa13f-6146-4eab-b41c-4e4bf8cae37b" xml:lang="en">
+                    <common:shortDescription>SN 40.01 - Modified flour EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-08-13T11:06:47.972+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

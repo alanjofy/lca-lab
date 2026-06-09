@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>51d1457d-9140-4d6b-b4ed-45c8228880d1</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">R-concrete (Betonwerk Büscher) </f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.4">Mörtel und Beton</common:class>
+                    <common:class level="2" classId="1.4.01">Beton</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The R-concrete from Betonwerk Büscher GmbH &amp; Co. KG for the Büscher wall is a normal concrete of strength class strength class C20/25 or higher in accordance with DIN EN 206-1 in conjunction with DIN 1045-2 using a recycled aggregate in accordance with DIN EN 12620 in conjunction with DIN 4226-101 which deviates from the German Committee for Reinforced Concrete (DAfStb) guideline "Concrete with recycled aggregates". The R-concrete from Betonwerk Büscher GmbH &amp; Co. KG for the Büscher wall consists of: a Portland cement CEM I 52.5 R or Portland slag cement CEM II/A-S 52.5 R according to DIN EN 197-1, a concrete admixture of the superplasticizer (FM) action group according to DIN EN 934-2, a recycled aggregate according to DIN EN 12620 similar to type 3 according to DIN 4226-101 with proven environmental compatibility and a grading curve A/B 22 in accordance with DIN 1045-2, Figures L.2 and L.3. The water/cement ratio is a maximum of 0.50.  The product is being distributed as bulk material.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>R-concrete (Betonwerk Büscher) </mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">2000.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="f34666dd-86e2-441a-ad59-fc8d2dee7a58" version="00.00.001" xml:lang="en">
+                    <common:shortDescription xml:lang="en">Betonwerk Büscher GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="08fefe49-8d19-41d3-9182-bedf72dc3d29" version="00.00.002" xml:lang="en">
+                    <common:shortDescription xml:lang="en">R-concrete (Betonwerk Büscher) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-11-26T12:14:13.308+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.002</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-22da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Volumen</common:shortDescription>
+                <common:shortDescription xml:lang="en">Volume</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

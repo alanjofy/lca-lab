@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>4704a709-3a30-4c99-8523-7658dcfe61bd</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Stainless steel floor drains: Furo 165 (includes Furo 152, Furo 140)</f:baseName>
+                <f:baseName xml:lang="sv">Rostfri golvbrunn Furo 165 (inkluderar Furo 152, Furo 140)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.2">Edelstahl</common:class>
+                    <common:class level="2" classId="4.2.02">Edelstahlprofile</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">All of the declared floor drains are produced of stainless steel. They are adjusted for being set in cement floors or wooden beam floors. The floor drains can be installed flexible in all different kinds of flooring. They are applied at wet rooms in public baths and swimmingpools, kitchen and restaurants, but also industrial buildings with varying exposure. This EPD refers to a worst case product, which is Furo 165. It’s the worst case of a product group consisting of Furo 152, Furo 140 and Furo 165. These products were grouped together since they are similar in material- and application.</common:generalComment>
+            <common:generalComment xml:lang="sv">Alla upplistade golvbrunnar tillverkas av rostfritt stål. De är anpassade till ingjutning i betonggolv och montering i träbjälklag. Furhoffs golvbrunnar är flexibla att installera för olika golvtyper. De används för våtutrymmen i offentliga miljöer som badhus, kök och restauranger, samt industribyggnader med olika belastningar. EPD:n visar „worst case“ produkten som är Furo 165. Det är worst case inom en produktgrupp som innehåller Furo 165, Furo 152 and Furo 140. Produkterna grupperades på grund av deras likhet gällande material och användning.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Stainless steel floor drains: Furo 165 (includes Furo 152, Furo 140)</mm:Name>
+                            <mm:PropertyData property="pr7">
+<mm:Data format="float">30.54</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr7">
+                            <mm:Name>weight per piece</mm:Name>
+                            <mm:Units name="kg" description="kilograms">
+<mm:Unit>
+    <mm:Name>kg</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="773c7d84-952c-41e2-b861-c4face55af9c" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">AB Furhoffs Rostfria</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="b36c4a6c-28d9-4b37-94c4-db0802c834ed" version="00.00.005" xml:lang="">
+                    <common:shortDescription xml:lang="en">Stainless steel floor drains: Furo 165 (includes Furo 152, Furo 140) EPD</common:shortDescription>
+                    <common:shortDescription xml:lang="sv">Rostfri golvbrunn Furo 165 (inkluderar Furo 152, Furo 140) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-03-04T09:46:57.240+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.012</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.001">
+                <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+                <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>30.54</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

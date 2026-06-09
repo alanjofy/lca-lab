@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>3c90bf7d-fbd6-425a-872c-c829edafcb9e</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="de">Rahmenprofile für Türen - heroal-Johann Henkenjohann GmbH &amp; Co. KG - Tür (EN 15804+A2)</f:baseName>
+                <f:baseName xml:lang="en">Frame Profiles for Doors - heroal-Johann Henkenjohann GmbH &amp; Co. KG - door (EN 15804+A2)</f:baseName>
+                <f:baseName xml:lang="fr">Profilés de châssis pour portes - heroal-Johann Henkenjohann GmbH &amp; Co. KG - Porte (EN 15804+A2)</f:baseName>
+                <f:baseName xml:lang="it">Profili per telaio per porte - heroal-Johann Henkenjohann GmbH &amp; Co. KG - Porte (EN 15804+A2)</f:baseName>
+            </f:name>
+            <common:synonyms xml:lang="de">Aluminium-Türsysteme; Haustür; Objekttür; Brandschutztür; D65; D72; D82 SP/FP; D93 SP/FP</common:synonyms>
+            <common:synonyms xml:lang="en">Aluminium door systems; front door; commercial door; fire door; D65; D72; D82 SP/FP; D93 SP/FP</common:synonyms>
+            <common:synonyms xml:lang="fr">systèmes de fenêtre en aluminium; portes coulissantes; S65; S42; S77; W72 PSK</common:synonyms>
+            <common:synonyms xml:lang="it">Sistemi per porte ad apertura interna ed esterna in alluminio; porta d’ingresso; porta a uso commerciale e per uffici; porte tagliafuoco; D65; D72; D82 SP/FP; D93 SP/FP</common:synonyms>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="7">Komponenten von Fenstern und Vorhangfassaden</common:class>
+                    <common:class level="1" classId="7.1">Rahmen / Profile</common:class>
+                    <common:class level="2" classId="7.1.06">Aluminium thermisch getrennt</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Frame Profiles for Doors - heroal-Johann Henkenjohann GmbH &amp; Co. KG - door (EN 15804+A2)</mat:Name>
+                            <mat:PropertyData property="pr6">
+<mat:Data format="float">2.62</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr6">
+                            <mat:Name>linear density</mat:Name>
+                            <mat:Units description="kilograms per metre" name="kg/m">
+<mat:Unit>
+    <mat:Name>kg/m</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="ede7e0ab-d256-4e23-96d4-3fd10219d5c0" type="contact data set" uri="../contacts/ede7e0ab-d256-4e23-96d4-3fd10219d5c0" xml:lang="">
+                    <common:shortDescription>heroal-Johann Henkenjohann GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="c38f9718-446c-46fc-81a0-009e1e5c72df" type="source data set" uri="../sources/c38f9718-446c-46fc-81a0-009e1e5c72df" xml:lang="de">
+                    <common:shortDescription>EPD Rahmenprofile für Aluminiumfenster und -türen - heroal-Johann Henkenjohann GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2023-09-06T11:16:19.471+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>01.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="838aaa23-0117-11db-92e3-0800200c9a66" version="03.00.005" uri="http://lca.jrc.ec.europa.eu/lcainfohub/datasets/ilcd/flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml">
+                <common:shortDescription xml:lang="de">Länge</common:shortDescription>
+                <common:shortDescription xml:lang="en">Length</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="262a541b-209e-44cc-a426-33bce30de7b1" version="22.02.000">
+                <common:shortDescription xml:lang="en">Biogenic carbon content in accompanying packaging (Biog. C in packaging)</common:shortDescription>
+                <common:shortDescription xml:lang="de">Biogener Kohlenstoffgehalt in der zugehörigen Verpackung (Biog. C in packaging)</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.03</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

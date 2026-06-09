@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>bbb41d44-f96b-4260-9573-afde478dd293</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">SANHA®-Press | Copper Press Fittings</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.4">Kupfer</common:class>
+                    <common:class level="2" classId="4.4.02">Kupferrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The SANHA®-Press system fittings are made of copper, CU-DHP (material number CW024A). The SANHA®-Press system meets the highest quality standards, can be easily installed and provides a solution for a large number of applications. The system ensures a permanent leak-proof connection by compressing the fitting perpendicular onto the pipe. The pressing procedure deforms the pipe and fitting which creates a permanent leak-proof connection. The SANHA®-Press system can be ideally combined with our unique PURAPRESS® Series 8000 system (for which a separate environmental product declaration has been written) made of completely lead-free copper alloy silicon bronze or all standard copper pipes. The extensive range (12 mm – 108 mm) of the SANHA®-Press system pipes are suitable for equipping buildings with risers and horizontal lines. The weight of the SANHA®-Press system fittings can be various due to the different dimensions of the product. Features: Unique tool compatibility = The SANHA®-Press system fittings can be pressed with press jaws and slings with the original SA, V and M-profiles up to and including 54 mm and up to 108 mm with SA and M profile. Leak path feature = The SANHA®-Press system fittings benefit from a leak before press function. Push &amp; stay = The SANHA®-Press system fittings are designed in a way that safe and reliable installation in every position is guaranteed.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>SANHA®-Press | Copper Press Fittings</mat:Name>
+                            <mat:PropertyData property="pr3">
+<mat:Data format="float">8940.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr3">
+                            <mat:Name>gross density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="2985e03b-e8d5-483f-910e-15e98721a88c" type="contact data set" uri="../contacts/2985e03b-e8d5-483f-910e-15e98721a88c" xml:lang="en">
+                    <common:shortDescription>SANHA GmbH &amp; Co. KG</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="b6eeb459-a1e5-4c81-92b3-2b6da33e1dca" type="source data set" uri="../sources/b6eeb459-a1e5-4c81-92b3-2b6da33e1dca" xml:lang="en">
+                    <common:shortDescription>SANHA®-Press | Copper Press Fittings EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-08-21T13:59:30.753+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

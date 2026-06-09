@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>c308ab28-f5d0-4e69-a073-4245c800deab</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Grobalith®</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="1">Mineralische Baustoffe</common:class>
+                    <common:class level="1" classId="1.2">Zuschläge</common:class>
+                    <common:class level="2" classId="1.2.08">Kraftwerksnebenprodukte</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Grobalith® is trade name for bottom ash (coarse ash) from burning hard coal, where applicable with co-combustion of secondary fuels . Bottom ash is generated within the power plant's boiler room, resulting from the agglomeration of melted mineral compounds in hard coal combustion. It is considered a by-product of coal combustion. Bottom ash is not extracted with the flue gases, but collected in a water-filled hopper at the boiler end. Due to its physical properties bottom ash is applicable in a large variety. Similar to hard coal fly ash its chemical-mineralogical composition results from the used type of coal and varies from residual carbon and minerals to trace elements. Bottom ash is highly porous and in terms of its particle density comparable with natural lightweight aggregates. Bottom ash has irregularly ruptured, coarse surfaces and is suitable for the production such as light concrete products and light bricks.</common:generalComment>
+            <common:other>
+                <mat:MatML_Doc xmlns:mat="http://www.matml.org/">
+                    <mat:Material>
+                        <mat:BulkDetails>
+                            <mat:Name>Grobalith®</mat:Name>
+                            <mat:PropertyData property="pr1">
+<mat:Data format="float">700.0</mat:Data>
+                            </mat:PropertyData>
+                        </mat:BulkDetails>
+                    </mat:Material>
+                    <mat:Metadata>
+                        <mat:PropertyDetails id="pr1">
+                            <mat:Name>bulk density</mat:Name>
+                            <mat:Units description="kilograms per cubic metre" name="kg/m^3">
+<mat:Unit>
+    <mat:Name>kg/m^3</mat:Name>
+</mat:Unit>
+                            </mat:Units>
+                        </mat:PropertyDetails>
+                    </mat:Metadata>
+                </mat:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="b0f0ef30-a113-4cc2-b2a7-8a2a77ae58e6" type="contact data set" uri="../contacts/b0f0ef30-a113-4cc2-b2a7-8a2a77ae58e6" xml:lang="en">
+                    <common:shortDescription>BauMineral GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="4a63f86a-2759-4b9a-a670-2e7c7e9b7ccc" type="source data set" uri="../sources/4a63f86a-2759-4b9a-a670-2e7c7e9b7ccc" xml:lang="en">
+                    <common:shortDescription>Grobalith® EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-09-07T14:18:57.422+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.001</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1000.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

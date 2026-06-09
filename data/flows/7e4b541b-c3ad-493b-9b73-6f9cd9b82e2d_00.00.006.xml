@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>7e4b541b-c3ad-493b-9b73-6f9cd9b82e2d</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">APOLLO G2 (PRACHT Industry GmbH)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="8">Gebäudetechnik</common:class>
+                    <common:class level="1" classId="8.4">Elektro</common:class>
+                    <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="de">Die APOLLO G2 ist eine fortschrittliche, feuchtigkeitsgeschützte Reflektorleuchte. Das Gehäuse besteht aus weißem, glasfaserverstärktem, flammhemmendem Polyesterharz, das weitgehend säure- und alkalibeständig ist. Die Leuchte ist mit einem elektronischen Konverter ausgestattet, der eine thermische Entkopplung von LED und Konverter gewährleistet. Die integrierten Edelstahlklammern und die alterungsbeständigen Silikondichtungen sorgen für eine lange Lebensdauer und geringen Wartungsaufwand.</common:generalComment>
+            <common:generalComment xml:lang="en">The APOLLO G2 is an advanced moisture-proof reflector luminaire. The housing is made of white, glass-fiber-reinforced, flame-retardant polyester resin that is largely acid and alkali resistant. The luminaire is equipped with an electronic converter that ensures thermal decoupling of the LED and converter. The integrated stainless steel clips and the age-resistant silicone seals ensure a long service life and low maintenance. &#13;
+&#13;
+</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>APOLLO G2 (PRACHT Industry GmbH)</mm:Name>
+                            <mm:PropertyData property="pr7">
+<mm:Data format="float">3.417</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr7">
+                            <mm:Name>weight per piece</mm:Name>
+                            <mm:Units name="kg" description="kilograms">
+<mm:Unit>
+    <mm:Name>kg</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="4a8aa602-97f1-4039-9048-e0a85ed2db7b" version="00.00.001">
+                    <common:shortDescription xml:lang="en">PRACHT Industry GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="9ccdb39c-1713-4fff-85aa-82585c45cf63" version="00.00.003">
+                    <common:shortDescription xml:lang="en">APOLLO G2 (PRACHT Industry GmbH) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-03-12T09:12:15.916+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.006</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.000">
+                <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+                <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

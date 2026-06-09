@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>4173e5cd-7de4-4af3-ae7e-256761b42bfd</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">BRESPA-Decke Typ A15B</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="10">Komposite</common:class>
+                    <common:class level="1" classId="10.1">Systembauteile</common:class>
+                    <common:class level="2" classId="10.1.05">Decken</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">Ceiling type A15B consists of prestressed prefabricated concrete elements (prefabricated prestressed concrete ceilings) for use as ceiling components. The ceiling height is 15 cm, the standard width of the ceiling elements is 1,20 m, narrower ceiling widths are possible. The transport weight of the A15B is 2,63 kN/m². The concrete is made from aggregates, water, hydraulic binders (cement), admixtures and additives. Apart from the prestressing steel, no other reinforcement is required. Cold-drawn prestressing steel strands and wires are used for the production of prefabricated prestressed concrete slabs, which are stretched over the 120 m long strips. These are high-strength steels. Regulation (EU) No. 305/2011(CPR) applies to the placing on the market of the product in the EU/EFTA (with the exception of Switzerland). The products require a declaration of performance taking into account the harmonized standard EN 1168:2005+A3:2011 Precast concrete products - hollow core slabs/ and the CE marking. The respective national regulations apply for use.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>BRESPA-Decke Typ A15B</mm:Name>
+                            <mm:PropertyData property="pr4">
+<mm:Data format="float">0.15</mm:Data>
+                            </mm:PropertyData>
+                            <mm:PropertyData property="pr2">
+<mm:Data format="float">263.23</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr4">
+                            <mm:Name>layer thickness</mm:Name>
+                            <mm:Units name="m" description="metres">
+<mm:Unit>
+    <mm:Name>m</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                        <mm:PropertyDetails id="pr2">
+                            <mm:Name>grammage</mm:Name>
+                            <mm:Units name="kg/m^2" description="kilograms per square metre">
+<mm:Unit>
+    <mm:Name>kg/m^2</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="ccbd72a4-0539-4656-a17d-564855cad484" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">DW Systembau GmbH</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="1af26d9d-bec4-43a2-b975-94c74c4872ff" version="00.00.001" xml:lang="">
+                    <common:shortDescription xml:lang="en">EPD for BRESPA-Decke Typ A15B</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-01-16T09:26:32.110+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-19da-a746-0800200c9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Fläche</common:shortDescription>
+                <common:shortDescription xml:lang="en">Area</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

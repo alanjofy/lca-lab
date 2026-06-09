@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+            <?xml-stylesheet version='1.0' href='../../stylesheets/flow2html.xsl' type='text/xsl'?>
+            <flowDataSet xmlns:epd='http://www.iai.kit.edu/EPD/2013' xmlns:common='http://lca.jrc.it/ILCD/Common' xmlns='http://lca.jrc.it/ILCD/Flow' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' version='1.1' locations='../ILCDLocations.xml' xsi:schemaLocation='http://lca.jrc.it/ILCD/Flow ../../schemas/ILCD_FlowDataSet.xsd'>
+              <flowInformation>
+                <dataSetInformation>
+                  <common:UUID>4ba8cd64-c009-1753-f596-6fb26dc0c151</common:UUID>
+                  <name>
+                      <baseName xml:lang='en'>HALFEN Iso-ElemenT HIT-HP/SP, 1m</baseName>
+                      <baseName xml:lang='de'>HALFEN Iso-ElemenT HIT-HP/SP</baseName>
+                  </name>
+                  <classificationInformation>
+                    <common:classification name='OEKOBAU.DAT'>
+                      <common:class level='0' classId='2'>Dämmstoffe</common:class>
+                      <common:class level='1' classId='2.25'>Dämmelemente</common:class>
+                      <common:class level='2' classId='2.25.01'>Isokörbe</common:class>
+                    </common:classification>
+                  </classificationInformation>
+                  <common:other xmlns='http://www.matml.org/' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='http://www.matml.org/ ../../schemas/matml31.xsd'>
+                    <MatML_Doc>
+                      <Material>
+                        <BulkDetails>
+                          <Name>Material</Name>
+                          <PropertyData property='pr2'>
+                            <Data format='float'>21.42</Data>
+                          </PropertyData>
+                        </BulkDetails>
+                      </Material>
+                      <Metadata>
+                        <PropertyDetails id='pr2'>
+                          <Name>linear density</Name>
+                          <Units name='kg/m' description='Kilogram per Meter'>
+                            <Unit>
+                              <Name>kg/m</Name>
+                            </Unit>
+                          </Units>
+                        </PropertyDetails>
+                      </Metadata>
+                    </MatML_Doc>
+                  </common:other>
+                </dataSetInformation>
+                <quantitativeReference>
+                  <referenceToReferenceFlowProperty>0</referenceToReferenceFlowProperty>
+                </quantitativeReference>
+              </flowInformation>
+              <modellingAndValidation>
+                <LCIMethod>
+                  <typeOfDataSet>Product flow</typeOfDataSet>
+                  <common:other>
+                    <epd:vendorSpecificProduct>false</epd:vendorSpecificProduct>
+                  </common:other>
+                </LCIMethod>
+              </modellingAndValidation>
+              <administrativeInformation>
+                <dataEntryBy>
+                  <common:timeStamp>2023-09-05T10:44:22.0322590+02:00</common:timeStamp>
+                </dataEntryBy>
+                <publicationAndOwnership>
+                  <common:dataSetVersion>00.01.000</common:dataSetVersion>
+                </publicationAndOwnership>
+              </administrativeInformation>
+              <flowProperties>
+                <flowProperty dataSetInternalID='0'>
+                  <referenceToFlowPropertyDataSet refObjectId='838aaa23-0117-11db-92e3-0800200c9a66'
+                                                  type='flow property data set'
+                                                  uri='../flowproperties/838aaa23-0117-11db-92e3-0800200c9a66.xml'>
+                    <common:shortDescription xml:lang='en'>Length</common:shortDescription>
+                  </referenceToFlowPropertyDataSet>
+                  <meanValue>1</meanValue>
+                </flowProperty>
+              </flowProperties>
+            </flowDataSet>
+        

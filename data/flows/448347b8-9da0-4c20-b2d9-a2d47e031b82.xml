@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>448347b8-9da0-4c20-b2d9-a2d47e031b82</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Butt welded Fittings (DÖLING Fittings GmbH &amp; CO KG)</f:baseName>
+            </f:name>
+            <common:synonyms xml:lang="en">Butt welded Fittings (DÖLING Fittings GmbH &amp; CO KG)</common:synonyms>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.2">Edelstahl</common:class>
+                    <common:class level="2" classId="4.2.03">Edelstahl Trinkwasserrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">This EPD is an average EPD. This approach was chosen due to many different product sizes being available, which all require a different number of processing steps. The EPD includes weld fittings made of seamless steel pipes. The product portfolio consists of tees, concentric and eccentric reducers, saddles and flange tube ends. The products covered in this EPD are classified and traded under the following TARif Intégré Communautaire (TARIC): HS Code 73079319. TEEs: These products are pipe fittings in the shape of a “T”. They allow three pipes to be connected, creating a main pipe and a branch.  Concentric reducers: These special pipe fittings are used in piping systems to connect two pipes with different diameters where the center points of the pipes are on the same axis.  Eccentric reducers: These special pipe fittings are used in piping systems to connect two pipes with different diameters, where the center points of the pipes are not on the same axis but are offset to one another. Flange tube ends: These special pipe fittings are used in piping systems to enable a flange to be connected to the pipe. In the process, parts of a pipe are flanged and thus create a contact surface for the flange. Saddle fittings: A steel saddle fitting is a pipe fitting used to create a branch from a main line. The saddle fitting usually has one side that is welded onto a pipe and one open side that opens into another pipe or fitting.  For the placing on the market in the European Union/European Free Trade Association (EU/EFTA) (with the exception of Switzerland) the following legal provisions apply: 2014/68/ EU of the European Parliament and of the Council of 15 May 2014 on the harmonization of the laws of the Member States relating to the making available on the market of pressure equipment and the harmonized standards based on these provisions: • EN 10253-1:2000, Butt-welding pipe fittings – Part 1: Wrought carbon steel for general use and without specific inspection requirements • EN 10253-2:2021, Butt-welding pipe fittings – Part 2: Non alloy and ferritic alloy steels with specific inspection.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>Butt welded Fittings (DÖLING Fittings GmbH &amp; CO KG)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">7850.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="dcb30f4a-8963-40e4-ab47-6a038a653595" version="00.00.001">
+                    <common:shortDescription xml:lang="en">DÖLING Fittings GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="6591b8c2-74e7-4d98-aff8-503c84eca50d" version="00.00.001">
+                    <common:shortDescription xml:lang="en">EPD for Butt welded Fittings </common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-03-24T13:43:36.676+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

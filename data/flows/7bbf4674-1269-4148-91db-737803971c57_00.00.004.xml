@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>7bbf4674-1269-4148-91db-737803971c57</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">Coray CMR</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="8">Gebäudetechnik</common:class>
+                    <common:class level="1" classId="8.4">Elektro</common:class>
+                    <common:class level="2" classId="8.4.04">Beleuchtung</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The products in our Coray family are reduced to the essentials, which makes them perfect for universal applications. Coray offers uniquely flexible lighting solutions and high-intensity product illumination in a minimalist design. Recessed luminaire Coray CMR delivers maximum performance with minimum dimensions. It can be used as a downlight or as targeted light for product staging in central areas. Minimalist design combined with high operational performance, Black glare suppression ring, 30-degree pivot radius. The Coray CMR consists mainly of the following materials: Aluminium (69%), Electronic connector (11%), Cables (8%), Plastics (7%), Steel (2%). Coray CMR facts LED technology, Tool-free in-ceiling installation, Wall-mounting not admissible, Rotates and pivots (360°/0°–30°), Including SSP, SP, MFL, FL, WFL or VWFL reflector, Including power module, Main connection via Wieland plug GST18i3; cable length = 0.5 m ,DALI or Casambi lighting control system on request, Colours: white, anthracite, silver (on request). Coray CMR sustainability: Completely sustainable packaging, 100% recyclable luminaire in accordance with the WEEE Directive (Directive 2012/19/EU on waste electrical and electronic equipment), Designed in accordance with the Ecodesign Regulation (2019/2020/EU), High LED lifespan through efficient thermal management, Return of light – significant reduction of connected load through targeted light guidance. Data sheets and further information about the Coray CMR can be found on the product pages of our website www.ansorg.com.</common:generalComment>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <epd:vendorSpecificProduct xmlns:epd="http://www.iai.kit.edu/EPD/2013">true</epd:vendorSpecificProduct>
+                <epd:referenceToVendor xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="05a84b57-b556-4ca2-9638-f1a33750a1e0" type="contact data set" uri="../contacts/05a84b57-b556-4ca2-9638-f1a33750a1e0" xml:lang="">
+                    <common:shortDescription>Ansorg GmbH</common:shortDescription>
+                </epd:referenceToVendor>
+                <epd:referenceToSource xmlns:epd="http://www.iai.kit.edu/EPD/2013" refObjectId="85b7309b-e229-402a-aeb3-2b131763d73b" type="source data set" uri="../sources/85b7309b-e229-402a-aeb3-2b131763d73b" xml:lang="">
+                    <common:shortDescription>Coray CMR EPD</common:shortDescription>
+                </epd:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2024-08-13T12:11:04.425+02:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.004</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="01846770-4cfe-4a25-8ad9-919d8d378345" version="03.00.001">
+                <common:shortDescription xml:lang="de">Anzahl</common:shortDescription>
+                <common:shortDescription xml:lang="en">Number of pieces</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+        <f:flowProperty dataSetInternalID="1">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>0.7</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

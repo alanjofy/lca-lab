@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>5b1ccdd0-20d9-4136-b754-abd0255b0e07</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">NiroSan® &amp; NiroTherm® | Stainless Steel Fittings (SANHA GmbH)</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="4">Metalle</common:class>
+                    <common:class level="1" classId="4.2">Edelstahl</common:class>
+                    <common:class level="2" classId="4.2.03">Edelstahl Trinkwasserrohre</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">The NiroSan® and NiroTherm® press system fittings are made of stainless steel (material number 1.4404 / AISI 316L + 1.4301 / AISI 304). The NiroSan® and NiroTherm® system meets the highest quality standards, can be easily installed and provides a solution for a large number of applications. The system ensures a permanent leak-proof connection by compressing the fitting perpendicular onto the pipe. The pressing procedure deforms the pipe and fitting which creates a permanent leak-proof connection. The extensive range (15 mm – 168 mm) of the NiroSan® and NiroTherm® system pipes are suitable for equipping buildings with risers and horizontal lines. The weight of the NiroSan® and NiroTherm® system fittings can be various due to the different dimensions and shapes of the product. Features: 1. Unique tool compatibility = The NiroSan® and NiroTherm® system fittings can be pressed with press jaws and slings with the original SA, V and M-profiles up to and including 54 mm and up to 168 mm with SA and M profile. 2. Leak path feature = The NiroSan® and NiroTherm® system fittings benefit from a leak before press function. 3. Push &amp; stay = The NiroSan® and NiroTherm® system fittings are designed in a way that safe and reliable installation in every position is guaranteed.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>NiroSan® &amp; NiroTherm® | Stainless Steel Fittings (SANHA GmbH)</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">8000.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="2985e03b-e8d5-483f-910e-15e98721a88c" version="00.00.001">
+                    <common:shortDescription xml:lang="en">SANHA GmbH &amp; Co. KG</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="63504284-72f7-406e-b9a0-71385f2bdc86" version="00.00.001">
+                    <common:shortDescription xml:lang="en">NiroSan® &amp; NiroTherm® | Stainless Steel Fittings (SANHA GmbH) EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-02-20T11:56:44.007+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>

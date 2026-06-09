@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<f:flowDataSet xmlns:m="http://lca.jrc.it/ILCD/LCIAMethod" xmlns:common="http://lca.jrc.it/ILCD/Common" xmlns:s="http://lca.jrc.it/ILCD/Source" xmlns:c="http://lca.jrc.it/ILCD/Contact" xmlns:f="http://lca.jrc.it/ILCD/Flow" xmlns="http://lca.jrc.it/ILCD/Process" xmlns:mm="http://www.matml.org/" xmlns:fp="http://lca.jrc.it/ILCD/FlowProperty" xmlns:u="http://lca.jrc.it/ILCD/UnitGroup" xmlns:ns10="http://www.iai.kit.edu/EPD/2013" version="1.1">
+    <f:flowInformation>
+        <f:dataSetInformation>
+            <common:UUID>6eaa9934-a543-4552-b105-a9a10c13bcf5</common:UUID>
+            <f:name>
+                <f:baseName xml:lang="en">StoColor Lotusan®</f:baseName>
+            </f:name>
+            <f:classificationInformation>
+                <common:classification name="OEKOBAU.DAT">
+                    <common:class level="0" classId="5">Beschichtungen</common:class>
+                    <common:class level="1" classId="5.4">Fassadenfarben</common:class>
+                    <common:class level="2" classId="5.4.01">Dispersion</common:class>
+                </common:classification>
+            </f:classificationInformation>
+            <common:generalComment xml:lang="en">StoColor Lotusan® is a façade paint consisting of a binder based on polymer dispersion in compliance with EN 1062-1. Inorganic and organic pigments are used for coloring and adjusting the opacity. StoColor Lotusan® uses mineral fillers such as chalk, water and small amounts of additives (thickeners, defoamers, wetting agents, preservatives, etc.). Drying takes place physically by evaporation of the contained water. The use of StoColor Lotusan® extends the service life of buildings. It is produced in a plant in Stühlingen, Germany. The use of the product is subject to the respective national regulations at the place of use, for example the building regulations of the federal states of Germany and their respective technical regulations. StoColor Lotusan® has the following properties: • texture-retaining • Lotus-Effect® Technology: reduced adhesion of dirt particles and self-cleaning when exposed to rain • dirt runs off with the rain • without biocide film protection • very highly permeable to water vapour • water based. Product density: 1.40 - 1.60 g/cm^3.</common:generalComment>
+            <common:other>
+                <mm:MatML_Doc>
+                    <mm:Material>
+                        <mm:BulkDetails>
+                            <mm:Name>StoColor Lotusan®</mm:Name>
+                            <mm:PropertyData property="pr3">
+<mm:Data format="float">1500.0</mm:Data>
+                            </mm:PropertyData>
+                        </mm:BulkDetails>
+                    </mm:Material>
+                    <mm:Metadata>
+                        <mm:PropertyDetails id="pr3">
+                            <mm:Name>gross density</mm:Name>
+                            <mm:Units name="kg/m^3" description="kilograms per cubic metre">
+<mm:Unit>
+    <mm:Name>kg/m^3</mm:Name>
+</mm:Unit>
+                            </mm:Units>
+                        </mm:PropertyDetails>
+                    </mm:Metadata>
+                </mm:MatML_Doc>
+            </common:other>
+        </f:dataSetInformation>
+        <f:quantitativeReference>
+            <f:referenceToReferenceFlowProperty>0</f:referenceToReferenceFlowProperty>
+        </f:quantitativeReference>
+    </f:flowInformation>
+    <f:modellingAndValidation>
+        <f:LCIMethod>
+            <f:typeOfDataSet>Product flow</f:typeOfDataSet>
+            <common:other>
+                <ns10:vendorSpecificProduct>true</ns10:vendorSpecificProduct>
+                <ns10:referenceToVendor type="contact data set" refObjectId="cac5aef9-26f0-4d83-beb8-d9f54cb53669" version="00.00.001">
+                    <common:shortDescription xml:lang="en">Sto SE &amp; Co. KGaA</common:shortDescription>
+                </ns10:referenceToVendor>
+                <ns10:referenceToSource type="source data set" refObjectId="79e005d4-3e95-4af2-a99a-f2a397539154" version="00.00.001">
+                    <common:shortDescription xml:lang="en">StoColor Lotusan® EPD</common:shortDescription>
+                </ns10:referenceToSource>
+            </common:other>
+        </f:LCIMethod>
+    </f:modellingAndValidation>
+    <f:administrativeInformation>
+        <f:dataEntryBy>
+            <common:timeStamp>2025-01-29T09:18:42.199+01:00</common:timeStamp>
+        </f:dataEntryBy>
+        <f:publicationAndOwnership>
+            <common:dataSetVersion>00.00.003</common:dataSetVersion>
+        </f:publicationAndOwnership>
+    </f:administrativeInformation>
+    <f:flowProperties>
+        <f:flowProperty dataSetInternalID="0">
+            <f:referenceToFlowPropertyDataSet type="flow property data set" refObjectId="93a60a56-a3c8-11da-a746-0800200b9a66" version="03.00.000">
+                <common:shortDescription xml:lang="de">Masse</common:shortDescription>
+                <common:shortDescription xml:lang="en">Mass</common:shortDescription>
+            </f:referenceToFlowPropertyDataSet>
+            <f:meanValue>1.0</f:meanValue>
+        </f:flowProperty>
+    </f:flowProperties>
+</f:flowDataSet>
