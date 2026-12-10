@@ -375,7 +375,58 @@ async function checkImpactData(uuids, concurrency=10){
   await Promise.all(Array.from({length:Math.min(concurrency, todo.length)}, worker));
 }
 
-const noDataSlot = uuid => `<span class="nodata-slot" data-uuid="${esc(uuid)}"></span>`;
+// ── EPD validity ────────────────────────────────
+// valid_until holds a year ("2028"). Before the current year → Expired; the current year → Expires soon.
+const CUR_YEAR = new Date().getFullYear();
+function validityBadge(p){
+  const y = parseInt(p?.valid_until, 10);
+  if(!y) return '';
+  if(y < CUR_YEAR)   return `<span class="badge badge-red" title="Valid until ${y}">Expired</span>`;
+  if(y === CUR_YEAR) return `<span class="badge badge-orange" title="Valid until ${y}">Expires soon</span>`;
+  return '';
+}
+const VALIDITY_FILTERS = {
+  valid:   {label:'Valid (after this year)', apply:q=>q.gt('valid_until', String(CUR_YEAR))},
+  soon:    {label:`Expires soon (${CUR_YEAR})`, apply:q=>q.eq('valid_until', String(CUR_YEAR))},
+  expired: {label:'Expired', apply:q=>q.lt('valid_until', String(CUR_YEAR)).neq('valid_until','')},
+  unknown: {label:'No validity date', apply:q=>q.or('valid_until.is.null,valid_until.eq.')},
+};
+
+// ── Program operators ───────────────────────────
+// One spelling per operator. Same rules as supabase/migrations/20261212_normalise_publisher.sql
+// and scripts/reimport_oekobaudat.py; the filter patterns also match the old spellings.
+const OPERATORS = [
+  {name:'IBU',                    re:/institut\s+bauen\s+und\s+umwelt|\bIBU\b|ibu-epd/i,
+   pats:['publisher.eq.IBU','publisher.ilike.*bauen und umwelt*','publisher.ilike.*ibu-epd*']},
+  {name:'Kiwa-Ecobility Experts', re:/kiwa|ecobility/i,
+   pats:['publisher.ilike.*kiwa*','publisher.ilike.*ecobility*']},
+  {name:'ift Rosenheim',          re:/\bift\b|rosenheim/i,
+   pats:['publisher.ilike.*rosenheim*','publisher.eq.ift']},
+  {name:'Bau EPD',                re:/bau\s*epd/i,
+   pats:['publisher.ilike.*bau epd*','publisher.ilike.*bauepd*']},
+  {name:'BBSR',                   re:/\bBBSR\b|bundesinstitut\s+f.r\s+bau|federal\s+institute\s+for\s+research\s+on\s+building/i,
+   pats:['publisher.ilike.*BBSR*','publisher.ilike.*bundesinstitut f*r bau*','publisher.ilike.*federal institute for research on building*']},
+];
+function operatorName(publisher){
+  if(!publisher) return '';
+  const op = OPERATORS.find(o=>o.re.test(publisher));
+  return op ? op.name : publisher.trim();
+}
+function applyOperatorFilter(query, op){
+  if(!op) return query;
+  if(op==='__other'){
+    query = query.not('publisher','is',null).neq('publisher','');
+    OPERATORS.forEach(o=>o.pats.forEach(p=>{
+      const [col, opn, ...rest] = p.split('.');
+      query = query.not(col, opn, rest.join('.'));
+    }));
+    return query;
+  }
+  const o = OPERATORS.find(x=>x.name===op);
+  return o ? query.or(o.pats.join(',')) : query;
+}
+
+const noDataSlot = uuid =>`<span class="nodata-slot" data-uuid="${esc(uuid)}"></span>`;
 
 // Fill badges and disable buttons for everything currently on screen
 async function applyDataFlags(){
@@ -418,7 +469,7 @@ async function loadDashboard(){
   Q('#ss-sources').textContent = fmtN(srcs);
 
   // Recent products sample
-  const {data:recent} = await sb.from('process').select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit').limit(6).order('created_at',{ascending:false});
+  const {data:recent} = await sb.from('process').select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,valid_until').limit(6).order('created_at',{ascending:false});
 
   setPage(`
     <div style="padding:20px">
@@ -439,7 +490,7 @@ async function loadDashboard(){
             <div class="prod-card" onclick="showProduct('${p.uuid}')">
               <div style="display:flex;justify-content:space-between;align-items:flex-start">
                 <span class="badge badge-blue">${esc(p.category_l2||'EPD')}</span>
-                <span style="display:flex;gap:4px">${noDataSlot(p.uuid)}${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:''}</span>
+                <span style="display:flex;gap:4px">${noDataSlot(p.uuid)}${validityBadge(p)}${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:''}</span>
               </div>
               <div class="prod-name">${pname(p)}</div>
               <div style="display:flex;justify-content:space-between;align-items:center">
@@ -473,6 +524,17 @@ async function loadDashboard(){
 let _prodOffset = 0;
 let _prodQ = '';
 let _prodCat = '';
+let _prodValidity = '';   // '' | valid | soon | expired | unknown
+let _prodOperator = '';   // '' | operator name | __other
+
+function setProdFilter(kind, value){
+  if(kind==='validity') _prodValidity = value; else _prodOperator = value;
+  loadProducts(_prodQ, _prodCat, 0);
+}
+function clearProdFilters(){
+  _prodValidity = ''; _prodOperator = '';
+  loadProducts('', '', 0);
+}
 
 // Build a safe "contains" pattern for a PostgREST .or() ilike filter.
 // 1) Escape LIKE wildcards (% _ \) so they match literally; drop * (PostgREST treats it as %).
@@ -487,13 +549,16 @@ async function loadProducts(q='', cat='', offset=0){
   _prodQ = q; _prodCat = cat; _prodOffset = offset;
   if(offset===0) setPage('<div class="loading-full"><div class="spin"></div>Searching products…</div>');
   let query = sb.from('process')
-    .select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid', {count:'exact'})
+    .select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid,valid_until,publisher', {count:'exact'})
     .range(offset, offset+49);
   if(q){
     const pat = ilikeQuoted(q);
     query = query.or(`name_en.ilike.${pat},name_de.ilike.${pat},manufacturer.ilike.${pat}`);
   }
   if(cat) query = query.eq('category_l2', cat);
+  if(VALIDITY_FILTERS[_prodValidity]) query = VALIDITY_FILTERS[_prodValidity].apply(query);
+  query = applyOperatorFilter(query, _prodOperator);
+  const filtersOn = !!(cat || _prodValidity || _prodOperator);
   query = query.order('name_en');
   const {data, count, error} = await query;
   if(error){ setPage(`<div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">Error loading products</div><div class="empty-sub">${error.message}</div></div>`); return; }
@@ -508,8 +573,17 @@ async function loadProducts(q='', cat='', offset=0){
         <div class="search-input-wrap" style="flex:1">
           <input class="inp" id="prod-search" placeholder="Search by name, manufacturer…" value="${esc(q)}" oninput="debouncedSearch(this.value)">
         </div>
+        <select class="sel" aria-label="Validity" onchange="setProdFilter('validity', this.value)">
+          <option value="">All validity</option>
+          ${Object.entries(VALIDITY_FILTERS).map(([k,f])=>`<option value="${k}" ${_prodValidity===k?'selected':''}>${esc(f.label)}</option>`).join('')}
+        </select>
+        <select class="sel" aria-label="Program operator" onchange="setProdFilter('operator', this.value)">
+          <option value="">All program operators</option>
+          ${OPERATORS.map(o=>`<option value="${esc(o.name)}" ${_prodOperator===o.name?'selected':''}>${esc(o.name)}</option>`).join('')}
+          <option value="__other" ${_prodOperator==='__other'?'selected':''}>Other</option>
+        </select>
         <button class="btn btn-ghost btn-sm" onclick="showCatFilter()">⊞ Category ${cat?'(1)':''}</button>
-        ${cat?`<button class="btn btn-ghost btn-sm" onclick="loadProducts('','',0)">✕ Clear</button>`:''}
+        ${filtersOn?`<button class="btn btn-ghost btn-sm" onclick="clearProdFilters()">✕ Clear</button>`:''}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <div style="font-size:12px;color:var(--text3)">${fmtN(total)} products${q?' matching "'+esc(q)+'"':''}</div>
@@ -521,12 +595,13 @@ async function loadProducts(q='', cat='', offset=0){
       </div>
       <table class="tbl">
         <thead><tr>
-          <th>Product</th><th>Manufacturer</th><th>Category</th><th>Unit</th><th>Mass</th><th>Actions</th>
+          <th>Product</th><th>Manufacturer</th><th>Program operator</th><th>Category</th><th>Unit</th><th>Mass</th><th>Actions</th>
         </tr></thead>
         <tbody>
           ${(data||[]).map(p=>`<tr class="clickable" onclick="showProduct('${p.uuid}')">
-            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}</div></td>
+            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}${validityBadge(p)}</div></td>
             <td style="color:var(--text2);font-size:11px">${esc(p.manufacturer||'—')}</td>
+            <td style="color:var(--text2);font-size:11px">${esc(operatorName(p.publisher)||'—')}</td>
             <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
             <td><span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${esc(p.declared_unit||'—')}</span></td>
             <td>${p.mass_per_unit>0?`<span class="badge badge-teal">${p.mass_per_unit} kg</span>`:'-'}</td>
@@ -610,10 +685,12 @@ async function showProduct(uuid){
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:260px">
-            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)}</div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)} ${validityBadge(p)}</div>
             <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:14px">${p.uuid}</div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
-              ${[['Manufacturer',p.manufacturer],['Location',p.location],['Year',p.reference_year],['Standard',p.standard]].map(([k,v])=>v?`<div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">${k}</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(v)}</div></div>`:'').join('')}
+              ${[['Manufacturer',p.manufacturer],['Location',p.location],['Year',p.reference_year],['Standard',p.standard],
+                 ['EN 15804',p.en15804_version?`EN 15804+${p.en15804_version}`:''],['EPD type',p.epd_type],
+                 ['Program operator',operatorName(p.publisher)],['Registration no.',p.registration_no],['Valid until',p.valid_until]].map(([k,v])=>v?`<div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">${k}</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(v)}</div></div>`:'').join('')}
             </div>
             ${contact?`<div style="margin-top:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
               <span style="font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Contact</span>
@@ -699,14 +776,14 @@ async function loadContacts(){
 }
 
 async function showContactProducts(uuid, name){
-  const {data} = await sb.from('process').select('uuid,name_en,name_de,declared_unit,category_l2').eq('contact_uuid',uuid).order('name_en').limit(100);
+  const {data} = await sb.from('process').select('uuid,name_en,name_de,declared_unit,category_l2,valid_until').eq('contact_uuid',uuid).order('name_en').limit(100);
   const html = `<div class="overlay" onclick="if(event.target===this)this.remove()">
     <div class="modal">
       <div class="modal-title">Products by ${esc(name)} (${(data||[]).length})</div>
       <table class="tbl">
         <thead><tr><th>Product</th><th>Category</th><th>Unit</th></tr></thead>
         <tbody>${(data||[]).map(p=>`<tr class="clickable" onclick="this.closest('.overlay').remove();showProduct('${p.uuid}')">
-          <td style="font-weight:600">${pname(p)} ${noDataSlot(p.uuid)}</td>
+          <td style="font-weight:600">${pname(p)} ${noDataSlot(p.uuid)} ${validityBadge(p)}</td>
           <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
           <td style="font-family:var(--mono);font-size:11px">${esc(p.declared_unit||'')}</td>
         </tr>`).join('')}</tbody>
