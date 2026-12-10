@@ -6,3 +6,7 @@
 # Python bytecode
 __pycache__/
 *.pyc
+
+# SQLite temp files
+*.db-shm
+*.db-wal
