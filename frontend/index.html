@@ -637,10 +637,20 @@ async function showCatFilter(){
   document.body.insertAdjacentHTML('beforeend', html);
 }
 
+// One row from `table` where uuid = id, or null when id is empty, nothing matches or the query fails.
+async function lookupByUuid(table, cols, id){
+  if(id==null || String(id).trim()==='') return null;
+  try{
+    const {data, error} = await sb.from(table).select(cols).eq('uuid', String(id).trim()).limit(1);
+    if(error){ console.warn(`${table} lookup failed for ${id}:`, error.message); return null; }
+    return data?.[0] || null;
+  }catch(e){ console.warn(`${table} lookup failed for ${id}:`, e); return null; }
+}
+
 async function showProduct(uuid){
   setPage('<div class="loading-full"><div class="spin"></div>Loading product…</div>');
   const [procRes, impRes, matRes, circRes] = await Promise.all([
-    sb.from('process').select(`*,contact:contact_uuid(short_name,full_name,email,telephone,website),source:source_uuid(short_name,pdf_uri)`).eq('uuid',uuid).single(),
+    sb.from('process').select('*').eq('uuid',uuid).maybeSingle(),
     sb.from('impact').select('indicator_code,indicator_name,unit,module,value,data_type').eq('process_uuid',uuid),
     sb.from('material_content').select('*').eq('process_uuid',uuid).order('weight_perc',{ascending:false}),
     sb.from('circularity_signals').select('*').eq('process_uuid',uuid),
@@ -651,6 +661,16 @@ async function showProduct(uuid){
   if(!impRes.error) _hasData[uuid] = impacts.length>0;
   const materials = matRes.data||[];
   const circ = circRes.data||[];
+
+  // No FK from process to contact / epd_source, so PostgREST can't embed them:
+  // look each up separately, only when the uuid is set. A failed or empty lookup
+  // just leaves out the contact card / source PDF link.
+  const [contactRow, source] = await Promise.all([
+    lookupByUuid('contact', 'short_name,full_name,email,telephone,website', p.contact_uuid),
+    lookupByUuid('epd_source', 'short_name,pdf_uri', p.source_uuid),
+  ]);
+  // Some contact rows exist but have every field empty: treat those as no contact.
+  const contact = contactRow && ['short_name','email','telephone','website'].some(k=>String(contactRow[k]||'').trim()) ? contactRow : null;
 
   // Build pivot
   const pivot={}, units={};
@@ -670,14 +690,12 @@ async function showProduct(uuid){
   }
 
   // PDF link
-  const pdfUri = (p.source?.pdf_uri||p.pdf_uri||'');
+  const pdfUri = (source?.pdf_uri||p.pdf_uri||'');
   const pdfLink = pdfUri
     ? (pdfUri.startsWith('http')
         ? `<a href="${esc(pdfUri)}" target="_blank" class="btn btn-ghost btn-sm">📄 View EPD PDF</a>`
         : `<span class="btn btn-ghost btn-sm" style="cursor:default">📄 ${esc(pdfUri.split('/').pop())}</span>`)
     : `<a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=${p.uuid}&stock=OBD_2023_II&lang=en" target="_blank" class="btn btn-ghost btn-sm">↗ OEKOBAUDAT</a>`;
-
-  const contact = p.contact;
 
   setPage(`
     <div style="padding:20px">
