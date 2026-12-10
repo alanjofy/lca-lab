@@ -187,6 +187,21 @@ a:hover{text-decoration:underline}
 .empty-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:6px}
 .empty-sub{font-size:12px}
 
+/* ── Auth screen ─────────────────────────────────── */
+#auth-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);z-index:200}
+.auth-card{width:360px;max-width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:28px 24px;box-shadow:var(--shadow)}
+.auth-card .logo-title{margin-bottom:2px}
+.auth-card .logo-sub{margin-bottom:20px}
+.auth-heading{font-size:15px;font-weight:600;margin-bottom:14px}
+.auth-card .btn{width:100%;justify-content:center;padding:9px 14px}
+.auth-msg{font-size:12px;margin-bottom:12px;padding:8px 12px;border-radius:var(--r);border-left:3px solid}
+.auth-msg.err{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--text)}
+.auth-msg.ok{background:rgba(34,197,94,.08);border-color:var(--green);color:var(--text)}
+.auth-links{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:12px}
+.auth-links a{cursor:pointer}
+.sidebar-user{padding:12px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.sidebar-user-email{font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ── Scrollbar ───────────────────────────────────── */
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -194,7 +209,29 @@ a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<div id="app">
+<!-- Login (shown until there is a Supabase session) -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="logo-title">🌿 LCA Lab</div>
+    <div class="logo-sub">Environmental Product Data</div>
+    <div class="auth-heading" id="auth-heading">Sign in</div>
+    <div class="auth-msg" id="auth-msg" style="display:none"></div>
+    <form id="auth-form" onsubmit="onAuthSubmit(event)">
+      <div class="field" id="auth-email-field">
+        <label class="lbl" for="auth-email">Email</label>
+        <input class="inp" id="auth-email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field" id="auth-pw-field">
+        <label class="lbl" for="auth-pw" id="auth-pw-label">Password</label>
+        <input class="inp" id="auth-pw" type="password" autocomplete="current-password" minlength="8" required>
+      </div>
+      <button class="btn btn-primary" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <div class="auth-links" id="auth-links"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
   <!-- Sidebar -->
   <div id="sidebar">
     <div class="logo">
@@ -218,6 +255,10 @@ a:hover{text-decoration:underline}
       <div class="stat-row"><span>Products</span><span class="stat-val" id="ss-prods">—</span></div>
       <div class="stat-row"><span>Manufacturers</span><span class="stat-val" id="ss-contacts">—</span></div>
       <div class="stat-row"><span>EPD Sources</span><span class="stat-val" id="ss-sources">—</span></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-email" id="user-email"></div>
+      <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>
     </div>
   </div>
 
@@ -959,9 +1000,119 @@ async function openBuildingProject(pid){
 }
 
 // ══════════════════════════════════════════════
+// AUTH (Supabase email + password)
+// Projects and custom products are protected by Row Level Security:
+// each user only sees their own rows (supabase/migrations/20261210_rls_own_rows.sql).
+// ══════════════════════════════════════════════
+let _authMode = 'signin';   // signin | signup | reset | newpw
+let _appStarted = false;
+
+function setAuthMode(mode){
+  _authMode = mode;
+  const cfg = {
+    signin: {h:'Sign in',            btn:'Sign in',            pw:true,  email:true,  pwLabel:'Password',
+             links:'<a onclick="setAuthMode(\'signup\')">Create account</a><a onclick="setAuthMode(\'reset\')">Forgot password?</a>'},
+    signup: {h:'Create account',     btn:'Create account',     pw:true,  email:true,  pwLabel:'Password (min. 8 characters)',
+             links:'<a onclick="setAuthMode(\'signin\')">Already have an account? Sign in</a>'},
+    reset:  {h:'Reset password',     btn:'Send reset link',    pw:false, email:true,  pwLabel:'Password',
+             links:'<a onclick="setAuthMode(\'signin\')">Back to sign in</a>'},
+    newpw:  {h:'Choose a new password', btn:'Save new password', pw:true, email:false, pwLabel:'New password (min. 8 characters)',
+             links:''},
+  }[mode];
+  Q('#auth-heading').textContent = cfg.h;
+  Q('#auth-submit').textContent = cfg.btn;
+  Q('#auth-pw-label').textContent = cfg.pwLabel;
+  Q('#auth-email-field').style.display = cfg.email ? '' : 'none';
+  Q('#auth-email').required = cfg.email;
+  Q('#auth-pw-field').style.display = cfg.pw ? '' : 'none';
+  Q('#auth-pw').required = cfg.pw;
+  Q('#auth-pw').value = '';
+  Q('#auth-pw').autocomplete = mode==='signin' ? 'current-password' : 'new-password';
+  Q('#auth-links').innerHTML = cfg.links;
+  authMsg('');
+}
+
+function authMsg(text, kind='err'){
+  const el = Q('#auth-msg');
+  el.style.display = text ? '' : 'none';
+  el.className = 'auth-msg ' + kind;
+  el.textContent = text;
+}
+
+async function onAuthSubmit(e){
+  e.preventDefault();
+  const email = Q('#auth-email').value.trim();
+  const password = Q('#auth-pw').value;
+  const btn = Q('#auth-submit');
+  btn.disabled = true;
+  authMsg('');
+  try{
+    if(_authMode==='signin'){
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if(error) authMsg(error.message);
+    } else if(_authMode==='signup'){
+      const {data, error} = await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin}});
+      if(error) authMsg(error.message);
+      else if(!data.session){ setAuthMode('signin'); authMsg('Check your inbox and click the confirmation link, then sign in.', 'ok'); }
+    } else if(_authMode==='reset'){
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin});
+      if(error) authMsg(error.message);
+      else authMsg('If an account exists for that email, a reset link is on its way.', 'ok');
+    } else if(_authMode==='newpw'){
+      const {error} = await sb.auth.updateUser({password});
+      if(error) authMsg(error.message);
+      else { setAuthMode('signin'); toast('Password updated','success'); showApp(); }
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function signOut(){
+  await sb.auth.signOut();
+}
+
+function showLogin(){
+  Q('#app').style.display = 'none';
+  Q('#auth-screen').style.display = 'flex';
+  _appStarted = false;
+  // Clear the previous user's data from the page
+  setPage('');
+  QQ('.overlay').forEach(el => el.remove());
+  _cmpList = []; _bom = [];
+}
+
+function showApp(){
+  Q('#auth-screen').style.display = 'none';
+  Q('#app').style.display = '';
+  if(!_appStarted){ _appStarted = true; nav('dashboard'); }
+}
+
+// Defer work out of the callback: supabase-js recommends not running
+// other Supabase calls directly inside onAuthStateChange.
+sb.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    if(event==='PASSWORD_RECOVERY'){
+      Q('#app').style.display = 'none';
+      Q('#auth-screen').style.display = 'flex';
+      setAuthMode('newpw');
+      return;
+    }
+    if(session){
+      Q('#user-email').textContent = session.user.email || '';
+      Q('#user-email').title = session.user.email || '';
+      if(_authMode!=='newpw') showApp();
+    } else {
+      setAuthMode('signin');
+      showLogin();
+    }
+  }, 0);
+});
+
+// ══════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════
-nav('dashboard');
+setAuthMode('signin');
 </script>
 </body>
 </html>
