@@ -109,6 +109,8 @@ a:hover{text-decoration:underline}
 .badge-purple{background:rgba(168,85,247,.15);color:var(--purple)}
 .badge-teal{background:rgba(20,184,166,.15);color:var(--teal)}
 .badge-gray{background:var(--bg3);color:var(--text2)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:auto}
 
 /* ── Tables ──────────────────────────────────────── */
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
@@ -348,6 +350,55 @@ function nav(page){
 }
 
 // ══════════════════════════════════════════════
+// IMPACT DATA AVAILABILITY
+// Products with no rows in `impact` get a "No data" badge and can't be
+// added to Compare or the Calculator.
+// Markup: <span class="nodata-slot" data-uuid="…"></span> for the badge,
+//         data-needs-data="…" on buttons that need impact data.
+// ══════════════════════════════════════════════
+const _hasData = {};   // uuid -> true | false (only cached when the check succeeded)
+const NO_DATA_TITLE = 'No impact data for this product';
+
+async function hasImpactData(uuid){
+  if(_hasData[uuid]===undefined){
+    const {data, error} = await sb.from('impact').select('process_uuid').eq('process_uuid',uuid).limit(1);
+    if(error) return null;   // unknown
+    _hasData[uuid] = (data||[]).length>0;
+  }
+  return _hasData[uuid];
+}
+
+async function checkImpactData(uuids, concurrency=10){
+  const todo = [...new Set(uuids)].filter(u=>_hasData[u]===undefined);
+  let next = 0;
+  const worker = async () => { while(next<todo.length) await hasImpactData(todo[next++]); };
+  await Promise.all(Array.from({length:Math.min(concurrency, todo.length)}, worker));
+}
+
+const noDataSlot = uuid => `<span class="nodata-slot" data-uuid="${esc(uuid)}"></span>`;
+
+// Fill badges and disable buttons for everything currently on screen
+async function applyDataFlags(){
+  const slots = [...QQ('.nodata-slot[data-uuid]')];
+  const btns  = [...QQ('[data-needs-data]')];
+  await checkImpactData([...slots.map(e=>e.dataset.uuid), ...btns.map(e=>e.dataset.needsData)]);
+  slots.forEach(el=>{
+    el.innerHTML = _hasData[el.dataset.uuid]===false ? `<span class="badge badge-red" title="${NO_DATA_TITLE}">No data</span>` : '';
+  });
+  btns.forEach(el=>{
+    if(_hasData[el.dataset.needsData]===false){ el.disabled = true; el.title = NO_DATA_TITLE; }
+  });
+}
+
+// Shared guard for Compare / Calculator
+async function requireImpactData(uuid, name){
+  const ok = await hasImpactData(uuid);
+  if(ok===false){ toast(`No impact data for ${name}, so it can't be added`, 'error'); return false; }
+  if(ok===null){ toast('Could not check impact data, please try again', 'error'); return false; }
+  return true;
+}
+
+// ══════════════════════════════════════════════
 // DASHBOARD
 // ══════════════════════════════════════════════
 async function loadDashboard(){
@@ -388,7 +439,7 @@ async function loadDashboard(){
             <div class="prod-card" onclick="showProduct('${p.uuid}')">
               <div style="display:flex;justify-content:space-between;align-items:flex-start">
                 <span class="badge badge-blue">${esc(p.category_l2||'EPD')}</span>
-                ${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:''}
+                <span style="display:flex;gap:4px">${noDataSlot(p.uuid)}${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:''}</span>
               </div>
               <div class="prod-name">${pname(p)}</div>
               <div style="display:flex;justify-content:space-between;align-items:center">
@@ -413,6 +464,7 @@ async function loadDashboard(){
       </div>
     </div>
   `);
+  applyDataFlags();
 }
 
 // ══════════════════════════════════════════════
@@ -473,20 +525,21 @@ async function loadProducts(q='', cat='', offset=0){
         </tr></thead>
         <tbody>
           ${(data||[]).map(p=>`<tr class="clickable" onclick="showProduct('${p.uuid}')">
-            <td><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div></td>
+            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}</div></td>
             <td style="color:var(--text2);font-size:11px">${esc(p.manufacturer||'—')}</td>
             <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
             <td><span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${esc(p.declared_unit||'—')}</span></td>
             <td>${p.mass_per_unit>0?`<span class="badge badge-teal">${p.mass_per_unit} kg</span>`:'-'}</td>
             <td onclick="event.stopPropagation()" style="display:flex;gap:4px">
-              <button class="btn btn-ghost btn-xs" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}')">+Calc</button>
-              <button class="btn btn-ghost btn-xs" onclick="addToCompare('${p.uuid}','${esc(p.name_en||p.name_de||'')}')">+Cmp</button>
+              <button class="btn btn-ghost btn-xs" data-needs-data="${p.uuid}" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}')">+Calc</button>
+              <button class="btn btn-ghost btn-xs" data-needs-data="${p.uuid}" onclick="addToCompare('${p.uuid}','${esc(p.name_en||p.name_de||'')}')">+Cmp</button>
             </td>
           </tr>`).join('')}
         </tbody>
       </table>
     </div>
   `);
+  applyDataFlags();
 }
 
 function debouncedSearch(v){
@@ -520,6 +573,7 @@ async function showProduct(uuid){
   const p = procRes.data;
   if(!p){ setPage('<div class="empty"><div class="empty-title">Product not found</div></div>'); return; }
   const impacts = impRes.data||[];
+  if(!impRes.error) _hasData[uuid] = impacts.length>0;
   const materials = matRes.data||[];
   const circ = circRes.data||[];
 
@@ -556,7 +610,7 @@ async function showProduct(uuid){
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:260px">
-            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)}</div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)}</div>
             <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:14px">${p.uuid}</div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
               ${[['Manufacturer',p.manufacturer],['Location',p.location],['Year',p.reference_year],['Standard',p.standard]].map(([k,v])=>v?`<div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">${k}</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(v)}</div></div>`:'').join('')}
@@ -575,8 +629,8 @@ async function showProduct(uuid){
             ${rcPct>0?`<span class="badge badge-green">♻ ${rcPct.toFixed(1)}% recycled</span>`:''}
             ${pdfLink}
             <div style="display:flex;gap:6px">
-              <button class="btn btn-primary btn-sm" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}');toast('Added to Calculator','success')">+ Calculator</button>
-              <button class="btn btn-ghost btn-sm" onclick="addToCompare('${p.uuid}','${esc(p.name_en||p.name_de||'')}')">+ Compare</button>
+              <button class="btn btn-primary btn-sm" data-needs-data="${p.uuid}" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}')">+ Calculator</button>
+              <button class="btn btn-ghost btn-sm" data-needs-data="${p.uuid}" onclick="addToCompare('${p.uuid}','${esc(p.name_en||p.name_de||'')}')">+ Compare</button>
             </div>
           </div>
         </div>
@@ -588,6 +642,7 @@ async function showProduct(uuid){
         ${circ.length?`<div class="tab" id="tab-circ-btn" onclick="swTab('tab-circ')">Circularity</div>`:''}
       </div>
       <div id="tab-lcia" class="card" style="overflow-x:auto">
+        ${!impRes.error&&!impacts.length?`<div class="empty"><div class="empty-title">No impact data</div><div class="empty-sub">This dataset has no LCIA/LCI results, so it can't be used in Compare or the Calculator.</div></div>`:''}
         <table class="itbl"><thead><tr><th>Indicator</th><th>Unit</th>${allMods.map(m=>`<th>${m}</th>`).join('')}</tr></thead>
         <tbody>${impRows(lcia)}</tbody></table>
       </div>
@@ -607,6 +662,7 @@ async function showProduct(uuid){
       </div>`:''}
     </div>
   `);
+  applyDataFlags();
 }
 
 function swTab(active){
@@ -650,7 +706,7 @@ async function showContactProducts(uuid, name){
       <table class="tbl">
         <thead><tr><th>Product</th><th>Category</th><th>Unit</th></tr></thead>
         <tbody>${(data||[]).map(p=>`<tr class="clickable" onclick="this.closest('.overlay').remove();showProduct('${p.uuid}')">
-          <td style="font-weight:600">${pname(p)}</td>
+          <td style="font-weight:600">${pname(p)} ${noDataSlot(p.uuid)}</td>
           <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
           <td style="font-family:var(--mono);font-size:11px">${esc(p.declared_unit||'')}</td>
         </tr>`).join('')}</tbody>
@@ -658,14 +714,17 @@ async function showContactProducts(uuid, name){
     </div>
   </div>`;
   document.body.insertAdjacentHTML('beforeend', html);
+  applyDataFlags();
 }
 
 // ══════════════════════════════════════════════
 // COMPARE
 // ══════════════════════════════════════════════
-function addToCompare(uuid, name){
+async function addToCompare(uuid, name){
   if(_cmpList.find(x=>x.uuid===uuid)){ toast('Already in compare list'); return; }
   if(_cmpList.length>=4){ toast('Max 4 products'); return; }
+  if(!await requireImpactData(uuid, name)) return;
+  if(_cmpList.find(x=>x.uuid===uuid)) return;   // double click while checking
   _cmpList.push({uuid,name});
   toast(`Added to compare: ${name}`,'success');
 }
@@ -727,7 +786,8 @@ async function loadCompare(){
 // ══════════════════════════════════════════════
 // CALCULATOR
 // ══════════════════════════════════════════════
-function addToBom(uuid, name, unit){
+async function addToBom(uuid, name, unit){
+  if(!await requireImpactData(uuid, name)) return;
   _bom.push({uuid,name,unit,qty:1,lifespan:0});
   toast(`Added: ${name}`,'success');
   if(_page==='calculator') loadCalculator();
@@ -766,45 +826,109 @@ async function loadCalculator(){
   `);
 }
 
+// ── EN 15978 calculation ─────────────────────────
+const RSP = 50;                                                    // reference study period (years)
+const INITIAL_MODS = ['A1-A3','A4','A5','C1','C2','C3','C4'];       // per installed item; repeated for each replacement
+const TOTAL_MODS   = ['A1-A3','A4','A5','B4','C1','C2','C3','C4'];  // summed into Total; D is reported separately
+
+// EN 15978: NR = ceil(RSP / ESL) − 1. No service life entered (0/blank) or ESL ≥ RSP → no replacement.
+// The small epsilon keeps exact divisions (e.g. 50/12.5 = 4) from rounding up through float error.
+function replacements(lifespan){
+  if(!(lifespan>0)) return 0;
+  return Math.max(0, Math.ceil(RSP/lifespan - 1e-9) - 1);
+}
+
+// Pivot impact rows to {code: {module: value}}. When an indicator has no A1-A3 value,
+// A1 + A2 + A3 (whichever are present) is used instead; those codes are returned in `summed`.
+function impactPivot(rows){
+  const pivot={}, summed=[];
+  (rows||[]).forEach(i=>{
+    if(i.value===null||i.value===undefined) return;
+    (pivot[i.indicator_code]=pivot[i.indicator_code]||{})[i.module]=i.value;
+  });
+  Object.entries(pivot).forEach(([code,mods])=>{
+    if(mods['A1-A3']!==undefined) return;
+    const parts=['A1','A2','A3'].filter(m=>mods[m]!==undefined);
+    if(parts.length){ mods['A1-A3']=parts.reduce((s,m)=>s+mods[m],0); summed.push(code); }
+  });
+  return {pivot, summed};
+}
+
+const sumMods = (t, mods) => mods.reduce((s,m)=>s+(t?.[m]||0),0);
+const hasAny  = (t, mods) => !!t && mods.some(m=>t[m]!==undefined);
+const numCell = (v, extra='') => v===undefined||v===null ? `<td class="zer"${extra}>—</td>` : `<td class="num ${v<0?'neg':'pos'}"${extra}>${fmt(v)}</td>`;
+
 async function runCalc(){
   Q('#calc-results').innerHTML = '<div class="loading-full"><div class="spin"></div>Calculating…</div>';
-  const MODS = ['A1-A3','A4','A5','C1','C2','C3','C4','D'];
-  const totals={}, lines=[];
-  for(const item of _bom){
-    const {data:imp} = await sb.from('impact').select('indicator_code,module,value').eq('process_uuid',item.uuid).eq('data_type','LCIA');
-    const pivot={};
-    (imp||[]).forEach(i=>{ pivot[i.indicator_code]=pivot[i.indicator_code]||{}; pivot[i.indicator_code][i.module]=i.value; });
-    const reps = item.lifespan>0?Math.max(1,Math.round(50/item.lifespan)):1;
+  const fetched = await Promise.all(_bom.map(item =>
+    sb.from('impact').select('indicator_code,module,value').eq('process_uuid',item.uuid).eq('data_type','LCIA')));
+  const failed = fetched.find(r=>r.error);
+  if(failed){ Q('#calc-results').innerHTML = `<div class="info-box info-orange">Could not load impact data: ${esc(failed.error.message)}</div>`; return; }
+
+  const totals={}, lines=[], summedNotes=[];
+  _bom.forEach((item,idx)=>{
+    const {pivot, summed} = impactPivot(fetched[idx].data);
+    if(summed.length) summedNotes.push(`${item.name} (${summed.join(', ')})`);
+    const NR = replacements(item.lifespan);
     const itemT={};
     Object.entries(pivot).forEach(([code,mods])=>{
-      Object.entries(mods).forEach(([mod,val])=>{
-        if(!MODS.includes(mod)) return;
-        const v=(val||0)*item.qty*reps;
-        totals[code]=totals[code]||{}; totals[code][mod]=(totals[code][mod]||0)+v;
-        itemT[code]=itemT[code]||{}; itemT[code][mod]=v;
-      });
+      const t={};
+      INITIAL_MODS.forEach(m=>{ if(mods[m]!==undefined) t[m]=mods[m]*item.qty; });
+      // B4 replacement = NR × (A1-A3 + A4 + A5 + C1-C4) of the replaced item
+      if(NR>0 && hasAny(t, INITIAL_MODS)) t.B4 = NR*sumMods(t, INITIAL_MODS);
+      // D accrues for the original item and for every replaced item
+      if(mods.D!==undefined) t.D = mods.D*item.qty*(1+NR);
+      itemT[code]=t;
+      const acc = totals[code] = totals[code]||{};
+      Object.entries(t).forEach(([m,v])=>{ acc[m]=(acc[m]||0)+v; });
     });
-    lines.push({name:item.name,qty:item.qty,unit:item.unit,reps,totals:itemT});
-  }
-  const gwpTotal=Object.values(totals['GWP-total']||{}).reduce((s,v)=>s+(v||0),0);
+    lines.push({name:item.name, qty:item.qty, unit:item.unit, lifespan:item.lifespan, NR, totals:itemT});
+  });
+
+  const GWP='GWP-total';
+  const gwpTotal = hasAny(totals[GWP], TOTAL_MODS) ? sumMods(totals[GWP], TOTAL_MODS) : null;
+  const gwpD = totals[GWP]?.D;
+  const dBorder = ' style="border-left:2px solid var(--border2)"';
+
   Q('#calc-results').innerHTML=`
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div><div class="card-title">Results (50-year reference period)</div></div>
-        <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Total GWP</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(gwpTotal)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div><div class="card-title">Results (${RSP}-year reference study period, EN 15978)</div></div>
+        <div style="display:flex;gap:24px">
+          <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total, A1–C4</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(gwpTotal)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+          <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Module D (not in total)</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--text2)">${fmt(gwpD)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+        </div>
       </div>
       <table class="tbl" style="margin-bottom:16px">
-        <thead><tr><th>Product</th><th>Qty</th><th>Reps</th><th>GWP</th></tr></thead>
-        <tbody>${lines.map(l=>{const g=Object.values(l.totals['GWP-total']||{}).reduce((s,v)=>s+(v||0),0);return`<tr><td style="font-weight:600">${esc(l.name)}</td><td class="num">${l.qty} ${esc(l.unit)}</td><td class="num">${l.reps}×</td><td class="num pos">${fmt(g)} kg CO₂</td></tr>`;}).join('')}</tbody>
-      </table>
-      <div class="card-title" style="margin-bottom:8px">All Indicators</div>
-      <table class="tbl">
-        <thead><tr><th>Indicator</th>${MODS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead>
-        <tbody>${Object.entries(totals).map(([code,mods])=>{
-          const total=Object.values(mods).reduce((s,v)=>s+(v||0),0);
-          return`<tr><td><strong style="font-size:11px">${code}</strong></td>${MODS.map(m=>{const v=mods[m];return v!==undefined?`<td class="num ${v<0?'neg':'pos'}">${fmt(v)}</td>`:'<td class="zer">—</td>';}).join('')}<td class="num ${total<0?'neg':'pos'}" style="font-weight:600">${fmt(total)}</td></tr>`;
+        <thead><tr><th>Product</th><th>Qty</th><th>Service life</th><th>Replacements</th><th>GWP-total A1–C4</th><th${dBorder}>GWP-total D</th></tr></thead>
+        <tbody>${lines.map(l=>{
+          const t=l.totals[GWP];
+          const g=hasAny(t, TOTAL_MODS)?sumMods(t, TOTAL_MODS):null;
+          return`<tr><td style="font-weight:600">${esc(l.name)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit)}</td>
+            <td class="num">${l.lifespan>0?fmt(l.lifespan)+' yr':'—'}</td><td class="num">${l.NR}</td>
+            ${numCell(g)}${numCell(t?.D, dBorder)}</tr>`;
         }).join('')}</tbody>
       </table>
+      ${summedNotes.length?`<div class="info-box info-blue">No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${esc(summedNotes.join('; '))}</div>`:''}
+      <div class="card-title" style="margin-bottom:8px">All Indicators</div>
+      <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Indicator</th>${TOTAL_MODS.map(m=>`<th>${m}</th>`).join('')}<th>Total A1–C4</th><th${dBorder}>D (separate)</th></tr></thead>
+        <tbody>${Object.entries(totals).map(([code,mods])=>{
+          const total=hasAny(mods, TOTAL_MODS)?sumMods(mods, TOTAL_MODS):null;
+          return`<tr><td><strong style="font-size:11px">${esc(code)}</strong></td>${TOTAL_MODS.map(m=>numCell(mods[m])).join('')}${numCell(total).replace('<td ','<td style="font-weight:600" ')}${numCell(mods.D, dBorder)}</tr>`;
+        }).join('')}</tbody>
+      </table>
+      </div>
+      <div class="info-box info-blue" style="margin-top:16px;margin-bottom:0;font-size:11px;line-height:1.7">
+        <strong>How this is calculated (EN 15978, reference study period ${RSP} years)</strong><br>
+        Replacements: <code>NR = ⌈${RSP} / service life⌉ − 1</code> (no service life entered → NR = 0)<br>
+        Per product and indicator: <code>A1-A3, A4, A5, C1…C4 = qty × EPD value</code><br>
+        Replacement: <code>B4 = NR × (A1-A3 + A4 + A5 + C1 + C2 + C3 + C4)</code><br>
+        <code>Total = A1-A3 + A4 + A5 + B4 + C1 + C2 + C3 + C4</code><br>
+        Module D is reported separately and not included in the total: <code>D = (1 + NR) × qty × EPD value D</code><br>
+        If an EPD has no A1-A3 value, <code>A1-A3 = A1 + A2 + A3</code> is used.
+      </div>
     </div>
   `;
 }

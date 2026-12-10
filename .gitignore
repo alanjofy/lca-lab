@@ -1,0 +1,8 @@
+# Secrets (see CLAUDE.md) — never commit these
+.env
+.env.local
+.env*.local
+
+# Python bytecode
+__pycache__/
+*.pyc
