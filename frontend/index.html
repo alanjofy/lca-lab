@@ -381,13 +381,25 @@ let _prodOffset = 0;
 let _prodQ = '';
 let _prodCat = '';
 
+// Build a safe "contains" pattern for a PostgREST .or() ilike filter.
+// 1) Escape LIKE wildcards (% _ \) so they match literally; drop * (PostgREST treats it as %).
+// 2) Wrap in double quotes so , ( ) . : in user input don't break the filter syntax,
+//    escaping \ and " inside the quoted value.
+function ilikeQuoted(s){
+  const like = '%' + String(s).replace(/\*/g,'').replace(/[\\%_]/g, '\\$&') + '%';
+  return '"' + like.replace(/[\\"]/g, '\\$&') + '"';
+}
+
 async function loadProducts(q='', cat='', offset=0){
   _prodQ = q; _prodCat = cat; _prodOffset = offset;
   if(offset===0) setPage('<div class="loading-full"><div class="spin"></div>Searching products…</div>');
   let query = sb.from('process')
     .select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid', {count:'exact'})
     .range(offset, offset+49);
-  if(q) query = query.or(`name_en.ilike.%${q}%,name_de.ilike.%${q}%,manufacturer.ilike.%${q}%`);
+  if(q){
+    const pat = ilikeQuoted(q);
+    query = query.or(`name_en.ilike.${pat},name_de.ilike.${pat},manufacturer.ilike.${pat}`);
+  }
   if(cat) query = query.eq('category_l2', cat);
   query = query.order('name_en');
   const {data, count, error} = await query;

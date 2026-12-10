@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"%CLAUDE_PROJECT_DIR%\\.claude\\hooks\\auto-push.ps1\"",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/AJofy/Desktop/Lindner Projects/LCA LAb/.claude/hooks/auto-push.ps1\"",
             "timeout": 300
           }
         ]
