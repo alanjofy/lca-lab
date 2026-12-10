@@ -1,32 +1,36 @@
 #!/usr/bin/env python3
 """
-reimport_oekobaudat.py - refill process metadata from the public OEKOBAUDAT API
+reimport_oekobaudat.py - OEKOBAUDAT -> Supabase (metadata, impacts, new datasets)
 ================================================================================
 
-What it does
-------------
-Reads every row of the Supabase ``process`` table (uuid = OEKOBAUDAT process
-UUID), downloads the matching ILCD+EPD process dataset from the public
-soda4LCA REST API of OEKOBAUDAT, follows the reference flow to its flow
-dataset (and the flow's flow properties / unit groups), and fills these
-columns on the EXISTING rows:
+Three modes, combinable; with no mode flag only --metadata runs. Every mode is
+a DRY RUN unless --apply is given.
 
+--metadata        (default) Re-reads each existing public.process row's dataset
+                  from the public soda4LCA REST API of OEKOBAUDAT and fills:
     declared_unit    text     "1 m2", "1 kg", "1 m3", "1000 kg", "1 piece" ...
     mass_per_unit    numeric  kg per declared unit
     valid_until      text     "2027"
     en15804_version  text     'A1' | 'A2'
     epd_type         text     "specific dataset", "average dataset", ...
-    publisher        text     EPD programme operator / publisher
+    publisher        text     programme operator, normalised (see below)
     registration_no  text     EPD registration number
+                  A column is only sent when a non-empty value was found AND it
+                  differs from what is stored (PATCH, never blanks anything).
 
-It never inserts process rows, never touches the ``impact`` table, and never
-writes an empty value: a column is only sent when a non-empty value was found
-AND it differs from what is stored. Re-running is therefore idempotent
-(a second --apply run sends nothing).
+--import-impacts  For existing products that have NO rows in public.impact:
+                  parses the dataset's LCIA results and LCI exchanges
+                  (epd:amount per epd:module) and inserts impact rows. Right
+                  before inserting, the product is re-checked to still have 0
+                  impact rows; existing impact rows are never changed/deleted.
 
-At the end it reports how many Supabase rows could not be found in OEKOBAUDAT,
-and how many OEKOBAUDAT processes (from the public listing) are not in
-Supabase.
+--add-new         For every public dataset in the OEKOBAUDAT listing that is not
+                  in public.process: inserts the process row (insert-or-ignore
+                  on uuid), then its impact rows (same rules as above). Datasets
+                  answering HTTP 403 are skipped and counted. If an impact insert
+                  fails it is reported; a later --import-impacts run fills it.
+
+All modes are idempotent: re-running sends nothing that is already there.
 
 !! Run the SQL migration that adds en15804_version, epd_type, publisher and
 !! registration_no to public.process BEFORE using --apply. A dry run works
@@ -47,12 +51,21 @@ SUPABASE_SERVICE_ROLE_KEY is not set). Keys are never hard-coded here.
 
 Usage
 -----
-    python scripts/reimport_oekobaudat.py                       # dry run, all rows
+    python scripts/reimport_oekobaudat.py                       # dry run, metadata, all rows
     python scripts/reimport_oekobaudat.py --limit 20            # dry run, first 20 rows
     python scripts/reimport_oekobaudat.py --uuid 004f3f4e-5bb8-4d9e-a104-6999a9e8ad5b
     python scripts/reimport_oekobaudat.py --only-missing        # skip rows already complete
-    python scripts/reimport_oekobaudat.py --apply               # really write to Supabase
-    python scripts/reimport_oekobaudat.py --apply --use-latest  # use newest dataset versions
+    python scripts/reimport_oekobaudat.py --import-impacts --limit 10
+    python scripts/reimport_oekobaudat.py --add-new --limit 10
+    python scripts/reimport_oekobaudat.py --metadata --import-impacts --add-new --apply
+
+Suggested run order: (1) --metadata --apply (publisher normalisation),
+(2) --import-impacts --apply, (3) --add-new --apply. Rough runtimes at the
+default --delay 0.3 with an empty cache (re-runs with a warm cache are much
+faster): metadata ~1 s/row -> ~30-50 min for 3,027 rows; import-impacts
+~0.5-1 s per product -> ~20-35 min for ~2,031 products (+~1 min to read the
+impact uuids); add-new ~1.5-2 s per dataset -> ~1.5-2.5 h for ~4,044 datasets
+(about 300 impact rows each -> roughly 1.2 million new impact rows).
 
 Downloaded XML is cached in <temp>/oekobaudat_cache (change with --cache-dir),
 so an interrupted run can simply be restarted; with --apply, updates are
@@ -114,18 +127,69 @@ en15804_version 1. complianceDeclarations/referenceToComplianceSystem:
 epd_type        modellingAndValidation/LCIMethodAndAllocation/common:other/epd:subType.
 publisher       administrativeInformation/publicationAndOwnership/common:other/
                 epd2:referenceToPublisher shortDescription (en, else de, else any);
-                fallback: common:referenceToRegistrationAuthority shortDescription.
+                fallback: common:referenceToRegistrationAuthority shortDescription;
+                then normalised (rules below).
                 (For generic datasets the publisher is BBSR, for EPDs it is the
                 programme operator such as IBU.)
 registration_no publicationAndOwnership/common:registrationNumber.
 
+publisher rules (normalise_publisher; case-insensitive, first match wins,
+                anything else stored trimmed as-is):
+                  'IBU'                    <- institut\\s+bauen\\s+und\\s+umwelt | \\bIBU\\b | ibu-epd
+                  'Kiwa-Ecobility Experts' <- kiwa | ecobility
+                  'ift Rosenheim'          <- \\bift\\b | rosenheim
+                  'Bau EPD'                <- bau\\s*epd
+                  'BBSR'                   <- \\bBBSR\\b | bundesinstitut\\s+f.r\\s+bau |
+                                              federal\\s+institute\\s+for\\s+research\\s+on\\s+building
+
+Impact rows (--import-impacts / --add-new)
+------------------------------------------
+Columns sent: process_uuid, indicator_code, indicator_name, unit, module, value,
+data_type ('LCIA' for LCIAResults, 'LCI' for exchanges); id is generated.
+indicator_code  By LCIA method UUID / LCI flow UUID (tables LCIA_CODE_BY_UUID,
+                LCI_CODE_BY_UUID, covering every indicator seen in OEKOBAUDAT);
+                fallback: "(CODE)" in the name with aliases folded (SF->RSF,
+                IR->IRP, user/Benutzer->WDP, carcinogenic->HTP-c, ...). Only
+                canonical codes already used in public.impact are emitted:
+                A2: GWP-total/-fossil/-biogenic/-luluc, ODP, AP, EP-freshwater/
+                -marine/-terrestrial, POCP, ADPE, ADPF, WDP, PM, IRP, ETP-fw,
+                HTP-c, HTP-nc, SQP; A1: GWP, EP (+ ODP, AP, POCP, ADPE, ADPF);
+                GWP-GHG as 'Global warming potential except emissions and uptake
+                of biogenic carbon'; LCI: PERE ... EET. Unknown indicators (e.g.
+                Sphera's RMI/TMR raw-material indicators) are skipped and counted.
+                If public.indicator_code_map exists, every emitted code must be
+                in it (the script stops otherwise).
+indicator_name  The most common name already stored for that code.
+unit            First shortDescription of the result's epd:referenceToUnitGroupDataSet
+                (as the original importer did, e.g. 'kg CO2 eq.').
+module          epd:module; only A1, A2, A3, A1-A3, A4, A5, B1-B7, C1-C4, D.
+value           Rounded to 6 significant digits (like the existing rows). An empty
+                epd:amount (module not declared) gives no row; --empty-as-zero
+                stores 0 instead, like the old importer did.
+scenarios       Declared in epd:scenarios (epd:scenario epd:name, epd:default="true",
+                optional epd:group); amounts carry epd:scenario. Per (indicator,
+                module): amount without scenario > default scenario > first listed
+                scenario. Never two rows for the same (process, code, module).
+
+New process rows (--add-new) are shaped like the existing ones: names from
+baseName, categories = last class per level over all classifications (as
+import_epd.py did), manufacturer/contact_uuid = owner of the data set,
+source_uuid = referenceToOriginalEPD (else first external documentation),
+pdf_uri from public.epd_source, density = MatML gross density, '' for
+standard/valid_from/description. contact_uuid / source_uuid are only set when
+that uuid exists in public.contact / public.epd_source, else null (counted).
+
 Writes
 ------
-PATCH /rest/v1/process?uuid=in.(...) with only the changed columns. Rows with an
+Metadata: PATCH /rest/v1/process?uuid=in.(...) with only the changed columns. Rows with an
 identical payload are grouped into one request (up to 100 uuids). A PATCH can
 only update rows that exist and only the columns in the body, so it can neither
 insert rows nor wipe other columns (an upsert could hit NOT NULL constraints
 on the insert path, or set missing columns to defaults).
+Impacts: POST /rest/v1/impact, one request per product (atomic), never retried
+automatically (a timed-out POST may have been committed; the zero-rows check
+makes the next run skip that product). New processes: POST /rest/v1/process
+?on_conflict=uuid with Prefer: resolution=ignore-duplicates.
 """
 
 import argparse
@@ -221,6 +285,259 @@ def is_mass_property(prop, unit):
         return True
     name = prop.get("name") or ""
     return bool(MASS_NAME_RE.search(name)) and not NOT_MASS_RE.search(name)
+
+
+# --------------------------------------------------------------------------
+# Publisher normalisation (one spelling per programme operator)
+# --------------------------------------------------------------------------
+# Case-insensitive, first match wins; anything else is stored trimmed as-is.
+# Keep in sync with supabase/migrations/*normalise_publisher*.sql.
+PUBLISHER_RULES = [
+    ("IBU", r"institut\s+bauen\s+und\s+umwelt|\bIBU\b|ibu-epd"),
+    ("Kiwa-Ecobility Experts", r"kiwa|ecobility"),
+    ("ift Rosenheim", r"\bift\b|rosenheim"),
+    ("Bau EPD", r"bau\s*epd"),
+    ("BBSR", r"\bBBSR\b|bundesinstitut\s+f.r\s+bau|federal\s+institute\s+for\s+research\s+on\s+building"),
+]
+_PUBLISHER_RES = [(name, re.compile(rx, re.I)) for name, rx in PUBLISHER_RULES]
+
+
+def normalise_publisher(raw):
+    """Map a publisher / programme operator name to its canonical spelling."""
+    s = " ".join((raw or "").split())
+    if not s:
+        return ""
+    for name, rx in _PUBLISHER_RES:
+        if rx.search(s):
+            return name
+    return s
+
+
+# --------------------------------------------------------------------------
+# Impact indicators (LCIA results + LCI exchanges with epd:amount per module)
+# --------------------------------------------------------------------------
+MODULES = ["A1", "A2", "A3", "A1-A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5",
+           "B6", "B7", "C1", "C2", "C3", "C4", "D"]
+
+GWP_GHG_CODE = "Global warming potential except emissions and uptake of biogenic carbon"
+
+# LCIA method dataset UUID -> code (all seen in OEKOBAUDAT, Dec 2026)
+LCIA_CODE_BY_UUID = {
+    # EN 15804+A2, EF 3.0
+    "6a37f984-a4b3-458a-a20a-64418c145fa2": "GWP-total",
+    "5f635281-343e-44fb-83df-1971b155e6b6": "GWP-fossil",
+    "2356e1ab-0185-4db5-86e5-16de51c7485c": "GWP-biogenic",
+    "4331bbdb-978a-490d-8707-eeb047f01a55": "GWP-luluc",
+    # EN 15804+A2, EF 3.1 ("Climate change", "Climate change-Fossil", ...)
+    "a7ea142a-9749-11ed-a8fc-0242ac120002": "GWP-total",
+    "a7ea19c0-9749-11ed-a8fc-0242ac120002": "GWP-fossil",
+    "a7ea186c-9749-11ed-a8fc-0242ac120002": "GWP-biogenic",
+    "a7ea1ae2-9749-11ed-a8fc-0242ac120002": "GWP-luluc",
+    "b5c629d6-def3-11e6-bf01-fe55135034f3": "ODP",
+    "b5c611c6-def3-11e6-bf01-fe55135034f3": "AP",
+    "b53ec18f-7377-4ad3-86eb-cc3f4f276b2b": "EP-freshwater",
+    "b5c619fa-def3-11e6-bf01-fe55135034f3": "EP-marine",
+    "b5c614d2-def3-11e6-bf01-fe55135034f3": "EP-terrestrial",
+    "b5c610fe-def3-11e6-bf01-fe55135034f3": "POCP",
+    "b2ad6494-c78d-11e6-9d9d-cec0c932ce01": "ADPE",
+    "b2ad6110-c78d-11e6-9d9d-cec0c932ce01": "ADPF",
+    "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01": "WDP",
+    "b5c602c6-def3-11e6-bf01-fe55135034f3": "PM",
+    "b5c632be-def3-11e6-bf01-fe55135034f3": "IRP",
+    "ee1082d1-b0f7-43ca-a1f0-21e2a4a74511": "ETP-fw",
+    "05316e7a-b254-4bea-9cf0-6bf33eb5c630": "ETP-fw",
+    "2299222a-bbd8-474f-9d4f-4dd1f18aea7c": "HTP-c",
+    "3af763a5-b7a1-48c9-9cee-1f223481fcef": "HTP-nc",
+    "7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8": "HTP-nc",
+    "b2ad6890-c78d-11e6-9d9d-cec0c932ce01": "SQP",
+    "fb774615-0575-45de-9a89-1ded92f19770": GWP_GHG_CODE,
+    # EN 15804+A1 (CML)
+    "77e416eb-a363-4258-a04e-171d843a6460": "GWP",
+    "06dcd26f-025f-401a-a7c1-5e457eb54637": "ODP",
+    "b4274add-93b7-4905-a5e4-2e878c4e4216": "AP",
+    "f58827d0-b407-4ec6-be75-8b69efb98a0f": "EP",
+    "1e84a202-dae6-42aa-9e9d-71ea48b8be00": "POCP",
+    "f7c73bb9-ab1a-4249-9c6d-379a0de6f67e": "ADPE",
+    "804ebcdf-309d-4098-8ed8-fdaf2f389981": "ADPF",
+}
+# LCI indicator flow UUID -> code
+LCI_CODE_BY_UUID = {
+    "20f32be5-0398-4288-9b6d-accddd195317": "PERE",
+    "fb3ec0de-548d-4508-aea5-00b73bf6f702": "PERM",
+    "53f97275-fa8a-4cdd-9024-65936002acd0": "PERT",
+    "ac857178-2b45-46ec-892a-a9a4332f0372": "PENRE",
+    "1421caa0-679d-4bf4-b282-0eb850ccae27": "PENRM",
+    "06159210-646b-4c8d-8583-da9b3b95a6c1": "PENRT",
+    "c6a1f35f-2d09-4f54-8dfb-97e502e1ce92": "SM",
+    "64333088-a55f-4aa2-9a31-c10b07816787": "RSF",
+    "89def144-d39a-4287-b86f-efde453ddcb2": "NRSF",
+    "3cf952c8-f3a4-461d-8c96-96456ca62246": "FW",
+    "430f9e0f-59b2-46a0-8e0d-55e0e84948fc": "HWD",
+    "b29ef66b-e286-4afa-949f-62f1a7b4d7fa": "NHWD",
+    "3449546e-52ad-4b39-b809-9fb77cea8ff6": "RWD",
+    "a2b32f97-3fc7-4af2-b209-525bc6426f33": "CRU",
+    "d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae": "MFR",
+    "59a9181c-3aaf-46ee-8b13-2b3723b6e447": "MER",
+    "4da0c987-2b76-40d6-9e9e-82a017aaaf29": "EEE",
+    "98daf38a-7a79-46d3-9a37-2b7bd0955810": "EET",
+}
+# indicator_name per emitted code = the most common name already stored in impact
+CODE_NAMES = {
+    "GWP-total": "Global Warming Potential - total",
+    "GWP-fossil": "Global Warming Potential - fossil",
+    "GWP-biogenic": "Global Warming Potential - biogenic",
+    "GWP-luluc": "Global Warming Potential - land use",
+    "ODP": "Ozone Depletion Potential",
+    "AP": "Acidification Potential",
+    "EP-freshwater": "Eutrophication - freshwater",
+    "EP-marine": "Eutrophication - marine",
+    "EP-terrestrial": "Eutrophication - terrestrial",
+    "POCP": "Photochemical Ozone Creation Potential",
+    "ADPE": "Abiotic Depletion - non-fossil",
+    "ADPF": "Abiotic Depletion - fossil",
+    "WDP": "Water Deprivation Potential",
+    "PM": "Potential incidence of disease due to PM emissions (PM)",
+    "IRP": "Potential Human exposure efficiency relative to U235 (IRP)",
+    "ETP-fw": "Potential Comparative Toxic Unit for ecosystems (ETP-fw)",
+    "HTP-c": "Potential Comparative Toxic Unit for humans - cancer effects (HTP-c)",
+    "HTP-nc": "Potential Comparative Toxic Unit for humans - non-cancer effects (HTP-nc)",
+    "SQP": "Potential Soil quality index (SQP)",
+    "GWP": "Global warming potential (GWP)",
+    "EP": "Eutrophication potential (EP)",
+    GWP_GHG_CODE: GWP_GHG_CODE,
+    "PERE": "Renewable primary energy as energy carrier",
+    "PERM": "Renewable primary energy as raw material",
+    "PERT": "Total renewable primary energy",
+    "PENRE": "Non-renewable primary energy as energy carrier",
+    "PENRM": "Non-renewable primary energy as raw material",
+    "PENRT": "Total non-renewable primary energy",
+    "SM": "Use of secondary material",
+    "RSF": "Renewable secondary fuels",
+    "NRSF": "Non-renewable secondary fuels",
+    "FW": "Net use of fresh water",
+    "HWD": "Hazardous waste disposed",
+    "NHWD": "Non-hazardous waste disposed",
+    "RWD": "Radioactive waste disposed",
+    "CRU": "Components for re-use",
+    "MFR": "Materials for recycling",
+    "MER": "Materials for energy recovery",
+    "EEE": "Exported electrical energy",
+    "EET": "Exported thermal energy",
+}
+LCI_CODES = {"PERE", "PERM", "PERT", "PENRE", "PENRM", "PENRT", "SM", "RSF", "NRSF", "FW",
+             "HWD", "NHWD", "RWD", "CRU", "MFR", "MER", "EEE", "EET"}
+# The 46 indicator_code values already in public.impact (Dec 2026). Every code
+# this script emits must be in here (and in indicator_code_map if that exists).
+CODES_IN_USE = set(CODE_NAMES) | {"SF", "IR", "user", "Benutzer", "carcinogenic",
+                                  "noncarcinogenic"}
+# fallback when a method/flow UUID is unknown: "(CODE)" in the name, aliases folded
+CODE_ALIASES = {"SF": "RSF", "IR": "IRP", "user": "WDP", "Benutzer": "WDP",
+                "carcinogenic": "HTP-c", "noncarcinogenic": "HTP-nc",
+                "GWP-GHG": GWP_GHG_CODE, "ADP-fossil": "ADPF",
+                "ADP-minerals&metals": "ADPE", "IR-P": "IRP"}
+NAME_FALLBACKS = [  # (regex on the English/German name, code)
+    (re.compile(r"^climate change$", re.I), "GWP-total"),
+    (re.compile(r"^climate change-fossil", re.I), "GWP-fossil"),
+    (re.compile(r"^climate change-biogenic", re.I), "GWP-biogenic"),
+    (re.compile(r"^climate change-land use", re.I), "GWP-luluc"),
+    (re.compile(r"except emissions and uptake of biogenic carbon", re.I), GWP_GHG_CODE),
+]
+
+
+def indicator_code(kind, ref_uuid, names):
+    """Return the code for an LCIA method / LCI flow reference, or None."""
+    uid = (ref_uuid or "").lower()
+    table = LCIA_CODE_BY_UUID if kind == "LCIA" else LCI_CODE_BY_UUID
+    if uid in table:
+        return table[uid]
+    for name in names:
+        for rx, code in NAME_FALLBACKS:
+            if rx.search(name):
+                return code
+        for m in re.finditer(r"\(([^()]+)\)", name):
+            c = CODE_ALIASES.get(m.group(1).strip(), m.group(1).strip())
+            if c in CODE_NAMES and ((c in LCI_CODES) == (kind == "LCI")):
+                return c
+    return None
+
+
+def parse_impacts(proc, empty_as_zero=False):
+    """Impact rows (without process_uuid) + a stats Counter.
+
+    Scenarios: OEKOBAUDAT declares them in dataSetInformation/common:other/
+    epd:scenarios (epd:scenario epd:name=.., epd:default="true", optional
+    epd:group). An epd:amount may carry epd:scenario="<name>". Per
+    (indicator, module) the kept value is: the amount without a scenario,
+    else the one whose scenario is flagged default, else the one whose
+    scenario is listed first. Exactly one row per (indicator, module); an
+    empty amount (module not declared) gives no row, unless empty_as_zero
+    (legacy importer behaviour: stored 0). Values are rounded to 6
+    significant digits, like the existing impact rows."""
+    E = "{%s}" % NS["epd"]
+    stats = Counter()
+    order, defaults = {}, set()
+    for i, sc in enumerate(proc.iter(E + "scenario")):
+        nm = sc.get(E + "name") or ""
+        order.setdefault(nm, i)
+        if (sc.get(E + "default") or "").lower() == "true":
+            defaults.add(nm)
+    if order:
+        stats["datasets with scenarios"] += 1
+
+    def rank(sc):
+        if sc is None:
+            return (0, 0)
+        if sc in defaults:
+            return (1, order.get(sc, 999))
+        return (2, order.get(sc, 999))
+
+    rows, seen = [], set()
+    groups = ((P + "LCIAResult", P + "referenceToLCIAMethodDataSet", "LCIA"),
+              (P + "exchange", P + "referenceToFlowDataSet", "LCI"))
+    for parent_tag, ref_tag, kind in groups:
+        for par in proc.iter(parent_tag):
+            amounts = list(par.iter(E + "amount"))
+            if not amounts:
+                continue  # e.g. the reference flow exchange
+            ref = par.find(ref_tag)
+            if ref is None:
+                continue
+            names = [text(sd) for sd in ref.findall(C + "shortDescription") if text(sd)]
+            code = indicator_code(kind, ref.get("refObjectId"), names)
+            if code is None:
+                stats["unknown indicator: %s" % (names[0] if names else ref.get("refObjectId"))] += 1
+                continue
+            ug = par.find(".//" + E + "referenceToUnitGroupDataSet")
+            sd = ug.find(C + "shortDescription") if ug is not None else None
+            unit = text(sd)
+            best = {}
+            for a in amounts:
+                mod = (a.get(E + "module") or "").strip()
+                if mod not in MODULES:
+                    stats["skipped module %r" % mod] += 1
+                    continue
+                sc = a.get(E + "scenario")
+                if mod not in best or rank(sc) < rank(best[mod].get(E + "scenario")):
+                    if mod in best:
+                        stats["scenario values dropped"] += 1
+                    best[mod] = a
+                else:
+                    stats["scenario values dropped"] += 1
+            for mod, a in best.items():
+                val = to_float(text(a))
+                if val is None:
+                    stats["empty amounts (module not declared)"] += 1
+                    if not empty_as_zero:
+                        continue
+                    val = 0.0
+                val = round_sig(val, 6)
+                if (code, mod) in seen:
+                    stats["duplicate indicator/module dropped"] += 1
+                    continue
+                seen.add((code, mod))
+                rows.append({"indicator_code": code, "indicator_name": CODE_NAMES[code],
+                             "unit": unit, "module": mod, "value": val, "data_type": kind})
+    return rows, stats
 
 
 # --------------------------------------------------------------------------
@@ -487,7 +804,7 @@ def parse_process(proc):
     if not pub:
         pub = short_desc(proc.find(".//%sreferenceToRegistrationAuthority" % C))
     if pub:
-        out["publisher"] = " ".join(pub.split())
+        out["publisher"] = normalise_publisher(pub)
     # en15804
     v, src, note = classify_en15804(proc)
     if v:
@@ -648,6 +965,45 @@ class Supabase:
                 return rows
             offset += page
 
+    def read_all(self, table, columns, order):
+        """All rows of a table (paged GETs of 1000). Returns None if the table is missing."""
+        rows, offset, page = [], 0, 1000
+        while True:
+            r = self._req("GET", table, params={"select": columns, "order": order,
+                                                "limit": page, "offset": offset})
+            if r.status_code == 404:
+                return None
+            if r.status_code != 200:
+                raise RuntimeError("Supabase read %s failed: %s %s" % (table, r.status_code, r.text[:300]))
+            chunk = r.json()
+            rows.extend(chunk)
+            if len(chunk) < page:
+                return rows
+            offset += page
+
+    def impact_count(self, process_uuid):
+        """Exact number of impact rows of one process (GET with count=exact, 0 rows)."""
+        r = self._req("GET", "impact", params={"select": "id", "process_uuid": "eq." + process_uuid,
+                                               "limit": 1},
+                      headers={"Prefer": "count=exact"})
+        if r.status_code not in (200, 206):
+            raise RuntimeError("Supabase impact count failed: %s %s" % (r.status_code, r.text[:300]))
+        rng = r.headers.get("Content-Range", "*/0")
+        return int(rng.rsplit("/", 1)[-1] or 0)
+
+    def insert(self, table, rows, on_conflict=None, ignore_duplicates=False):
+        """POST rows (all with the same keys). Returns the number of rows inserted."""
+        params = {"on_conflict": on_conflict} if on_conflict else None
+        prefer = ["return=representation"]
+        if ignore_duplicates:
+            prefer.append("resolution=ignore-duplicates")
+        # no automatic retry: a POST that timed out may have been committed
+        r = self._req("POST", table, retries=0, params=params, json=rows,
+                      headers={"Prefer": ",".join(prefer), "Content-Type": "application/json"})
+        if r.status_code not in (200, 201):
+            raise RuntimeError("INSERT %s failed: %s %s" % (table, r.status_code, r.text[:300]))
+        return len(r.json())
+
     def patch(self, uuids, payload):
         uu = ",".join('"%s"' % u for u in uuids)
         r = self._req("PATCH", "process", params={"uuid": "in.(%s)" % uu},
@@ -676,7 +1032,7 @@ def flush(sb, pending, apply, stats):
 
 
 # --------------------------------------------------------------------------
-# Main
+# Fetching + per-dataset extraction
 # --------------------------------------------------------------------------
 def differs(field, new, old):
     if new in (None, ""):
@@ -687,23 +1043,26 @@ def differs(field, new, old):
     return (old or "") != new
 
 
-def process_row(row, client, units, use_latest):
-    """Fetch + parse one dataset. Returns (fields, meta) or (None, reason)."""
-    u = row["uuid"]
+def fetch_process(client, uuid, version=None, use_latest=False):
+    """Return (root, how_fetched) or (None, reason)."""
     proc, fetched = None, None
-    if row.get("version") and not use_latest:
-        proc = client.get_xml("processes/" + u, {"format": "xml", "version": row["version"]})
+    if version and not use_latest:
+        proc = client.get_xml("processes/" + uuid, {"format": "xml", "version": version})
         fetched = "stored version"
     if proc is None:
-        proc = client.get_xml("processes/" + u, {"format": "xml"})
-        fetched = "latest (stored version not served)" if row.get("version") and not use_latest else "latest"
+        proc = client.get_xml("processes/" + uuid, {"format": "xml"})
+        fetched = "latest (stored version not served)" if version and not use_latest else "latest"
     if proc is None:
-        if "processes/" + u in client.forbidden:
+        if "processes/" + uuid in client.forbidden:
             return None, "not public in OEKOBAUDAT (HTTP 403)"
         return None, "not found in OEKOBAUDAT"
+    return proc, fetched
 
+
+def extract_metadata(proc, client, units):
+    """Metadata fields + meta info (incl. the parsed reference flow as meta['flow'])."""
     fields, meta = parse_process(proc)
-    meta["fetched"] = fetched
+    meta["flow"] = None
     if meta.get("flow_uuid"):
         flow = None
         if meta.get("flow_version"):
@@ -716,6 +1075,7 @@ def process_row(row, client, units, use_latest):
             meta["mass_note"] = "reference flow %s %s" % (
                 meta["flow_uuid"], "not public (HTTP 403)" if fpath in client.forbidden else "not found")
         else:
+            meta["flow"] = flow
             declared, mass, msrc, note = parse_flow(flow, meta["amount"], units)
             if declared:
                 fields["declared_unit"] = declared
@@ -727,28 +1087,302 @@ def process_row(row, client, units, use_latest):
     return fields, meta
 
 
+def lang_text(parent, tag, prefer=("en", "de")):
+    vals = {}
+    for el in parent.iter(tag):
+        t = text(el)
+        if t:
+            vals.setdefault(el.get(XML_LANG, ""), t)
+    for lang in prefer:
+        if lang in vals:
+            return vals[lang]
+    return next(iter(vals.values()), "")
+
+
+def build_process_row(uuid, proc, fields, meta, known_contacts, source_pdf, counters):
+    """A new public.process row, shaped like the rows the original importer made."""
+    info = proc.find("%sprocessInformation/%sdataSetInformation" % (P, P))
+    name_en = lang_text(info, P + "baseName", ("en", "de")) if info is not None else ""
+    name_de = lang_text(info, P + "baseName", ("de",)) if info is not None else ""
+    cats = {}
+    if info is not None:   # like import_epd.py: last class of each level wins
+        for cls in info.iter(C + "class"):
+            cats[cls.get("level", "")] = text(cls)
+    geo = proc.find(".//%slocationOfOperationSupplyOrProduction" % P)
+    own = proc.find(".//%sreferenceToOwnershipOfDataSet" % C)
+    if own is None:
+        own = proc.find(".//%sreferenceToCommissioner" % C)
+    contact = (own.get("refObjectId") or "").strip() if own is not None else ""
+    if contact and contact not in known_contacts:
+        counters["contact_uuid not in Supabase contact -> null"] += 1
+        contact = None
+    src = ""
+    for el in proc.iter():
+        if local(el.tag) == "referenceToOriginalEPD" and el.get("refObjectId"):
+            src = el.get("refObjectId").strip()
+            break
+    if not src:
+        ext = proc.find(".//%sreferenceToExternalDocumentation" % C)
+        src = (ext.get("refObjectId") or "").strip() if ext is not None else ""
+    if src and src not in source_pdf:
+        counters["source_uuid not in Supabase epd_source -> null"] += 1
+        src = None
+    density = 0.0
+    if meta.get("flow") is not None:
+        mm = matml_props(meta["flow"])
+        for n in ("gross density", "bulk density"):
+            if n in mm and mm[n][0] > 0:
+                density = matml_kg(*mm[n])
+                break
+    if not fields.get("declared_unit"):
+        counters["declared_unit unknown -> ''"] += 1
+    return {
+        "uuid": uuid,
+        "name_en": name_en or name_de,
+        "name_de": name_de or name_en,
+        "category_l0": cats.get("0", ""),
+        "category_l1": cats.get("1", ""),
+        "category_l2": cats.get("2", ""),
+        "declared_unit": fields.get("declared_unit", ""),
+        "ref_flow_qty": meta.get("amount", 1.0),
+        "location": geo.get("location", "") if geo is not None else "",
+        "manufacturer": short_desc(own) if own is not None else "",
+        "standard": "",
+        "reference_year": text(proc.find(".//%stime/%sreferenceYear" % (P, C))),
+        "valid_from": "",
+        "valid_until": fields.get("valid_until", ""),
+        "contact_uuid": contact or None,
+        "source_uuid": src or None,
+        "flow_uuid": meta.get("flow_uuid") or "",
+        "pdf_uri": (source_pdf.get(src) or "") if src else "",
+        "mass_per_unit": fields.get("mass_per_unit", 0),
+        "density": density,
+        "version": meta.get("dataset_version", ""),
+        "description": "",
+        "en15804_version": fields.get("en15804_version"),
+        "epd_type": fields.get("epd_type"),
+        "publisher": fields.get("publisher"),
+        "registration_no": fields.get("registration_no"),
+    }
+
+
+def insert_impacts(sb, uuid, rows, apply, stats):
+    """Insert impact rows for one process (only if it still has none).
+
+    All rows of a product go in ONE POST: PostgREST runs it as a single INSERT
+    statement, so a product is either fully imported or not at all. (Splitting
+    across requests could leave a product half-imported, and the zero-rows check
+    would then skip it on every rerun.) A product has at most a few hundred rows.
+    """
+    if not rows:
+        stats["no impact rows parsed"] += 1
+        return
+    if apply:
+        if sb.impact_count(uuid) > 0:
+            stats["skipped: already has impact rows"] += 1
+            return
+        stats["impact rows inserted"] += sb.insert("impact", [dict(r, process_uuid=uuid) for r in rows])
+        stats["impact POST requests"] += 1
+    else:
+        stats["impact rows that would be inserted"] += len(rows)
+        stats["impact POST requests (not sent)"] += 1
+    stats["products with impacts written" if apply else "products that would get impacts"] += 1
+
+
+def merge_impact_stats(stats, istats):
+    for k, v in istats.items():
+        if k.startswith("unknown indicator"):
+            stats["unknown indicators skipped (values)"] += v
+            stats["~ " + k] += v
+        else:
+            stats[k] += v
+
+
+# --------------------------------------------------------------------------
+# Modes
+# --------------------------------------------------------------------------
+def run_metadata(ctx, rows):
+    args, client, units, sb = ctx["args"], ctx["client"], ctx["units"], ctx["sb"]
+    found, changes, misc, stats = Counter(), Counter(), Counter(), Counter()
+    missing, pending = [], {}
+    log("\n### METADATA: %d Supabase rows to check" % len(rows))
+    for i, row in enumerate(rows, 1):
+        u = row["uuid"]
+        try:
+            proc, fetched = fetch_process(client, u, row.get("version"), args.use_latest)
+            if proc is None:
+                missing.append(u)
+                log("[%d/%d] %s  -- %s" % (i, len(rows), u, fetched))
+                continue
+            fields, meta = extract_metadata(proc, client, units)
+        except RuntimeError as e:
+            misc["errors"] += 1
+            log("[%d/%d] %s  ERROR %s" % (i, len(rows), u, e))
+            continue
+        meta["fetched"] = fetched
+        misc["fetched " + fetched] += 1
+        if meta.get("en_note"):
+            misc["A1/A2 disagreement"] += 1
+        if meta.get("en_src"):
+            misc["en15804 from " + meta["en_src"]] += 1
+        if meta.get("mass_src"):
+            misc["mass from " + re.sub(r" '.*'", "", meta["mass_src"])] += 1
+        elif meta.get("mass_note"):
+            misc["mass not found: " + re.sub(r"reference flow \S+ ", "reference flow ",
+                                             re.sub(r" '.*'", "", meta["mass_note"]))] += 1
+        for f in fields:
+            found[f] += 1
+        payload = {f: v for f, v in fields.items() if differs(f, v, row.get(f))}
+        for f in payload:
+            changes[f] += 1
+        if not args.quiet:
+            log("[%d/%d] %s  v%s (%s)" % (i, len(rows), u, meta.get("dataset_version"), fetched))
+            for f in FIELDS:
+                new, old = fields.get(f), row.get(f)
+                mark = "*" if f in payload else " "
+                extra = ""
+                if f == "mass_per_unit":
+                    extra = "  [%s]" % (meta.get("mass_src") or meta.get("mass_note") or "-")
+                    if meta.get("mass_src") and meta.get("mass_note"):
+                        extra += " (%s)" % meta["mass_note"]
+                if f == "en15804_version" and (meta.get("en_src") or meta.get("en_note")):
+                    extra = "  [%s%s]" % (meta.get("en_src"), (", " + meta["en_note"]) if meta.get("en_note") else "")
+                log("   %s %-16s %-40s <- was %r%s" % (mark, f, "-" if new in (None, "") else repr(new),
+                                                      old, extra))
+        if payload and row.get("_in_sb", True):
+            pending[u] = payload
+        if len(pending) >= args.batch_size:
+            flush(sb, pending, args.apply, stats)
+    flush(sb, pending, args.apply, stats)
+
+    out = ["METADATA (%d rows checked)" % len(rows),
+           "  %-18s %8s %14s" % ("field", "found", "changed" if args.apply else "would change")]
+    out += ["  %-18s %8d %14d" % (f, found[f], changes[f]) for f in FIELDS]
+    out.append("  rows updated: %d (%d PATCH requests%s)" % (
+        stats["rows_written"], stats["patch_requests"], "" if args.apply else ", not sent"))
+    out.append("  Supabase rows not in OEKOBAUDAT: %d%s" % (
+        len(missing), (" " + ", ".join(missing[:20])) if missing else ""))
+    out += ["  %-45s %d" % (k, v) for k, v in sorted(misc.items())]
+    return out
+
+
+def run_impacts(ctx, rows):
+    """Import impacts for Supabase products that have no impact rows yet."""
+    args, client, sb = ctx["args"], ctx["client"], ctx["sb"]
+    have = ctx["impact_uuids"]
+    todo = [r for r in rows if r["uuid"] not in have and r.get("_in_sb", True)]
+    stats = Counter()
+    stats["candidates (products without impact rows)"] = len(todo)
+    stats["skipped: already has impact rows (initial read)"] = sum(1 for r in rows if r["uuid"] in have)
+    if args.limit:
+        todo = todo[:args.limit]
+    log("\n### IMPACTS: %d products without impact rows" % len(todo))
+    for i, row in enumerate(todo, 1):
+        u = row["uuid"]
+        try:
+            proc, fetched = fetch_process(client, u, row.get("version"), args.use_latest)
+            if proc is None:
+                stats["skipped: " + fetched] += 1
+                log("[%d/%d] %s  -- %s" % (i, len(todo), u, fetched))
+                continue
+            irows, istats = parse_impacts(proc, args.empty_as_zero)
+            merge_impact_stats(stats, istats)
+            if not args.quiet:
+                codes = Counter(r["data_type"] for r in irows)
+                log("[%d/%d] %s  %d rows (LCIA %d, LCI %d, %d indicators x %d modules)%s" % (
+                    i, len(todo), u, len(irows), codes["LCIA"], codes["LCI"],
+                    len({r["indicator_code"] for r in irows}), len({r["module"] for r in irows}),
+                    "  [scenarios]" if istats["datasets with scenarios"] else ""))
+            insert_impacts(sb, u, irows, args.apply, stats)
+        except RuntimeError as e:
+            stats["errors"] += 1
+            log("[%d/%d] %s  ERROR %s" % (i, len(todo), u, e))
+    return ["IMPACTS"] + ["  %-55s %d" % (k, v) for k, v in sorted(stats.items())]
+
+
+def run_add_new(ctx, sb_uuids):
+    """Insert process + impact rows for public OEKOBAUDAT datasets not in Supabase."""
+    args, client, units, sb = ctx["args"], ctx["client"], ctx["units"], ctx["sb"]
+    stats = Counter()
+    if args.uuid:
+        todo = [] if args.uuid in sb_uuids else [args.uuid]
+    else:
+        todo = sorted(ctx["listed"] - sb_uuids)
+    stats["candidates (in OEKOBAUDAT listing, not in Supabase)"] = len(todo)
+    if args.limit:
+        todo = todo[:args.limit]
+    known_contacts = ctx["contacts"]
+    source_pdf = ctx["sources"]
+    log("\n### ADD NEW: %d datasets" % len(todo))
+    for i, u in enumerate(todo, 1):
+        try:
+            proc, fetched = fetch_process(client, u)
+            if proc is None:
+                stats["skipped: " + fetched] += 1
+                log("[%d/%d] %s  -- %s" % (i, len(todo), u, fetched))
+                continue
+            fields, meta = extract_metadata(proc, client, units)
+            prow = build_process_row(u, proc, fields, meta, known_contacts, source_pdf, stats)
+            irows, istats = parse_impacts(proc, args.empty_as_zero)
+            merge_impact_stats(stats, istats)
+            if not args.quiet:
+                log("[%d/%d] %s  %s | %s | %s | %s | mass %s | %s %s | %d impact rows%s" % (
+                    i, len(todo), u, prow["name_en"][:40], prow["declared_unit"] or "-",
+                    prow["category_l0"][:25], prow["version"], fmt_num(prow["mass_per_unit"]),
+                    prow["en15804_version"], prow["publisher"], len(irows),
+                    "  [scenarios]" if istats["datasets with scenarios"] else ""))
+            if args.apply:
+                n = sb.insert("process", [prow], on_conflict="uuid", ignore_duplicates=True)
+                stats["process rows inserted" if n else "process row already existed"] += 1
+            else:
+                stats["process rows that would be inserted"] += 1
+            try:
+                insert_impacts(sb, u, irows, args.apply, stats)
+            except RuntimeError as e:
+                stats["IMPACT INSERT FAILED (rerun --import-impacts)"] += 1
+                log("    impact insert failed for %s: %s" % (u, e))
+        except RuntimeError as e:
+            stats["errors"] += 1
+            log("[%d/%d] %s  ERROR %s" % (i, len(todo), u, e))
+    return ["ADD NEW"] + ["  %-55s %d" % (k, v) for k, v in sorted(stats.items())]
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+    ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True,
                       help="only print what would change (default)")
     mode.add_argument("--apply", action="store_true", help="write the changes to Supabase")
-    ap.add_argument("--limit", type=int, help="process only the first N Supabase rows")
+    ap.add_argument("--metadata", action="store_true",
+                    help="mode 1: refresh metadata of existing process rows (default if no mode given)")
+    ap.add_argument("--import-impacts", action="store_true",
+                    help="mode 2: insert impact rows for existing products that have none")
+    ap.add_argument("--add-new", action="store_true",
+                    help="mode 3: insert process + impact rows for OEKOBAUDAT datasets not in Supabase")
+    ap.add_argument("--empty-as-zero", action="store_true",
+                    help="impact modes: store empty epd:amount (module not declared) as 0 like the "
+                         "old importer did (default: no row)")
+    ap.add_argument("--limit", type=int, help="process only the first N candidates (per mode)")
     ap.add_argument("--uuid", help="process a single dataset UUID")
     ap.add_argument("--only-missing", action="store_true",
-                    help="skip rows where all target fields are already filled")
+                    help="metadata mode: skip rows where all target fields are already filled")
     ap.add_argument("--use-latest", action="store_true",
                     help="use the newest OEKOBAUDAT version instead of the version stored in Supabase")
     ap.add_argument("--delay", type=float, default=0.3,
                     help="min. seconds between OEKOBAUDAT requests (default 0.3)")
     ap.add_argument("--retries", type=int, default=5)
     ap.add_argument("--batch-size", type=int, default=200,
-                    help="flush updates to Supabase every N rows (default 200)")
+                    help="metadata mode: flush updates to Supabase every N rows (default 200)")
     ap.add_argument("--cache-dir", default=os.path.join(tempfile.gettempdir(), "oekobaudat_cache"),
                     help="XML download cache ('' disables)")
     ap.add_argument("--quiet", action="store_true", help="no per-dataset output")
     args = ap.parse_args()
+    if not (args.metadata or args.import_impacts or args.add_new):
+        args.metadata = True
 
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -765,119 +1399,88 @@ def main():
             sys.exit("Set SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY for a read-only dry run).")
     sb = Supabase(sb_url, key)
     client = OBDClient(args.delay, args.retries, args.cache_dir or None)
-    units = UnitResolver(client)
+    ctx = {"args": args, "sb": sb, "client": client, "units": UnitResolver(client)}
+    t0 = time.time()
 
     base_cols = ["uuid", "version", "declared_unit", "mass_per_unit", "valid_until"]
     try:
-        rows = sb.read_processes(base_cols + NEW_COLUMNS, uuid=args.uuid)
-        have_new_cols = True
+        all_rows = sb.read_processes(base_cols + NEW_COLUMNS)
     except RuntimeError as e:
         if args.apply:
             sys.exit("Could not read the new columns (%s).\nRun the SQL migration that adds "
                      "%s first." % (e, ", ".join(NEW_COLUMNS)))
         log("NOTE: new columns not readable yet (migration not run?) - dry run compares "
             "against the old columns only.")
-        rows = sb.read_processes(base_cols, uuid=args.uuid)
-        have_new_cols = False
-    all_sb_count = len(rows)
-    if args.uuid and not rows:
-        log("UUID %s is not in Supabase - extracting anyway, nothing would be written." % args.uuid)
-        rows = [{"uuid": args.uuid, "version": None}]
-    if args.only_missing:
-        def complete(r):
-            return all((to_float(r.get(f)) or 0) > 0 if f == "mass_per_unit" else r.get(f)
-                       for f in FIELDS)
-        rows = [r for r in rows if not complete(r)]
-    if args.limit:
-        rows = rows[:args.limit]
+        all_rows = sb.read_processes(base_cols)
+    sb_uuids = {r["uuid"] for r in all_rows}
+    rows = all_rows
+    if args.uuid:
+        rows = [r for r in all_rows if r["uuid"] == args.uuid]
+        if not rows and not args.add_new:
+            log("UUID %s is not in Supabase - extracting anyway, nothing would be written." % args.uuid)
+            rows = [{"uuid": args.uuid, "version": None, "_in_sb": False}]
 
-    log("%s: %d Supabase rows to check (%s)" % ("APPLY" if args.apply else "DRY RUN",
-                                                len(rows), sb_url))
-    found = Counter()       # fields extracted
-    changes = Counter()     # fields that would change
-    misc = Counter()
-    stats = Counter()
-    missing = []
-    pending = {}
-    in_sb = bool(all_sb_count)
+    log("%s (%s) - modes: %s" % ("APPLY" if args.apply else "DRY RUN", sb_url, ", ".join(
+        m for m, on in (("metadata", args.metadata), ("import-impacts", args.import_impacts),
+                        ("add-new", args.add_new)) if on)))
+    summaries = []
 
-    for i, row in enumerate(rows, 1):
-        u = row["uuid"]
-        try:
-            fields, meta = process_row(row, client, units, args.use_latest)
-        except RuntimeError as e:
-            misc["errors"] += 1
-            log("[%d/%d] %s  ERROR %s" % (i, len(rows), u, e))
-            continue
-        if fields is None:
-            missing.append(u)
-            log("[%d/%d] %s  -- %s" % (i, len(rows), u, meta))
-            continue
-        misc["fetched " + meta["fetched"]] += 1
-        if meta.get("en_note"):
-            misc["A1/A2 disagreement"] += 1
-        if meta.get("en_src"):
-            misc["en15804 from " + meta["en_src"]] += 1
-        if meta.get("mass_src"):
-            misc["mass from " + re.sub(r" '.*'", "", meta["mass_src"])] += 1
-        elif meta.get("mass_note"):
-            misc["mass not found: " + re.sub(r"reference flow \S+ ", "reference flow ",
-                                             re.sub(r" '.*'", "", meta["mass_note"]))] += 1
-        for f in fields:
-            found[f] += 1
-        # (if the new columns are not readable yet, row.get() is None for them,
-        #  so every found value counts as a change - correct for a fresh column)
-        payload = {f: v for f, v in fields.items() if differs(f, v, row.get(f))}
-        for f in payload:
-            changes[f] += 1
-        if not args.quiet:
-            log("[%d/%d] %s  v%s (%s)" % (i, len(rows), u, meta.get("dataset_version"), meta["fetched"]))
-            for f in FIELDS:
-                new = fields.get(f)
-                old = row.get(f)
-                mark = "*" if f in payload else " "
-                extra = ""
-                if f == "mass_per_unit":
-                    extra = "  [%s]" % (meta.get("mass_src") or meta.get("mass_note") or "-")
-                    if meta.get("mass_src") and meta.get("mass_note"):
-                        extra += " (%s)" % meta["mass_note"]
-                if f == "en15804_version" and (meta.get("en_src") or meta.get("en_note")):
-                    extra = "  [%s%s]" % (meta.get("en_src"), (", " + meta["en_note"]) if meta.get("en_note") else "")
-                log("   %s %-16s %-40s <- was %r%s" % (mark, f, "-" if new in (None, "") else repr(new),
-                                                      old, extra))
-        if payload and in_sb:
-            pending[u] = payload
-        if len(pending) >= args.batch_size:
-            flush(sb, pending, args.apply, stats)
-    flush(sb, pending, args.apply, stats)
+    # emitted codes must exist in indicator_code_map when that table exists
+    if args.import_impacts or args.add_new:
+        icm = sb.read_all("indicator_code_map", "source_code", "source_code")
+        if icm is None:
+            summaries.append("NOTE: indicator_code_map not found in Supabase - codes checked "
+                             "against the built-in list of %d codes in use." % len(CODES_IN_USE))
+        else:
+            missing_codes = set(CODE_NAMES) - {r["source_code"] for r in icm}
+            if missing_codes:
+                sys.exit("Codes not in indicator_code_map: %s" % sorted(missing_codes))
+            summaries.append("indicator_code_map: all %d emitted codes present." % len(CODE_NAMES))
 
-    # Unmatched OEKOBAUDAT -> Supabase (needs the full listing; skipped for --uuid)
-    obd_not_in_sb = None
-    if not args.uuid:
+    if args.metadata:
+        mrows = rows
+        if args.only_missing:
+            def complete(r):
+                return all((to_float(r.get(f)) or 0) > 0 if f == "mass_per_unit" else r.get(f)
+                           for f in FIELDS)
+            mrows = [r for r in mrows if not complete(r)]
+        if args.limit:
+            mrows = mrows[:args.limit]
+        summaries += run_metadata(ctx, mrows)
+
+    if args.import_impacts:
+        if args.uuid:
+            ctx["impact_uuids"] = {args.uuid} if (args.uuid in sb_uuids and sb.impact_count(args.uuid)) else set()
+        else:
+            log("Reading impact.process_uuid (about 260 paged GETs) ...")
+            ctx["impact_uuids"] = {r["process_uuid"] for r in
+                                   sb.read_all("impact", "process_uuid", "id") or []}
+        summaries += run_impacts(ctx, rows)
+
+    listed = None
+    if args.add_new or (args.metadata and not args.uuid):
         try:
             listed = client.list_process_uuids()
-            sb_all = {r["uuid"] for r in sb.read_processes(["uuid"])}
-            obd_not_in_sb = len(listed - sb_all)
-            misc["checked rows not in OEKOBAUDAT listing (but served)"] = sum(
-                1 for r in rows if r["uuid"] not in listed and r["uuid"] not in missing)
-            misc["OEKOBAUDAT listing size"] = len(listed)
         except RuntimeError as e:
             log("Could not read the OEKOBAUDAT listing: %s" % e)
+    if args.add_new:
+        if listed is None and not args.uuid:
+            sys.exit("--add-new needs the OEKOBAUDAT listing.")
+        ctx["listed"] = listed or set()
+        ctx["contacts"] = {r["uuid"] for r in sb.read_all("contact", "uuid", "uuid") or []}
+        ctx["sources"] = {r["uuid"]: r.get("pdf_uri") or "" for r in
+                          sb.read_all("epd_source", "uuid,pdf_uri", "uuid") or []}
+        summaries += run_add_new(ctx, sb_uuids)
 
     log("")
     log("=" * 72)
-    log("%s summary - %d rows checked, %d OEKOBAUDAT requests"
-        % ("APPLY" if args.apply else "DRY RUN", len(rows), client.requests_made))
-    log("  %-18s %8s %14s" % ("field", "found", "would change" if not args.apply else "changed"))
-    for f in FIELDS:
-        log("  %-18s %8d %14d" % (f, found[f], changes[f]))
-    log("  rows with changes:            %d (%d PATCH requests%s)"
-        % (stats["rows_written"], stats["patch_requests"], "" if args.apply else ", not sent"))
-    log("  Supabase rows not in OEKOBAUDAT: %d%s" % (len(missing), (" " + ", ".join(missing[:20])) if missing else ""))
-    if obd_not_in_sb is not None:
-        log("  OEKOBAUDAT processes not in Supabase: %d" % obd_not_in_sb)
-    for k, v in sorted(misc.items()):
-        log("  %-45s %d" % (k, v))
+    log("%s summary - %d OEKOBAUDAT requests, %.0f s" % (
+        "APPLY" if args.apply else "DRY RUN", client.requests_made, time.time() - t0))
+    for line in summaries:
+        log(line)
+    if listed is not None:
+        log("OEKOBAUDAT listing: %d processes, %d not in Supabase, %d Supabase rows not listed "
+            "(may still be served)" % (len(listed), len(listed - sb_uuids), len(sb_uuids - listed)))
     if not args.apply:
         log("Dry run only - nothing was written. Use --apply to write.")
 
