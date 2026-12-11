@@ -953,16 +953,17 @@ const sumMods = (t, mods) => mods.reduce((s,m)=>s+(t?.[m]||0),0);
 const hasAny  = (t, mods) => !!t && mods.some(m=>t[m]!==undefined);
 const numCell = (v, extra='') => v===undefined||v===null ? `<td class="zer"${extra}>—</td>` : `<td class="num ${v<0?'neg':'pos'}"${extra}>${fmt(v)}</td>`;
 
-async function runCalc(){
-  Q('#calc-results').innerHTML = '<div class="loading-full"><div class="spin"></div>Calculating…</div>';
-  const fetched = await Promise.all(_bom.map(item =>
-    sb.from('impact').select('indicator_code,module,value').eq('process_uuid',item.uuid).eq('data_type','LCIA')));
-  const failed = fetched.find(r=>r.error);
-  if(failed){ Q('#calc-results').innerHTML = `<div class="info-box info-orange">Could not load impact data: ${esc(failed.error.message)}</div>`; return; }
+const GWP = 'GWP-total';
+const totalA1C4 = t => hasAny(t, TOTAL_MODS) ? sumMods(t, TOTAL_MODS) : null;
+const D_BORDER = ' style="border-left:2px solid var(--border2)"';
 
+// Shared by the Calculator and project BOMs.
+// items[i] = {qty (in declared units of the EPD), lifespan (years), name}; rowsPerItem[i] = its LCIA impact rows.
+// Returns per-item module totals and the summed totals per indicator.
+function calcEn15978(items, rowsPerItem){
   const totals={}, lines=[], summedNotes=[];
-  _bom.forEach((item,idx)=>{
-    const {pivot, summed} = impactPivot(fetched[idx].data);
+  items.forEach((item,idx)=>{
+    const {pivot, summed} = impactPivot(rowsPerItem[idx]);
     if(summed.length) summedNotes.push(`${item.name} (${summed.join(', ')})`);
     const NR = replacements(item.lifespan);
     const itemT={};
@@ -977,53 +978,81 @@ async function runCalc(){
       const acc = totals[code] = totals[code]||{};
       Object.entries(t).forEach(([m,v])=>{ acc[m]=(acc[m]||0)+v; });
     });
-    lines.push({name:item.name, qty:item.qty, unit:item.unit, lifespan:item.lifespan, NR, totals:itemT});
+    lines.push({...item, NR, totals:itemT});
   });
+  return {totals, lines, summedNotes};
+}
 
-  const GWP='GWP-total';
-  const gwpTotal = hasAny(totals[GWP], TOTAL_MODS) ? sumMods(totals[GWP], TOTAL_MODS) : null;
-  const gwpD = totals[GWP]?.D;
-  const dBorder = ' style="border-left:2px solid var(--border2)"';
+// LCIA rows for each uuid (cached per run), at most `concurrency` requests at once
+async function fetchLciaRows(uuids, concurrency=8){
+  const out={}, todo=[...new Set(uuids)];
+  let next=0, error=null;
+  const worker = async () => { while(next<todo.length && !error){
+    const u=todo[next++];
+    const r = await sb.from('impact').select('indicator_code,module,value').eq('process_uuid',u).eq('data_type','LCIA');
+    if(r.error) error=r.error; else out[u]=r.data||[];
+  }};
+  await Promise.all(Array.from({length:Math.min(concurrency, todo.length)}, worker));
+  return {rows:out, error};
+}
+
+function en15978Headline(totals, extra=''){
+  return `<div style="display:flex;gap:24px;flex-wrap:wrap">
+    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total, A1–C4</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(totalA1C4(totals[GWP]))}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Module D (not in total)</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--text2)">${fmt(totals[GWP]?.D)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+    ${extra}
+  </div>`;
+}
+
+function en15978Indicators(totals){
+  return `<div class="card-title" style="margin-bottom:8px">All Indicators</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Indicator</th>${TOTAL_MODS.map(m=>`<th>${m}</th>`).join('')}<th>Total A1–C4</th><th${D_BORDER}>D (separate)</th></tr></thead>
+      <tbody>${Object.entries(totals).map(([code,mods])=>
+        `<tr><td><strong style="font-size:11px">${esc(code)}</strong></td>${TOTAL_MODS.map(m=>numCell(mods[m])).join('')}${numCell(totalA1C4(mods)).replace('<td ','<td style="font-weight:600" ')}${numCell(mods.D, D_BORDER)}</tr>`
+      ).join('')}</tbody>
+    </table>
+    </div>`;
+}
+
+function en15978Formula(extraLines=''){
+  return `<div class="info-box info-blue" style="margin-top:16px;margin-bottom:0;font-size:11px;line-height:1.7">
+      <strong>How this is calculated (EN 15978, reference study period ${RSP} years)</strong><br>
+      ${extraLines}
+      Replacements: <code>NR = ⌈${RSP} / service life⌉ − 1</code> (no service life entered → NR = 0)<br>
+      Per product and indicator: <code>A1-A3, A4, A5, C1…C4 = qty × EPD value</code><br>
+      Replacement: <code>B4 = NR × (A1-A3 + A4 + A5 + C1 + C2 + C3 + C4)</code><br>
+      <code>Total = A1-A3 + A4 + A5 + B4 + C1 + C2 + C3 + C4</code><br>
+      Module D is reported separately and not included in the total: <code>D = (1 + NR) × qty × EPD value D</code><br>
+      If an EPD has no A1-A3 value, <code>A1-A3 = A1 + A2 + A3</code> is used.
+    </div>`;
+}
+
+async function runCalc(){
+  Q('#calc-results').innerHTML = '<div class="loading-full"><div class="spin"></div>Calculating…</div>';
+  const {rows, error} = await fetchLciaRows(_bom.map(i=>i.uuid));
+  if(error){ Q('#calc-results').innerHTML = `<div class="info-box info-orange">Could not load impact data: ${esc(error.message)}</div>`; return; }
+  const {totals, lines, summedNotes} = calcEn15978(_bom, _bom.map(i=>rows[i.uuid]));
 
   Q('#calc-results').innerHTML=`
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
         <div><div class="card-title">Results (${RSP}-year reference study period, EN 15978)</div></div>
-        <div style="display:flex;gap:24px">
-          <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total, A1–C4</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(gwpTotal)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
-          <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Module D (not in total)</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--text2)">${fmt(gwpD)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
-        </div>
+        ${en15978Headline(totals)}
       </div>
       <table class="tbl" style="margin-bottom:16px">
-        <thead><tr><th>Product</th><th>Qty</th><th>Service life</th><th>Replacements</th><th>GWP-total A1–C4</th><th${dBorder}>GWP-total D</th></tr></thead>
+        <thead><tr><th>Product</th><th>Qty</th><th>Service life</th><th>Replacements</th><th>GWP-total A1–C4</th><th${D_BORDER}>GWP-total D</th></tr></thead>
         <tbody>${lines.map(l=>{
           const t=l.totals[GWP];
-          const g=hasAny(t, TOTAL_MODS)?sumMods(t, TOTAL_MODS):null;
           return`<tr><td style="font-weight:600">${esc(l.name)}</td><td class="num">${fmt(l.qty)} ${esc(l.unit)}</td>
             <td class="num">${l.lifespan>0?fmt(l.lifespan)+' yr':'—'}</td><td class="num">${l.NR}</td>
-            ${numCell(g)}${numCell(t?.D, dBorder)}</tr>`;
+            ${numCell(totalA1C4(t))}${numCell(t?.D, D_BORDER)}</tr>`;
         }).join('')}</tbody>
       </table>
       ${summedNotes.length?`<div class="info-box info-blue">No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${esc(summedNotes.join('; '))}</div>`:''}
-      <div class="card-title" style="margin-bottom:8px">All Indicators</div>
-      <div style="overflow-x:auto">
-      <table class="tbl">
-        <thead><tr><th>Indicator</th>${TOTAL_MODS.map(m=>`<th>${m}</th>`).join('')}<th>Total A1–C4</th><th${dBorder}>D (separate)</th></tr></thead>
-        <tbody>${Object.entries(totals).map(([code,mods])=>{
-          const total=hasAny(mods, TOTAL_MODS)?sumMods(mods, TOTAL_MODS):null;
-          return`<tr><td><strong style="font-size:11px">${esc(code)}</strong></td>${TOTAL_MODS.map(m=>numCell(mods[m])).join('')}${numCell(total).replace('<td ','<td style="font-weight:600" ')}${numCell(mods.D, dBorder)}</tr>`;
-        }).join('')}</tbody>
-      </table>
-      </div>
-      <div class="info-box info-blue" style="margin-top:16px;margin-bottom:0;font-size:11px;line-height:1.7">
-        <strong>How this is calculated (EN 15978, reference study period ${RSP} years)</strong><br>
-        Replacements: <code>NR = ⌈${RSP} / service life⌉ − 1</code> (no service life entered → NR = 0)<br>
-        Per product and indicator: <code>A1-A3, A4, A5, C1…C4 = qty × EPD value</code><br>
-        Replacement: <code>B4 = NR × (A1-A3 + A4 + A5 + C1 + C2 + C3 + C4)</code><br>
-        <code>Total = A1-A3 + A4 + A5 + B4 + C1 + C2 + C3 + C4</code><br>
-        Module D is reported separately and not included in the total: <code>D = (1 + NR) × qty × EPD value D</code><br>
-        If an EPD has no A1-A3 value, <code>A1-A3 = A1 + A2 + A3</code> is used.
-      </div>
+      ${en15978Indicators(totals)}
+      ${en15978Formula()}
     </div>
   `;
 }
@@ -1042,7 +1071,7 @@ async function loadBuilding(){
       </div>
       ${!(data||[]).length?`<div class="card"><div class="empty"><div class="empty-icon">▦</div><div class="empty-title">No building projects yet</div><div class="empty-sub">Create a project to start calculating whole-building LCA</div></div></div>`:`
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
-        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="openBuildingProject(${p.id})">
+        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="openProject(${p.id})">
           <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(p.name)}</div>
           <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${esc(p.description||'No description')}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1070,7 +1099,7 @@ async function loadProductLca(){
       </div>
       ${!(data||[]).length?`<div class="card"><div class="empty"><div class="empty-icon">◈</div><div class="empty-title">No product LCA projects yet</div><div class="empty-sub">Create a project for A1–D lifecycle assessment</div></div></div>`:`
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
-        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="toast('Open project ${p.id} — full project editor coming in next update')">
+        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="openProject(${p.id})">
           <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(p.name)}</div>
           <div style="font-size:11px;color:var(--text3)">${esc(p.description||'No description')}</div>
         </div>`).join('')}
@@ -1214,8 +1243,766 @@ async function createProject(type){
   if(type==='building') loadBuilding(); else loadProductLca();
 }
 
-async function openBuildingProject(pid){
-  toast('Full project editor coming in next update — project saved in Supabase');
+// ══════════════════════════════════════════════
+// PROJECT BOM (Building LCA and Product LCA)
+// Each project has one project_assembly named "BOM"; its assembly_item rows are the BOM lines.
+// RLS: line → assembly → project.user_id = auth.uid() (supabase/migrations/20261210_rls_own_rows.sql).
+// description, position and a nullable process_uuid come from supabase/migrations/20261213_bom_lines.sql.
+// ══════════════════════════════════════════════
+let _proj = null;   // {p, assemblyId, lines, products:{uuid:process row}, calculated}
+const BOM_LINE_COLS = 'id,description,quantity,unit,lifespan_yr,process_uuid,position';
+const BOM_PROD_COLS = 'uuid,name_en,name_de,manufacturer,declared_unit,mass_per_unit,valid_until,category_l2,en15804_version';
+const A1_TITLE = 'EN 15804+A1 EPD: reports GWP, not GWP-total, so it adds nothing to the GWP-total results';
+const a1Badge = p => p?.en15804_version==='A1' ? `<span class="badge badge-gray" title="${A1_TITLE}">EN 15804+A1</span>` : '';
+// Above this GWP-total A1-A3 per kg of product, the EPD's values are probably per tonne while
+// its declared unit says kg. Shown as a warning only; the values are not changed.
+const GWP_PER_KG_CHECK = 100;
+const BOM_MIGRATION = 'supabase/migrations/20261213_bom_lines.sql';
+const BOM_MAX_IMPORT = 5000;
+
+function isMissingMigration(err){
+  // 42703 column does not exist · PGRST204 column not in schema cache · 23502 process_uuid still NOT NULL
+  return !!err && (['42703','PGRST204','23502'].includes(err.code));
+}
+function bomSaveError(error){
+  if(isMissingMigration(error)) toast(`The database needs the BOM migration first (${BOM_MIGRATION})`,'error');
+  else toast('Could not save: '+error.message,'error');
+}
+
+// ── Numbers and units ───────────────────────────
+// Accepts 12.5, "12,5", "1.234,5", "1,234.5", "1 234".
+// decimal: 'comma' (German: "1.250" = 1250), 'dot' ("1,250" = 1250) or unset: a single "." or "," is the decimal separator.
+function parseNum(v, decimal){
+  if(typeof v==='number') return isFinite(v) ? v : NaN;
+  let s = String(v??'').trim().replace(/[\s  ']/g,'');
+  if(!s) return NaN;
+  if(decimal==='comma') s = s.replace(/\./g,'').replace(',','.');
+  else if(decimal==='dot') s = s.replace(/,/g,'');
+  else{
+    const lc=s.lastIndexOf(','), ld=s.lastIndexOf('.');
+    if(lc>=0 && ld>=0) s = lc>ld ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+    else if(lc>=0) s = (s.match(/,/g).length>1) ? s.replace(/,/g,'') : s.replace(',','.');
+    else if((s.match(/\./g)||[]).length>1) s = s.replace(/\./g,'');
+  }
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Decimal style of a text column: 'comma' if values like "45,5" / "1.234,5" outnumber "45.5" / "1,234.5".
+// "1.250" or "1,250" alone are ambiguous and don't count. Numeric (Excel) cells are ignored.
+function detectDecimal(values){
+  let comma=0, dot=0;
+  values.forEach(v=>{
+    if(typeof v!=='string') return;
+    const s=v.trim().replace(/[\s  ']/g,'');
+    if(/^[-+]?\d{1,3}(\.\d{3})+,\d+$|^[-+]?\d+,(\d{1,2}|\d{4,})$/.test(s)) comma++;
+    else if(/^[-+]?\d{1,3}(,\d{3})+\.\d+$|^[-+]?\d+\.(\d{1,2}|\d{4,})$/.test(s)) dot++;
+  });
+  return comma>dot ? 'comma' : dot>comma ? 'dot' : undefined;
+}
+
+// Unit → dimension and factor to the base unit (kg, m², m³, m, piece, MJ, kg·km, year)
+const UNIT_DEFS = [
+  [/^(kg|kgs|kilo|kilogramm?s?)$/,                         'mass',   1],
+  [/^(g|gramm?s?)$/,                                        'mass',   0.001],
+  [/^(t|to|tonnes?|tons?)$/,                                'mass',   1000],
+  [/^(m2|sqm|qm)$/,                                         'area',   1],
+  [/^(m3|cbm)$/,                                            'volume', 1],
+  [/^(l|ltr|liters?|litres?)$/,                             'volume', 0.001],
+  [/^(m|lfm|lfdm|meters?|metres?)$/,                        'length', 1],
+  [/^cm$/,                                                  'length', 0.01],
+  [/^mm$/,                                                  'length', 0.001],
+  [/^km$/,                                                  'length', 1000],
+  [/^(pcs?|pieces?|stk|st|stck|stück|stueck|units?|items?|ea|each|nr|no)$/, 'count', 1],
+  [/^mj$/,                                                  'energy', 1],
+  [/^kwh$/,                                                 'energy', 3.6],
+  [/^gj$/,                                                  'energy', 1000],
+  [/^(tkm|t\*km)$/,                                         'transport', 1000],
+  [/^(kgkm|kg\*km)$/,                                       'transport', 1],
+  [/^(a|yr|years?|jahre?)$/,                                'time',   1],
+];
+const UNIT_SUGGESTIONS = ['kg','t','m²','m³','m','pcs','l','kWh','MJ'];
+function parseUnit(u){
+  const n = String(u||'').toLowerCase().replace(/²/g,'2').replace(/³/g,'3').replace(/\^/g,'').replace(/\s+/g,'').replace(/\.$/,'');
+  const d = n && UNIT_DEFS.find(([re])=>re.test(n));
+  return d ? {dim:d[1], f:d[2]} : null;
+}
+// "1 m2", "1000 kg", "3.6 MJ" → {amount, dim, f}
+function parseDeclared(s){
+  const m = String(s||'').trim().match(/^([\d.,]+)?\s*(.+)$/);
+  if(!m) return null;
+  const amount = m[1] ? parseNum(m[1]) : 1;
+  const u = parseUnit(m[2]);
+  return u && amount>0 ? {amount, ...u} : null;
+}
+
+// Quantity of a BOM line in declared units of its EPD. Never guesses: anything that
+// needs information we don't have (thickness, mass per piece, …) is returned as not convertible.
+function convertLine(line, prod){
+  if(!prod) return {ok:false, reason: line.process_uuid ? 'EPD not found in the database' : 'No EPD matched'};
+  const q = Number(line.quantity);
+  if(!(q>0)) return {ok:false, reason:'Quantity must be greater than 0'};
+  if(!String(line.unit||'').trim()) return {ok:false, reason:'No unit'};
+  const lu = parseUnit(line.unit);
+  if(!lu) return {ok:false, reason:`Unit "${line.unit}" not recognised`};
+  const d = parseDeclared(prod.declared_unit);
+  if(!d) return {ok:false, reason:`EPD declared unit "${prod.declared_unit||'(empty)'}" not recognised`};
+  if(lu.dim===d.dim) return {ok:true, count:q*lu.f/(d.amount*d.f), how:'unit'};
+  const mpu = Number(prod.mass_per_unit);
+  if(lu.dim==='mass'){
+    if(mpu>0) return {ok:true, count:q*lu.f/mpu, how:'mass', mpu};
+    return {ok:false, reason:`EPD has no mass per ${prod.declared_unit}, so ${line.unit} can't be converted`};
+  }
+  return {ok:false, reason:`Can't convert ${line.unit} to ${prod.declared_unit}`+(d.dim==='mass'?` (needs the mass per ${line.unit})`:'')};
+}
+
+// ── Load and render a project ───────────────────
+async function openProject(pid){
+  setPage('<div class="loading-full"><div class="spin"></div>Loading project…</div>');
+  const bail = (title, sub) => setPage(`<div style="padding:20px"><div class="back-btn" onclick="nav(_page)">← Back to projects</div><div class="card"><div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div></div></div>`);
+  const {data:p, error} = await sb.from('project').select('*').eq('id',pid).maybeSingle();
+  if(error) return bail('Could not load the project', esc(error.message));
+  if(!p) return bail('Project not found', 'It may have been deleted, or it belongs to another account.');
+
+  const asm = await sb.from('project_assembly').select('id').eq('project_id',pid).order('id').limit(1);
+  if(asm.error) return bail('Could not load the BOM', esc(asm.error.message));
+  let assemblyId = asm.data?.[0]?.id;
+  if(!assemblyId){
+    const r = await sb.from('project_assembly').insert({project_id:pid, name:'BOM'}).select('id').single();
+    if(r.error) return bail('Could not create the BOM', esc(r.error.message));
+    assemblyId = r.data.id;
+  }
+
+  const lines=[];
+  for(let off=0;;off+=1000){
+    const r = await sb.from('assembly_item').select(BOM_LINE_COLS).eq('assembly_id',assemblyId)
+      .order('position',{ascending:true, nullsFirst:false}).order('id').range(off, off+999);
+    if(r.error){
+      if(isMissingMigration(r.error)) return bail('One database step is missing', `Run <code>${BOM_MIGRATION}</code> in the Supabase SQL editor, then reload this page.`);
+      return bail('Could not load the BOM lines', esc(r.error.message));
+    }
+    lines.push(...r.data);
+    if(r.data.length<1000) break;
+  }
+  lines.forEach(l=>{ l.quantity = l.quantity==null ? null : Number(l.quantity); l.lifespan_yr = Number(l.lifespan_yr)||0; });
+
+  _proj = {p, assemblyId, lines, products:{}, calculated:false};
+  await loadBomProducts(lines.map(l=>l.process_uuid));
+  renderProject();
+}
+
+async function loadBomProducts(uuids){
+  const todo = [...new Set(uuids.filter(Boolean))].filter(u=>!_proj.products[u]);
+  for(let k=0;k<todo.length;k+=100){
+    const {data} = await sb.from('process').select(BOM_PROD_COLS).in('uuid', todo.slice(k,k+100));
+    (data||[]).forEach(p=>{ _proj.products[p.uuid]=p; });
+  }
+  // "No data" badges fill in when the impact check finishes
+  const proj = _proj;
+  checkImpactData(Object.keys(proj.products)).then(()=>{ if(_proj===proj){ applyDataFlags(); renderBomSummary(); } });
+}
+
+function renderProject(){
+  const p=_proj.p, isBuilding=p.project_type==='building';
+  Q('#page-title').textContent = p.name;
+  setPage(`
+    <div style="padding:20px">
+      <div class="back-btn" onclick="nav('${isBuilding?'building':'product-lca'}')">← Back to ${isBuilding?'Building LCA':'Product LCA'} projects</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${esc(p.name)}</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${esc(p.description||'No description')}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="badge badge-blue">${isBuilding?'Building LCA':'Product LCA'}</span>
+              ${p.building_type?`<span class="badge badge-gray">${esc(p.building_type)}</span>`:''}
+              ${p.floor_area?`<span class="badge badge-gray">${esc(String(p.floor_area))} m²</span>`:''}
+              ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="Q('#bom-new-desc')?.focus()">+ Add line</button>
+            <button class="btn btn-ghost btn-sm" onclick="showImportModal()">⇪ Import BOM (.xlsx / .csv)</button>
+            <button class="btn btn-primary btn-sm" onclick="calcProject()">Calculate LCA</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px"><div><div class="card-title">Bill of materials</div><div class="card-sub" id="bom-summary"></div></div></div>
+        <div style="overflow-x:auto" id="bom-wrap"></div>
+      </div>
+      <div id="bom-results"></div>
+      <datalist id="bom-units">${UNIT_SUGGESTIONS.map(u=>`<option value="${u}">`).join('')}</datalist>
+    </div>
+  `);
+  renderBomTable();
+}
+
+function bomStatus(){
+  let ready=0, issues=0, unmatched=0;
+  _proj.lines.forEach(l=>{
+    const p=_proj.products[l.process_uuid];
+    if(!p){ unmatched++; return; }
+    if(convertLine(l,p).ok && _hasData[p.uuid]!==false) ready++; else issues++;
+  });
+  return {n:_proj.lines.length, ready, issues, unmatched};
+}
+function renderBomSummary(){
+  const el=Q('#bom-summary'); if(!el||!_proj) return;
+  const s=bomStatus();
+  el.innerHTML = `${s.n} line${s.n===1?'':'s'} · <span style="color:var(--green)">${s.ready} ready to calculate</span>`+
+    (s.issues?` · <span style="color:var(--red)">${s.issues} with an EPD that can't be used yet</span>`:'')+
+    (s.unmatched?` · ${s.unmatched} without an EPD`:'');
+}
+
+const BOM_INP = 'class="inp" style="padding:4px 8px;font-size:12px';
+function bomEpdCell(l,i){
+  const p=_proj.products[l.process_uuid];
+  if(!p) return `${l.process_uuid?'<span class="badge badge-red" title="The matched EPD is no longer in the database">EPD not found</span> ':''}<button class="btn btn-primary btn-xs" onclick="showEpdPicker(${i})">Find EPD</button>`;
+  return `<div style="display:flex;align-items:center;gap:6px">
+      <span style="font-weight:600;font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(p)}">${pname(p)}</span>${noDataSlot(p.uuid)}${validityBadge(p)}${a1Badge(p)}
+    </div>
+    <div style="font-size:10px;color:var(--text3)"><span style="font-family:var(--mono)">${esc(p.declared_unit||'—')}</span>${p.mass_per_unit>0?` · ${esc(String(p.mass_per_unit))} kg/unit`:''} · <a style="cursor:pointer" onclick="showEpdPicker(${i})">Change</a></div>`;
+}
+function bomConvCell(l){
+  const p=_proj.products[l.process_uuid];
+  if(!p && !l.process_uuid) return '<span style="color:var(--text3)">—</span>';
+  const c=convertLine(l,p);
+  if(!c.ok) return `<span class="badge badge-red" title="${esc(c.reason)}">Can't convert</span><div style="font-size:10px;color:var(--text3);max-width:220px">${esc(c.reason)}</div>`;
+  return `<span class="num">${fmt(c.count)}</span> <span style="font-size:10px;color:var(--text3)">× ${esc(p.declared_unit)}</span>`+
+    (c.how==='mass'?`<div style="font-size:10px;color:var(--text3)">via ${esc(String(c.mpu))} kg per ${esc(p.declared_unit)}</div>`:'');
+}
+
+function renderBomTable(){
+  const wrap=Q('#bom-wrap'); if(!wrap) return;
+  const rows=_proj.lines.map((l,i)=>`<tr>
+      <td class="num" style="color:var(--text3)">${i+1}</td>
+      <td><input ${BOM_INP};min-width:200px" value="${esc(l.description||'')}" aria-label="Description, line ${i+1}" onchange="bomEdit(${i},'description',this.value)"></td>
+      <td><input ${BOM_INP};width:90px;font-family:var(--mono)" inputmode="decimal" value="${l.quantity==null?'':l.quantity}" aria-label="Quantity, line ${i+1}" onchange="bomEdit(${i},'quantity',this.value)"></td>
+      <td><input ${BOM_INP};width:70px" list="bom-units" value="${esc(l.unit||'')}" aria-label="Unit, line ${i+1}" onchange="bomEdit(${i},'unit',this.value)"></td>
+      <td><input ${BOM_INP};width:70px;font-family:var(--mono)" inputmode="decimal" value="${l.lifespan_yr||''}" placeholder="—" aria-label="Service life, line ${i+1}" onchange="bomEdit(${i},'lifespan_yr',this.value)"></td>
+      <td id="bom-epd-${i}">${bomEpdCell(l,i)}</td>
+      <td id="bom-conv-${i}">${bomConvCell(l)}</td>
+      <td><button class="btn btn-danger btn-xs" title="Delete line" onclick="bomDelete(${i})">✕</button></td>
+    </tr>`).join('');
+  wrap.innerHTML = `<table class="tbl">
+      <thead><tr><th>#</th><th>Description</th><th>Quantity</th><th>Unit</th><th>Service life (yr)</th><th>EPD</th><th>In declared units</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8"><div class="empty" style="padding:24px"><div class="empty-title">No lines yet</div><div class="empty-sub">Add lines below or import an .xlsx / .csv BOM</div></div></td></tr>`}</tbody>
+      <tfoot><tr>
+        <td class="num" style="color:var(--text3)">+</td>
+        <td><input ${BOM_INP};min-width:200px" id="bom-new-desc" placeholder="Description, e.g. Concrete floor slab" onkeydown="if(event.key==='Enter')bomAddLine()"></td>
+        <td><input ${BOM_INP};width:90px;font-family:var(--mono)" id="bom-new-qty" inputmode="decimal" placeholder="Qty" onkeydown="if(event.key==='Enter')bomAddLine()"></td>
+        <td><input ${BOM_INP};width:70px" id="bom-new-unit" list="bom-units" placeholder="Unit" onkeydown="if(event.key==='Enter')bomAddLine()"></td>
+        <td><input ${BOM_INP};width:70px;font-family:var(--mono)" id="bom-new-life" inputmode="decimal" placeholder="—" onkeydown="if(event.key==='Enter')bomAddLine()"></td>
+        <td colspan="3"><button class="btn btn-ghost btn-sm" onclick="bomAddLine()">Add line</button></td>
+      </tr></tfoot>
+    </table>`;
+  renderBomSummary();
+  applyDataFlags();
+}
+function refreshBomRow(i){
+  const l=_proj.lines[i];
+  const e=Q('#bom-epd-'+i), c=Q('#bom-conv-'+i);
+  if(e) e.innerHTML=bomEpdCell(l,i);
+  if(c) c.innerHTML=bomConvCell(l);
+  renderBomSummary();
+  applyDataFlags();
+}
+
+// Results go stale as soon as the BOM changes
+let _touchTimer=null;
+function bomChanged(){
+  if(_proj?.calculated){
+    _proj.calculated=false;
+    const r=Q('#bom-results');
+    if(r) r.innerHTML=`<div class="info-box info-orange">The BOM changed since the last calculation. <a style="cursor:pointer" onclick="calcProject()">Calculate again</a></div>`;
+  }
+  clearTimeout(_touchTimer);
+  const pid=_proj?.p.id;
+  _touchTimer=setTimeout(()=>{ if(pid) sb.from('project').update({updated_at:new Date().toISOString()}).eq('id',pid).then(()=>{}); }, 1500);
+}
+const bomNextPos = () => _proj.lines.reduce((m,l)=>Math.max(m, Number(l.position)||0), 0) + 1;
+
+async function bomEdit(i, field, raw){
+  const l=_proj.lines[i]; if(!l) return;
+  let v;
+  if(field==='quantity'){
+    v=parseNum(raw);
+    if(!(v>0)){ toast('Quantity must be a number greater than 0','error'); renderBomTable(); return; }
+  }else if(field==='lifespan_yr'){
+    v = String(raw).trim()==='' ? 0 : parseNum(raw);
+    if(!(v>=0)){ toast('Service life must be a number of years (leave empty for none)','error'); renderBomTable(); return; }
+  }else{
+    v=String(raw).trim();
+    if(field==='description' && !v){ toast('Description is required','error'); renderBomTable(); return; }
+  }
+  const {error}=await sb.from('assembly_item').update({[field]:v}).eq('id',l.id);
+  if(error){ bomSaveError(error); renderBomTable(); return; }
+  l[field]=v;
+  refreshBomRow(i);
+  bomChanged();
+}
+
+async function bomAddLine(){
+  const desc=Q('#bom-new-desc').value.trim(), qRaw=Q('#bom-new-qty').value, unit=Q('#bom-new-unit').value.trim(), lifeRaw=Q('#bom-new-life').value.trim();
+  const q=parseNum(qRaw), life=lifeRaw?parseNum(lifeRaw):0;
+  if(!desc){ toast('Enter a description','error'); Q('#bom-new-desc').focus(); return; }
+  if(!(q>0)){ toast('Quantity must be a number greater than 0','error'); Q('#bom-new-qty').focus(); return; }
+  if(!(life>=0)){ toast('Service life must be a number of years','error'); Q('#bom-new-life').focus(); return; }
+  const row={assembly_id:_proj.assemblyId, description:desc, quantity:q, unit, lifespan_yr:life, process_uuid:null, position:bomNextPos()};
+  const {data,error}=await sb.from('assembly_item').insert(row).select(BOM_LINE_COLS).single();
+  if(error){ bomSaveError(error); return; }
+  data.quantity=Number(data.quantity); data.lifespan_yr=Number(data.lifespan_yr)||0;
+  _proj.lines.push(data);
+  renderBomTable();
+  bomChanged();
+  Q('#bom-new-unit').value=unit;   // keep the unit for the next line
+  Q('#bom-new-desc').focus();
+}
+
+async function bomDelete(i){
+  const l=_proj.lines[i]; if(!l) return;
+  if(!confirm(`Delete line ${i+1} "${l.description||''}"?`)) return;
+  const {error}=await sb.from('assembly_item').delete().eq('id',l.id);
+  if(error){ bomSaveError(error); return; }
+  _proj.lines.splice(i,1);
+  renderBomTable();
+  bomChanged();
+}
+
+// ── EPD suggestions ─────────────────────────────
+const SEARCH_STOP = new Set('and the with for from incl inkl mit und der die das den dem des für fuer von aus oder per ohne nach bei zum zur ein eine einer type typ approx ca'.split(' '));
+function searchTokens(text){
+  return [...new Set(String(text||'').toLowerCase().split(/[^\p{L}\p{N}]+/u)
+    .filter(t=>t.length>=3 && !SEARCH_STOP.has(t) && !/^\d+$/.test(t)))]
+    .sort((a,b)=>b.length-a.length).slice(0,5);
+}
+
+// Candidates whose name contains any keyword, ranked by how many keywords match,
+// whether the line's quantity converts, impact data and validity.
+async function suggestEpds(text, line){
+  const toks=searchTokens(text);
+  if(!toks.length) return {toks, rows:[]};
+  const conds=toks.flatMap(t=>{ const p=ilikeQuoted(t); return [`name_en.ilike.${p}`,`name_de.ilike.${p}`]; });
+  const {data,error}=await sb.from('process').select(BOM_PROD_COLS).or(conds.join(',')).limit(400);
+  if(error) return {toks, error};
+  const base=(data||[]).map(p=>{
+    const name=`${p.name_en||''} ${p.name_de||''}`.toLowerCase(), words=new Set(name.split(/[^\p{L}\p{N}]+/u));
+    const other=`${p.category_l2||''} ${p.manufacturer||''}`.toLowerCase();
+    let s=0;
+    toks.forEach(t=>{ if(name.includes(t)) s+=words.has(t)?3:2; else if(other.includes(t)) s+=1; });
+    return {p, s};
+  }).sort((a,b)=>b.s-a.s).slice(0,40);
+  await checkImpactData(base.map(r=>r.p.uuid));
+  base.forEach(r=>{
+    r.conv = convertLine({...line, process_uuid:r.p.uuid}, r.p);
+    if(r.conv.ok) r.s+=3;
+    if(_hasData[r.p.uuid]===false) r.s-=10;
+    if(r.p.en15804_version==='A1') r.s-=2;   // no GWP-total
+    if(parseInt(r.p.valid_until,10)<CUR_YEAR) r.s-=0.5;
+  });
+  base.sort((a,b)=>b.s-a.s || (a.p.name_en||a.p.name_de||'').length-(b.p.name_en||b.p.name_de||'').length);
+  return {toks, rows:base.slice(0,15)};
+}
+
+let _epdLine=-1, _epdResults=[], _epdTimer=null;
+function showEpdPicker(i){
+  const l=_proj.lines[i]; if(!l) return;
+  _epdLine=i;
+  Q('#epd-modal')?.remove();
+  const html=`<div class="overlay" id="epd-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal" style="width:860px">
+      <div class="modal-title">Match an EPD</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Line ${i+1}: <strong>${esc(l.description||'')}</strong> · <span class="num">${l.quantity==null?'—':fmt(l.quantity)} ${esc(l.unit||'')}</span></div>
+      <div class="search-bar"><input class="inp" id="epd-q" placeholder="Search EPDs by keywords" value="${esc(searchTokens(l.description).join(' '))}" oninput="clearTimeout(_epdTimer);_epdTimer=setTimeout(runEpdSearch,400)"></div>
+      <div id="epd-results"></div>
+      <div class="modal-footer" style="justify-content:space-between;align-items:center">
+        <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center"><input type="checkbox" id="epd-next" checked> Then open the next line without an EPD</label>
+        <div style="display:flex;gap:8px">
+          ${l.process_uuid?`<button class="btn btn-danger" onclick="bomUnmatch()">Remove match</button>`:''}
+          <button class="btn btn-ghost" onclick="Q('#epd-modal').remove()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  runEpdSearch();
+}
+
+async function runEpdSearch(){
+  const el=Q('#epd-results'); if(!el) return;
+  const l=_proj.lines[_epdLine], q=Q('#epd-q').value;
+  el.innerHTML='<div class="loading-full" style="height:120px"><div class="spin"></div>Finding matching EPDs…</div>';
+  const res=await suggestEpds(q, l);
+  if(Q('#epd-q')?.value!==q) return;   // a newer search is running
+  if(res.error){ el.innerHTML=`<div class="info-box info-orange">Search failed: ${esc(res.error.message)}</div>`; return; }
+  _epdResults=res.rows.map(r=>r.p);
+  if(!res.rows.length){ el.innerHTML=`<div class="empty" style="padding:24px"><div class="empty-title">No EPDs found</div><div class="empty-sub">${res.toks.length?'Try other or fewer keywords (e.g. the material: "beton", "concrete", "gypsum")':'Type at least one keyword with 3 or more letters'}</div></div>`; return; }
+  el.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Keywords: ${res.toks.map(t=>`<span class="badge badge-gray">${esc(t)}</span>`).join(' ')} · best matches first</div>
+    <table class="tbl">
+      <thead><tr><th>Product</th><th>Declared unit</th><th>This line in declared units</th><th></th></tr></thead>
+      <tbody>${res.rows.map((r,ri)=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${validityBadge(r.p)}${a1Badge(r.p)}</div>
+          <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''}</div></td>
+        <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:''}</td>
+        <td>${r.conv.ok?`<span class="badge badge-green">${fmt(r.conv.count)} ×</span>`:`<span class="badge badge-red" title="${esc(r.conv.reason)}">Can't convert</span>`}</td>
+        <td><button class="btn btn-primary btn-xs" data-needs-data="${r.p.uuid}" onclick="bomPick(${ri})">Pick</button></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  applyDataFlags();
+}
+
+async function bomPick(ri){
+  const i=_epdLine, l=_proj.lines[i], p=_epdResults[ri];
+  if(!l||!p) return;
+  if(!await requireImpactData(p.uuid, p.name_en||p.name_de||'')) return;
+  const goNext=Q('#epd-next')?.checked;
+  const {error}=await sb.from('assembly_item').update({process_uuid:p.uuid}).eq('id',l.id);
+  if(error){ bomSaveError(error); return; }
+  l.process_uuid=p.uuid; _proj.products[p.uuid]=p;
+  Q('#epd-modal')?.remove();
+  refreshBomRow(i);
+  bomChanged();
+  toast(`Line ${i+1}: ${p.name_en||p.name_de}`,'success');
+  if(goNext){
+    const n=_proj.lines.findIndex((x,j)=>j>i && !x.process_uuid);
+    const m=n>=0 ? n : _proj.lines.findIndex(x=>!x.process_uuid);
+    if(m>=0) showEpdPicker(m);
+  }
+}
+
+async function bomUnmatch(){
+  const i=_epdLine, l=_proj.lines[i]; if(!l) return;
+  const {error}=await sb.from('assembly_item').update({process_uuid:null}).eq('id',l.id);
+  if(error){ bomSaveError(error); return; }
+  l.process_uuid=null;
+  Q('#epd-modal')?.remove();
+  refreshBomRow(i);
+  bomChanged();
+}
+
+// ── Import .xlsx / .csv ─────────────────────────
+// SheetJS is loaded only when needed (exact version, integrity-checked)
+const SHEETJS_SRC = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const SHEETJS_SRI = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+let _sheetjsLoading=null;
+function loadSheetJS(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  return _sheetjsLoading ||= new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=SHEETJS_SRC; s.integrity=SHEETJS_SRI; s.crossOrigin='anonymous';
+    s.onload=()=>resolve(window.XLSX);
+    s.onerror=()=>{ _sheetjsLoading=null; s.remove(); reject(new Error('Could not load the spreadsheet reader (SheetJS) from cdn.jsdelivr.net')); };
+    document.head.appendChild(s);
+  });
+}
+
+async function readWorkbook(file){
+  const XLSX=await loadSheetJS();
+  const buf=await file.arrayBuffer();
+  if(/\.(csv|txt|tsv)$/i.test(file.name)){
+    // German Excel exports CSV as Windows-1252; everything else is UTF-8
+    let text;
+    try{ text=new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch{ text=new TextDecoder('windows-1252').decode(buf); }
+    return XLSX.read(text.replace(/^﻿/,''), {type:'string', raw:true});   // raw: keep "1,5" as text, parseNum handles it
+  }
+  return XLSX.read(buf, {type:'array'});
+}
+function sheetRows(wb, name){
+  return window.XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, raw:true, defval:'', blankrows:false});
+}
+
+// Mapping targets. Unit and service life are matched before quantity so "Mengeneinheit" maps to Unit.
+// Each field tries its patterns in order, so a "Description" column beats an "Item" column.
+const IMP_FIELDS = [
+  {key:'unit',        label:'Unit',                 res:[/einheit|\bunits?\b|^me$|^eh$|\buom\b/i]},
+  {key:'life',        label:'Service life (years)', res:[/nutzungsdauer|lebensdauer|service.?life|lifespan|life.?time|\brsl\b|\besl\b/i]},
+  {key:'quantity',    label:'Quantity',             res:[/menge|quantit|\bqty\b|anzahl/i, /amount/i], req:true},
+  {key:'description', label:'Description',          res:[/beschreib|bezeichn|descr|kurztext/i, /material|bauteil|element|component|\btext\b|\bname\b/i, /\bitem\b|artikel|position/i], req:true},
+];
+const IMP_ORDER = ['description','quantity','unit','life'];
+
+let _imp=null;   // {file, wb, sheet, rows, headerRow, map, defUnit, defLife, replace}
+
+function showImportModal(){
+  _imp=null;
+  Q('#imp-modal')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="imp-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal" style="width:900px">
+      <div class="modal-title">Import BOM</div>
+      <div class="field">
+        <label class="lbl" for="imp-file">Excel (.xlsx, .xls) or CSV file</label>
+        <input class="inp" type="file" id="imp-file" accept=".xlsx,.xls,.csv,.txt" onchange="onImportFile(this.files[0])">
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">One row per line with at least a description and a quantity. Lines are matched to EPDs after the import.</div>
+      </div>
+      <div id="imp-body"></div>
+    </div>
+  </div>`);
+}
+
+async function onImportFile(file){
+  if(!file) return;
+  const body=Q('#imp-body');
+  body.innerHTML='<div class="loading-full" style="height:120px"><div class="spin"></div>Reading file…</div>';
+  try{
+    const wb=await readWorkbook(file);
+    const sheet=wb.SheetNames.find(n=>sheetRows(wb,n).length) || wb.SheetNames[0];
+    _imp={file:file.name, wb, defUnit:'', defLife:'', replace:false};
+    selectImportSheet(sheet);
+  }catch(e){
+    body.innerHTML=`<div class="info-box info-orange">Could not read ${esc(file.name)}: ${esc(e.message||String(e))}</div>`;
+  }
+}
+
+function selectImportSheet(name){
+  _imp.sheet=name;
+  _imp.rows=sheetRows(_imp.wb, name);
+  const hr=_imp.rows.findIndex((r,i)=>i<20 && r.filter(c=>String(c).trim()!=='').length>=2);
+  setImportHeader(hr<0?0:hr);
+}
+
+function setImportHeader(idx){
+  _imp.headerRow=Math.max(0, Math.min(idx, Math.max(0,_imp.rows.length-1)));
+  const header=(_imp.rows[_imp.headerRow]||[]).map(c=>String(c).trim());
+  const map={}, used=new Set();
+  IMP_FIELDS.forEach(f=>{
+    let c=-1;
+    for(const re of f.res){ c=header.findIndex((h,ci)=>h && !used.has(ci) && re.test(h)); if(c>=0) break; }
+    map[f.key]=c; if(c>=0) used.add(c);
+  });
+  _imp.map=map;
+  renderImport();
+}
+
+function importColumns(){
+  const width=Math.max(0,..._imp.rows.slice(_imp.headerRow, _imp.headerRow+50).map(r=>r.length));
+  const header=_imp.rows[_imp.headerRow]||[];
+  return Array.from({length:width},(_,ci)=>{
+    let letter='', n=ci+1; while(n>0){ letter=String.fromCharCode(65+(n-1)%26)+letter; n=Math.floor((n-1)/26); }
+    const h=String(header[ci]??'').trim();
+    return {ci, label: h ? `${letter}: ${h}` : `Column ${letter}`};
+  });
+}
+
+// Rows below the header turned into BOM lines; rows with a problem are shown but not imported
+function importLines(){
+  const {rows, headerRow, map, defUnit, defLife}=_imp;
+  const out=[];
+  const cell=(row,k)=> map[k]>=0 ? row[map[k]] : '';
+  const blank=v=> v==null || String(v).trim()==='';
+  const body=rows.slice(headerRow+1);
+  const decQ=detectDecimal(body.map(r=>cell(r,'quantity'))), decL=detectDecimal(body.map(r=>cell(r,'life')));
+  _imp.decimal=decQ;
+  for(let r=headerRow+1; r<rows.length; r++){
+    const row=rows[r];
+    const desc=String(cell(row,'description')??'').trim();
+    const qRaw=cell(row,'quantity');
+    if(!desc && blank(qRaw)) continue;   // empty or decoration row
+    const q=parseNum(qRaw, decQ);
+    const unit=String(cell(row,'unit')??'').trim() || String(defUnit||'').trim();
+    const lifeRaw=cell(row,'life');
+    const life=blank(lifeRaw) ? (blank(defLife)?0:parseNum(defLife)) : parseNum(lifeRaw, decL);
+    let problem='';
+    if(!desc) problem='No description';
+    else if(blank(qRaw)) problem='No quantity';
+    else if(!(q>0)) problem=`Quantity "${qRaw}" is not a number greater than 0`;
+    else if(!(life>=0)) problem=`Service life "${blank(lifeRaw)?defLife:lifeRaw}" is not a number`;
+    out.push({row:r+1, description:desc, quantity:q, unit, lifespan_yr:life>=0?life:0, problem});
+  }
+  return out;
+}
+
+function renderImport(){
+  const body=Q('#imp-body'); if(!body||!_imp) return;
+  const cols=importColumns();
+  const mappedOk = _imp.map.description>=0 && _imp.map.quantity>=0;
+  const lines = mappedOk ? importLines() : [];
+  const good = lines.filter(l=>!l.problem), bad = lines.filter(l=>l.problem);
+  const tooMany = good.length>BOM_MAX_IMPORT;
+  const sel = key => `<select class="sel" style="width:100%" onchange="_imp.map['${key}']=parseInt(this.value,10);renderImport()">
+      <option value="-1">— not in file —</option>
+      ${cols.map(c=>`<option value="${c.ci}" ${_imp.map[key]===c.ci?'selected':''}>${esc(c.label)}</option>`).join('')}
+    </select>`;
+  const fieldsByKey = Object.fromEntries(IMP_FIELDS.map(f=>[f.key,f]));
+  const preview = lines.slice(0,15);
+  body.innerHTML=`
+    <div class="field-row">
+      <div class="field"><label class="lbl">Sheet</label>
+        <select class="sel" style="width:100%" onchange="selectImportSheet(this.value)" ${_imp.wb.SheetNames.length<2?'disabled':''}>
+          ${_imp.wb.SheetNames.map(n=>`<option ${n===_imp.sheet?'selected':''}>${esc(n)}</option>`).join('')}
+        </select></div>
+      <div class="field"><label class="lbl">Header row (column names)</label>
+        <input class="inp" type="number" min="1" max="${Math.max(1,_imp.rows.length)}" value="${_imp.headerRow+1}" onchange="setImportHeader((parseInt(this.value,10)||1)-1)"></div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 8px">Map columns</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      ${IMP_ORDER.map(k=>`<div class="field"><label class="lbl">${fieldsByKey[k].label}${fieldsByKey[k].req?' *':''}</label>${sel(k)}</div>`).join('')}
+    </div>
+    <div class="field-row">
+      <div class="field"><label class="lbl">Unit when the cell or column is empty</label>
+        <input class="inp" list="bom-units" value="${esc(_imp.defUnit)}" placeholder="e.g. m²" onchange="_imp.defUnit=this.value;renderImport()"></div>
+      <div class="field"><label class="lbl">Service life when empty (years)</label>
+        <input class="inp" inputmode="decimal" value="${esc(_imp.defLife)}" placeholder="none" onchange="_imp.defLife=this.value;renderImport()"></div>
+    </div>
+    ${!mappedOk?`<div class="info-box info-orange">Choose the Description and Quantity columns to see a preview.</div>`:`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px">
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Preview (first ${preview.length} of ${lines.length} rows)</div>
+      <div style="font-size:12px"><span style="color:var(--green)">${good.length} lines to import</span>${bad.length?` · <span style="color:var(--red)">${bad.length} rows skipped</span>`:''}</div>
+    </div>
+    <div style="overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r)">
+      <table class="tbl"><thead><tr><th>Row</th><th>Description</th><th>Quantity</th><th>Unit</th><th>Service life</th><th>Status</th></tr></thead>
+      <tbody>${preview.map(l=>`<tr>
+        <td class="num" style="color:var(--text3)">${l.row}</td>
+        <td>${esc(l.description)||'<span style="color:var(--text3)">—</span>'}</td>
+        <td class="num">${l.quantity>0?fmt(l.quantity):'—'}</td>
+        <td>${esc(l.unit)||'<span class="badge badge-orange" title="Lines without a unit can\'t be converted until you add one">no unit</span>'}</td>
+        <td class="num">${l.lifespan_yr>0?fmt(l.lifespan_yr)+' yr':'—'}</td>
+        <td>${l.problem?`<span class="badge badge-red">Skipped</span> <span style="font-size:10px;color:var(--text3)">${esc(l.problem)}</span>`:'<span class="badge badge-green">OK</span>'}</td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+    ${bad.length>preview.filter(l=>l.problem).length?`<div style="font-size:11px;color:var(--text3);margin-top:6px">Skipped rows further down: ${esc(bad.filter(l=>!preview.includes(l)).slice(0,20).map(l=>l.row).join(', '))}${bad.length>20?' …':''}</div>`:''}
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">Check the quantities. ${
+      _imp.decimal==='comma' ? 'The quantity column uses decimal commas, so "1.250" is read as 1250 and "45,5" as 45.5.' :
+      _imp.decimal==='dot'   ? 'The quantity column uses decimal points, so "1,250" is read as 1250 and "45.5" as 45.5.' :
+      'A single "." or "," is read as a decimal separator: "1,5" and "1.5" are both 1.5.'}</div>`}
+    ${tooMany?`<div class="info-box info-orange" style="margin-top:12px">At most ${BOM_MAX_IMPORT} lines can be imported at once.</div>`:''}
+    <div class="modal-footer" style="justify-content:space-between;align-items:center">
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center">
+        <input type="checkbox" ${_imp.replace?'checked':''} ${_proj.lines.length?'':'disabled'} onchange="_imp.replace=this.checked">
+        Replace the current ${_proj.lines.length} line${_proj.lines.length===1?'':'s'} (otherwise the import is added below them)
+      </label>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="Q('#imp-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" id="imp-go" ${good.length&&!tooMany?'':'disabled'} onclick="doImport()">Import ${good.length} line${good.length===1?'':'s'}</button>
+      </div>
+    </div>`;
+}
+
+async function doImport(){
+  const lines=importLines().filter(l=>!l.problem);
+  if(!lines.length || lines.length>BOM_MAX_IMPORT) return;
+  const btn=Q('#imp-go'); btn.disabled=true; btn.textContent='Importing…';
+  const oldIds=_proj.lines.map(l=>l.id), replace=_imp.replace && oldIds.length>0;
+  let pos=bomNextPos();
+  const rows=lines.map(l=>({assembly_id:_proj.assemblyId, description:l.description, quantity:l.quantity, unit:l.unit,
+    lifespan_yr:l.lifespan_yr, process_uuid:null, position:pos++}));
+  let inserted=0, error=null;
+  for(let k=0;k<rows.length && !error;k+=500){
+    const r=await sb.from('assembly_item').insert(rows.slice(k,k+500));
+    if(r.error) error=r.error; else inserted+=Math.min(500, rows.length-k);
+  }
+  if(error){
+    bomSaveError(error);
+    if(inserted) toast(`Imported ${inserted} of ${rows.length} lines before the error`,'error');
+  }else if(replace){
+    // Old lines are removed only after every new line was saved
+    for(let k=0;k<oldIds.length;k+=200){
+      const r=await sb.from('assembly_item').delete().in('id', oldIds.slice(k,k+200));
+      if(r.error){ toast('Imported, but could not remove the old lines: '+r.error.message,'error'); break; }
+    }
+  }
+  if(!error) toast(`Imported ${inserted} line${inserted===1?'':'s'}`,'success');
+  Q('#imp-modal')?.remove();
+  if(inserted){ await openProject(_proj.p.id); bomChanged(); }
+}
+
+// ── Results ─────────────────────────────────────
+async function calcProject(){
+  const el=Q('#bom-results'); if(!el) return;
+  el.innerHTML='<div class="card"><div class="loading-full"><div class="spin"></div>Calculating…</div></div>';
+  await checkImpactData(Object.keys(_proj.products));
+  const ready=[], excluded=[];
+  _proj.lines.forEach((l,i)=>{
+    const p=_proj.products[l.process_uuid], c=convertLine(l,p);
+    if(!c.ok) excluded.push({i, l, reason:c.reason});
+    else if(_hasData[p.uuid]===false) excluded.push({i, l, reason:'EPD has no impact data'});
+    else ready.push({i, l, p, c});
+  });
+  const {rows, error}=await fetchLciaRows(ready.map(r=>r.p.uuid));
+  if(error){ el.innerHTML=`<div class="info-box info-orange">Could not load impact data: ${esc(error.message)}</div>`; return; }
+  const usable=ready.filter(r=>{
+    if((rows[r.p.uuid]||[]).length) return true;
+    excluded.push({i:r.i, l:r.l, reason:'EPD has no LCIA results'}); return false;
+  });
+  excluded.sort((a,b)=>a.i-b.i);
+  const excludedBox = excluded.length ? `<div class="info-box info-orange"><strong>${excluded.length} line${excluded.length===1?' is':'s are'} not included:</strong>
+      ${excluded.slice(0,30).map(x=>`<div>Line ${x.i+1} · ${esc(x.l.description||'')}: ${esc(x.reason)}</div>`).join('')}${excluded.length>30?`<div>… and ${excluded.length-30} more</div>`:''}</div>` : '';
+  if(!usable.length){
+    el.innerHTML=`<div class="card"><div class="card-title" style="margin-bottom:12px">Results</div>${excludedBox||''}<div class="empty-sub">Match lines to EPDs with convertible units to see results.</div></div>`;
+    return;
+  }
+
+  const items=usable.map(r=>({name:r.l.description||`Line ${r.i+1}`, lineNo:r.i+1, epd:r.p, inQty:r.l.quantity, inUnit:r.l.unit,
+    qty:r.c.count, lifespan:Number(r.l.lifespan_yr)||0}));
+  const {totals, lines, summedNotes}=calcEn15978(items, usable.map(r=>rows[r.p.uuid]));
+  _proj.calculated=true;
+
+  const grand=totalA1C4(totals[GWP]);
+  const noGwp=lines.filter(l=>totalA1C4(l.totals[GWP])===null);
+  // GWP-total A1-A3 per kg of product, where the EPD tells us its mass
+  const suspicious=lines.filter((l,k)=>{
+    const a13=impactPivot(rows[usable[k].p.uuid]).pivot[GWP]?.['A1-A3'];
+    const d=parseDeclared(l.epd.declared_unit);
+    const kg = d?.dim==='mass' ? d.amount*d.f : Number(l.epd.mass_per_unit)>0 ? Number(l.epd.mass_per_unit) : null;
+    if(a13===undefined || !kg) return false;
+    l.gwpPerKg = a13/kg;
+    return l.gwpPerKg > GWP_PER_KG_CHECK;
+  });
+  const area=Number(_proj.p.floor_area);
+  const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
+    ? `<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total A1–C4 per m²</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(grand/area)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq/m² (${esc(String(area))} m², ${RSP} yr)</div></div>` : '';
+  const c14 = t => hasAny(t,['C1','C2','C3','C4']) ? sumMods(t,['C1','C2','C3','C4']) : null;
+  const top = lines.filter(l=>totalA1C4(l.totals[GWP])!==null).sort((a,b)=>totalA1C4(b.totals[GWP])-totalA1C4(a.totals[GWP])).slice(0,5);
+
+  el.innerHTML=`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div><div class="card-title">Results (${RSP}-year reference study period, EN 15978)</div>
+          <div class="card-sub">${lines.length} of ${_proj.lines.length} lines included</div></div>
+        ${en15978Headline(totals, perArea)}
+      </div>
+      ${excludedBox}
+      ${noGwp.length?`<div class="info-box info-orange">No GWP-total in the EPD (often EN 15804+A1 EPDs, which only report GWP), so these lines add nothing to the GWP-total figures: ${esc(noGwp.map(l=>`line ${l.lineNo}`).join(', '))}</div>`:''}
+      ${suspicious.length?`<div class="info-box info-orange"><strong>Check these EPDs:</strong> their GWP-total A1-A3 is over ${GWP_PER_KG_CHECK} kg CO₂-eq per kg of product, which usually means the values are per tonne while the declared unit says kg. The results use the values as stored.
+        ${suspicious.map(l=>`<div>Line ${l.lineNo} · ${pname(l.epd)}: ${fmt(l.gwpPerKg)} kg CO₂-eq/kg (declared unit ${esc(l.epd.declared_unit||'')})</div>`).join('')}</div>`:''}
+
+      <div class="card-title" style="margin-bottom:8px">Top 5 contributors (GWP-total A1–C4)</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        ${top.map((l,k)=>{
+          const v=totalA1C4(l.totals[GWP]), share=grand>0?v/grand*100:null;
+          return `<div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px">
+              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--text3);font-family:var(--mono)">${k+1}.</span> <strong>${esc(l.name)}</strong> <span style="color:var(--text3);font-size:11px">· line ${l.lineNo} · ${pname(l.epd)}</span></div>
+              <div class="num" style="white-space:nowrap"><span class="${v<0?'neg':'pos'}">${fmt(v)}</span> kg CO₂-eq${share!==null?` · ${share.toFixed(1)}%`:''}</div>
+            </div>
+            <div class="gwp-bar-wrap"><div class="gwp-bar" style="width:${share!==null?Math.max(0,Math.min(100,share)).toFixed(1):0}%;background:var(--orange)"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="card-title" style="margin-bottom:8px">GWP-total per line (kg CO₂-eq)</div>
+      <div style="overflow-x:auto;margin-bottom:16px">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Description</th><th>EPD</th><th>Quantity</th><th>Declared units</th><th>Service life</th><th>NR</th><th>A1-A3</th><th>A4</th><th>A5</th><th>B4</th><th>C1–C4</th><th>Total A1–C4</th><th${D_BORDER}>D (separate)</th></tr></thead>
+        <tbody>${lines.map(l=>{ const t=l.totals[GWP]; return `<tr>
+          <td class="num" style="color:var(--text3)">${l.lineNo}</td>
+          <td style="font-weight:600">${esc(l.name)}</td>
+          <td style="font-size:11px;color:var(--text2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(l.epd)}">${pname(l.epd)}</td>
+          <td class="num" style="white-space:nowrap">${fmt(l.inQty)} ${esc(l.inUnit||'')}</td>
+          <td class="num" style="white-space:nowrap">${fmt(l.qty)} × ${esc(l.epd.declared_unit||'')}</td>
+          <td class="num">${l.lifespan>0?fmt(l.lifespan)+' yr':'—'}</td><td class="num">${l.NR}</td>
+          ${numCell(t?.['A1-A3'])}${numCell(t?.A4)}${numCell(t?.A5)}${numCell(t?.B4)}${numCell(c14(t))}
+          ${numCell(totalA1C4(t)).replace('<td ','<td style="font-weight:600" ')}${numCell(t?.D, D_BORDER)}
+        </tr>`; }).join('')}</tbody>
+        <tfoot><tr>
+          <td></td><td style="font-weight:700" colspan="6">Total (${lines.length} lines)</td>
+          ${numCell(totals[GWP]?.['A1-A3'])}${numCell(totals[GWP]?.A4)}${numCell(totals[GWP]?.A5)}${numCell(totals[GWP]?.B4)}${numCell(c14(totals[GWP]))}
+          ${numCell(grand).replace('<td ','<td style="font-weight:700" ')}${numCell(totals[GWP]?.D, D_BORDER)}
+        </tr></tfoot>
+      </table>
+      </div>
+      ${summedNotes.length?`<div class="info-box info-blue">No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${esc(summedNotes.join('; '))}</div>`:''}
+      ${en15978Indicators(totals)}
+      ${en15978Formula(`Quantity in declared units: same kind of unit → <code>qty × unit factor ÷ declared amount</code> (e.g. 2 t on a "1000 kg" EPD = 2); a mass on an m², m³, m or piece EPD → <code>kg ÷ mass per declared unit</code>. Anything else (e.g. m² on an m³ EPD) is not converted and the line is left out.<br>`)}
+    </div>`;
 }
 
 // ══════════════════════════════════════════════
