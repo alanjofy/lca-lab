@@ -249,6 +249,7 @@ a:hover{text-decoration:underline}
       <div class="nav-item" onclick="nav('contacts')" id="nav-contacts"><span class="ni">◎</span> Manufacturers</div>
       <div class="nav-item" onclick="nav('compare')" id="nav-compare"><span class="ni">⇄</span> Compare</div>
       <div class="nav-item" onclick="nav('calculator')" id="nav-calculator"><span class="ni">∑</span> Calculator</div>
+      <div class="nav-item" onclick="nav('pcr')" id="nav-pcr"><span class="ni">§</span> PCR library</div>
       <div class="nav-section">Projects</div>
       <div class="nav-item" onclick="nav('building')" id="nav-building"><span class="ni">▦</span> Building LCA</div>
       <div class="nav-item" onclick="nav('product-lca')" id="nav-product-lca"><span class="ni">◈</span> Product LCA</div>
@@ -336,7 +337,7 @@ function nav(page){
   const titles = {
     dashboard:'Dashboard', products:'Products', contacts:'Manufacturers',
     compare:'Compare', calculator:'Calculator', building:'Building LCA',
-    'product-lca':'Product LCA', custom:'My Products'
+    'product-lca':'Product LCA', custom:'My Products', pcr:'PCR library'
   };
   Q('#page-title').textContent = titles[page] || page;
   Q('#global-search-wrap').style.display = page==='products' ? 'flex' : 'none';
@@ -348,6 +349,7 @@ function nav(page){
   else if(page==='building') loadBuilding();
   else if(page==='product-lca') loadProductLca();
   else if(page==='custom')   loadCustom();
+  else if(page==='pcr')      loadPcrLibrary();
 }
 
 // ══════════════════════════════════════════════
@@ -770,6 +772,7 @@ async function showProduct(uuid){
           </div>
         </div>
       </div>
+      <div class="card" id="prod-pcrs"><div style="font-size:12px;color:var(--text3)">Looking up applicable PCRs…</div></div>
       <div class="tabs">
         <div class="tab active" id="tab-lcia-btn" onclick="swTab('tab-lcia')">LCIA Results</div>
         <div class="tab" id="tab-lci-btn" onclick="swTab('tab-lci')">LCI</div>
@@ -798,6 +801,7 @@ async function showProduct(uuid){
     </div>
   `);
   applyDataFlags();
+  renderProductPcrs(p);
 }
 
 function swTab(active){
@@ -2098,6 +2102,223 @@ async function calcProject(){
       ${en15978Indicators(totals)}
       ${en15978Formula(`Quantity in declared units: same kind of unit → <code>qty × unit factor ÷ declared amount</code> (e.g. 2 t on a "1000 kg" EPD = 2); a mass on an m², m³, m or piece EPD → <code>kg ÷ mass per declared unit</code>. Anything else (e.g. m² on an m³ EPD) is not converted and the line is left out.<br>`)}
     </div>`;
+}
+
+// ══════════════════════════════════════════════
+// PCR LIBRARY
+// Tables from supabase/migrations/20261216_pcr_library.sql, data from supabase/seed/20261216_pcr_seed.sql.
+// Before the migration has run the tables don't exist: the page explains that, and the
+// product page leaves out its "Applicable PCRs" box.
+// ══════════════════════════════════════════════
+const PCR_MIGRATION = 'supabase/migrations/20261216_pcr_library.sql';
+const PCR_SEED = 'supabase/seed/20261216_pcr_seed.sql';
+const PCR_KINDS = {core:'Core', part_a:'Part A', part_b:'Part B', c_pcr:'c-PCR'};
+const PCR_KIND_ORDER = ['core','part_a','part_b','c_pcr'];
+const PCR_STATUS_BADGE = {valid:'badge-green', superseded:'badge-gray', draft:'badge-orange'};
+// Program operator as shown in the app (operatorName) → program_operator.id
+const OPERATOR_IDS = {'IBU':'ibu', 'Kiwa-Ecobility Experts':'kiwa', 'ift Rosenheim':'ift', 'Bau EPD':'bauepd'};
+let _pcrProbe = null, _pcrData = null;
+let _pcrFilter = {op:'', kind:'', status:''};
+
+function pcrSupported(){
+  return _pcrProbe ||= Promise.resolve(sb.from('pcr_document').select('id').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['PGRST205','42P01'].includes(error.code)) _pcrProbe = null;   // e.g. network: check again next time
+    return false;
+  }, ()=>{ _pcrProbe = null; return false; });
+}
+
+// All four tables (small: a few hundred rows), cached for the session. null = not available.
+async function loadPcrData(){
+  if(_pcrData) return _pcrData;
+  if(!await pcrSupported()) return null;
+  const [ops, docs, scopes, reqs] = await Promise.all([
+    sb.from('program_operator').select('*').order('name'),
+    sb.from('pcr_document').select('*').order('title'),
+    sb.from('pcr_scope').select('pcr_id,category_pattern,source_url,checked_at'),
+    sb.from('pcr_requirement').select('pcr_id,kind,code,level,note,source_url,checked_at').order('id'),
+  ]);
+  const err = [ops,docs,scopes,reqs].find(r=>r.error);
+  if(err){ console.warn('PCR library could not be loaded:', err.error.message); return null; }
+  const d = {ops:ops.data||[], docs:docs.data||[], scopes:scopes.data||[], reqs:reqs.data||[]};
+  d.op  = Object.fromEntries(d.ops.map(o=>[o.id,o]));
+  d.doc = Object.fromEntries(d.docs.map(x=>[x.id,x]));
+  d.scopeRes = {};
+  d.scopes.forEach(s=>(d.scopeRes[s.pcr_id]=d.scopeRes[s.pcr_id]||[]).push(ilikeRegex(s.category_pattern)));
+  return _pcrData = d;
+}
+
+// SQL ILIKE pattern → case-insensitive RegExp (% any text, _ one character, \ escapes)
+function ilikeRegex(pat){
+  let re='';
+  const s=String(pat||'');
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(c==='\\' && i+1<s.length){ re+=s[++i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+    else if(c==='%') re+='.*';
+    else if(c==='_') re+='.';
+    else re+=c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  }
+  return new RegExp('^'+re+'$','is');
+}
+
+const pcrOperatorId = (d, publisher) => {
+  const n = operatorName(publisher);
+  if(!n) return null;
+  if(OPERATOR_IDS[n]) return OPERATOR_IDS[n];
+  const o = d.ops.find(o=>[o.name,o.short_name].some(x=>x && x.toLowerCase()===n.toLowerCase()));
+  return o ? o.id : null;
+};
+// PCRs whose scope matches the product's category_l1 or category_l2, split into the
+// product's own program operator and other operators
+function applicablePcrs(d, p){
+  const cats = [p.category_l1, p.category_l2].map(c=>String(c||'').trim()).filter(Boolean);
+  const hit = cats.length ? d.docs.filter(x=>(d.scopeRes[x.id]||[]).some(re=>cats.some(c=>re.test(c)))) : [];
+  const opId = pcrOperatorId(d, p.publisher);
+  const rank = x => (x.status==='valid'?0:x.status==='draft'?1:2)*10 + PCR_KIND_ORDER.indexOf(x.kind);
+  hit.sort((a,b)=>rank(a)-rank(b) || a.title.localeCompare(b.title));
+  return {opId, own: opId ? hit.filter(x=>x.operator_id===opId) : [], other: hit.filter(x=>!opId || x.operator_id!==opId)};
+}
+
+const pcrKindBadge = x => `<span class="badge badge-blue">${esc(PCR_KINDS[x.kind]||x.kind)}</span>`;
+const pcrStatusBadge = x => x.status ? `<span class="badge ${PCR_STATUS_BADGE[x.status]||'badge-gray'}">${esc(x.status)}</span>` : '';
+const pcrLabel = x => `${x.code?`<span class="num" style="color:var(--text3)">${esc(x.code)}</span> `:''}${esc(x.title)}`;
+const pcrDate = v => v ? esc(String(v)) : '—';
+const pcrSource = r => r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">source</a>${r.checked_at?` · checked ${esc(String(r.checked_at))}`:''}` : '<span style="color:var(--text3)">no source</span>';
+// Parent chain, nearest first (guards against cycles)
+function pcrParents(d, x){
+  const out=[], seen=new Set([x.id]);
+  for(let p=d.doc[x.parent_id]; p && !seen.has(p.id); p=d.doc[p.parent_id]){ seen.add(p.id); out.push(p); }
+  return out;
+}
+
+// Product page box ("Applicable PCRs")
+async function renderProductPcrs(p){
+  const el = Q('#prod-pcrs'); if(!el) return;
+  const d = await loadPcrData();
+  if(!d){ el.remove(); return; }
+  const {opId, own, other} = applicablePcrs(d, p);
+  const opName = opId ? (d.op[opId]?.short_name || d.op[opId]?.name || opId) : operatorName(p.publisher);
+  const row = x => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      ${pcrKindBadge(x)}${pcrStatusBadge(x)}${x.en15804_version?`<span class="badge badge-gray">EN 15804+${esc(x.en15804_version)}</span>`:''}
+      <a style="cursor:pointer;font-weight:600" onclick="showPcr('${esc(x.id)}')">${pcrLabel(x)}</a>
+      ${x.version?`<span style="color:var(--text3)">${esc(x.version)}</span>`:''}
+      ${pcrParents(d,x).length?`<span style="color:var(--text3);font-size:11px">under ${pcrParents(d,x).map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${esc(pp.code||pp.title)}</a>`).join(' → ')}</span>`:''}
+    </div>`;
+  el.innerHTML = `<div class="card-title" style="margin-bottom:6px">Applicable PCRs</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Matched on the category (${esc([p.category_l1,p.category_l2].filter(Boolean).join(' / ')||'none')})${opName?` and the program operator (${esc(opName)})`:''} · <a style="cursor:pointer" onclick="nav('pcr')">PCR library</a></div>
+    ${own.length ? own.map(row).join('') : `<div class="empty-sub" style="padding:6px 0">No PCR mapped yet${!opId&&opName?` for ${esc(opName)}`:''}.</div>`}
+    ${other.length?`<div style="font-size:11px;color:var(--text3);margin-top:8px">Other operators' PCRs for this category:</div>${other.map(row).join('')}`:''}`;
+}
+
+async function loadPcrLibrary(){
+  setPage('<div class="loading-full"><div class="spin"></div>Loading PCR library…</div>');
+  const d = await loadPcrData();
+  if(!d){
+    setPage(`<div style="padding:20px"><div class="card"><div class="empty"><div class="empty-icon">§</div><div class="empty-title">The PCR library isn't set up yet</div>
+      <div class="empty-sub">Run <code>${PCR_MIGRATION}</code> and then <code>${PCR_SEED}</code> in the Supabase SQL editor, then reload this page.</div></div></div></div>`);
+    return;
+  }
+  const f = _pcrFilter;
+  const docs = d.docs.filter(x=>(!f.op || (x.operator_id||'__std')===f.op) && (!f.kind || x.kind===f.kind) && (!f.status || x.status===f.status));
+  const groups = [...d.ops.map(o=>({o, id:o.id})), {o:{name:'Standards', notes:'Documents without a program operator, such as EN 15804+A2 itself.'}, id:'__std'}];
+  const sel = (key, label, opts) => `<select class="sel" aria-label="${label}" onchange="_pcrFilter.${key}=this.value;loadPcrLibrary()">
+      <option value="">${label}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${f[key]===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  const filtersOn = f.op||f.kind||f.status;
+  const body = groups.map(({o,id})=>{
+    const list = docs.filter(x=>(x.operator_id||'__std')===id)
+      .sort((a,b)=>PCR_KIND_ORDER.indexOf(a.kind)-PCR_KIND_ORDER.indexOf(b.kind) || (a.code||a.title).localeCompare(b.code||b.title));
+    if(!list.length && (filtersOn || id==='__std')) return '';
+    return `<div class="card">
+      <div class="card-header" style="margin-bottom:8px"><div>
+        <div class="card-title">${esc(o.name)}${o.short_name&&o.short_name!==o.name?` <span style="color:var(--text3);font-weight:400">(${esc(o.short_name)})</span>`:''}</div>
+        <div class="card-sub">${[o.country&&esc(o.country), o.website&&`<a href="${esc(/^https?:/i.test(o.website)?o.website:'https://'+o.website)}" target="_blank" rel="noopener">${esc(o.website.replace(/^https?:\/\//,''))}</a>`,
+          o.ecoplatform_member===true?'<span class="badge badge-green">ECO Platform member</span>':o.ecoplatform_member===false?'<span class="badge badge-gray">not an ECO Platform member</span>':'',
+          o.notes&&esc(o.notes), o.id&&pcrSource(o)].filter(Boolean).join(' · ')}</div></div></div>
+      ${list.length?`<table class="tbl"><thead><tr><th>PCR</th><th>Kind</th><th>Version</th><th>Valid until</th><th>Status</th><th>EN 15804</th></tr></thead><tbody>
+        ${list.map(x=>`<tr class="clickable" onclick="showPcr('${esc(x.id)}')">
+          <td style="font-weight:600">${pcrLabel(x)}</td><td>${pcrKindBadge(x)}</td><td style="font-size:11px">${esc(x.version||'—')}</td>
+          <td class="num">${pcrDate(x.valid_until)}</td><td>${pcrStatusBadge(x)||'—'}</td><td>${x.en15804_version?'+'+esc(x.en15804_version):'—'}</td></tr>`).join('')}
+      </tbody></table>`:'<div class="empty-sub">No PCRs recorded yet.</div>'}
+    </div>`;
+  }).join('');
+  setPage(`<div style="padding:20px">
+    <div class="search-bar">
+      ${sel('op','All operators',[...d.ops.map(o=>[o.id,o.short_name||o.name]),['__std','Standards (no operator)']])}
+      ${sel('kind','All kinds',PCR_KIND_ORDER.map(k=>[k,PCR_KINDS[k]]))}
+      ${sel('status','All statuses',[['valid','Valid'],['superseded','Superseded'],['draft','Draft']])}
+      ${filtersOn?`<button class="btn btn-ghost btn-sm" onclick="_pcrFilter={op:'',kind:'',status:''};loadPcrLibrary()">✕ Clear</button>`:''}
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">${docs.length} of ${d.docs.length} documents · ${d.ops.length} program operators. Every entry links to the page it was checked on.</div>
+    ${body || '<div class="card"><div class="empty"><div class="empty-title">No PCRs match these filters</div></div></div>'}
+  </div>`);
+}
+
+async function showPcr(id){
+  setPage('<div class="loading-full"><div class="spin"></div>Loading PCR…</div>');
+  const d = await loadPcrData();
+  const x = d?.doc[id];
+  if(!x){ setPage('<div class="empty"><div class="empty-title">PCR not found</div></div>'); return; }
+  Q('#page-title').textContent = 'PCR library';
+  const o = d.op[x.operator_id];
+  const parents = pcrParents(d, x);
+  const children = d.docs.filter(c=>c.parent_id===x.id).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title));
+  const scopes = d.scopes.filter(s=>s.pcr_id===x.id);
+  const reqs = d.reqs.filter(r=>r.pcr_id===x.id);
+  const link = c => `<a style="cursor:pointer" onclick="showPcr('${esc(c.id)}')">${pcrLabel(c)}</a> ${pcrKindBadge(c)}`;
+  const reqTable = kind => {
+    const rs = reqs.filter(r=>r.kind===kind); if(!rs.length) return '';
+    const lv = {mandatory:'badge-green', optional:'badge-blue', not_allowed:'badge-red'};
+    return `<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px">${{module:'Modules',indicator:'Indicators',rule:'Rules'}[kind]}</div>
+      <table class="tbl"><tbody>${rs.map(r=>`<tr><td style="font-weight:600;white-space:nowrap">${esc(r.code)}</td><td><span class="badge ${lv[r.level]||'badge-gray'}">${esc(r.level.replace('_',' '))}</span></td>
+        <td style="font-size:11px;color:var(--text2)">${esc(r.note||'')}</td><td style="font-size:10px;white-space:nowrap">${pcrSource(r)}</td></tr>`).join('')}</tbody></table>`;
+  };
+  // Inherited requirements (e.g. EN 15804+A2 modules for a Part B) are listed with their own source
+  const inherited = parents.filter(pp=>d.reqs.some(r=>r.pcr_id===pp.id));
+  setPage(`<div style="padding:20px">
+    <div class="back-btn" onclick="nav('pcr')">← Back to PCR library</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
+        <div style="flex:1;min-width:260px">
+          <div style="display:flex;gap:6px;margin-bottom:6px">${pcrKindBadge(x)}${pcrStatusBadge(x)}${x.en15804_version?`<span class="badge badge-gray">EN 15804+${esc(x.en15804_version)}</span>`:''}</div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-bottom:10px">${esc(x.title)}</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            ${[['Program operator', o?(o.short_name||o.name):'— (standard)'],['Code',x.code],['Version',x.version],['Valid from',x.valid_from],['Valid until',x.valid_until]]
+              .map(([k,v])=>v?`<div><div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em">${k}</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(String(v))}</div></div>`:'').join('')}
+          </div>
+          ${x.notes?`<div style="font-size:12px;color:var(--text2);margin-top:10px">${esc(x.notes)}</div>`:''}
+          <div style="font-size:11px;color:var(--text3);margin-top:10px">${pcrSource(x)}</div>
+        </div>
+        ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📄 Open document</a>`:''}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Hierarchy</div>
+        ${parents.length?`<div style="font-size:11px;color:var(--text3)">Under</div>${parents.map(pp=>`<div style="font-size:12px;padding:3px 0">${link(pp)}</div>`).join('')}`:''}
+        ${children.length?`<div style="font-size:11px;color:var(--text3);margin-top:6px">${children.length} child document${children.length===1?'':'s'}</div>${children.map(c=>`<div style="font-size:12px;padding:3px 0">${link(c)} ${pcrStatusBadge(c)}</div>`).join('')}`:''}
+        ${!parents.length&&!children.length?'<div class="empty-sub">No parent or child documents recorded.</div>':''}
+      </div>
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Scope (product categories)</div>
+        ${scopes.length?scopes.map(s=>`<div style="font-size:12px;padding:3px 0"><code>${esc(s.category_pattern)}</code></div>`).join('')+
+          `<div style="font-size:11px;color:var(--text3);margin-top:6px" id="pcr-scope-count">Counting matching products…</div>`
+          :'<div class="empty-sub">No categories mapped.</div>'}
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Requirements</div>
+      ${reqs.length?['module','indicator','rule'].map(reqTable).join(''):'<div class="empty-sub" style="margin-top:6px">No requirements recorded for this document.</div>'}
+      ${inherited.length?`<div style="font-size:12px;color:var(--text2);margin-top:10px">Also applies: the requirements of ${inherited.map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${esc(pp.code||pp.title)}</a>`).join(', ')}.</div>`:''}
+    </div>
+  </div>`);
+  if(scopes.length) countScopeProducts(scopes.map(s=>s.category_pattern));
+}
+
+// Number of products whose category_l1 / category_l2 matches any of the patterns
+async function countScopeProducts(patterns){
+  const q = s => '"' + String(s).replace(/[\\"]/g,'\\$&') + '"';
+  const conds = patterns.flatMap(p=>[`category_l1.ilike.${q(p)}`, `category_l2.ilike.${q(p)}`]);
+  const {count, error} = await sb.from('process').select('uuid',{count:'exact', head:true}).or(conds.join(','));
+  const el = Q('#pcr-scope-count'); if(!el) return;
+  el.textContent = error ? '' : `${fmtN(count||0)} product${count===1?'':'s'} in the database match these categories`;
 }
 
 // ══════════════════════════════════════════════
