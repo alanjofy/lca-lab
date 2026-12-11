@@ -169,6 +169,7 @@ a:hover{text-decoration:underline}
 .info-blue{background:rgba(59,130,246,.08);border-color:var(--blue);color:var(--text2)}
 .info-orange{background:rgba(249,115,22,.08);border-color:var(--orange);color:var(--text2)}
 .info-green{background:rgba(34,197,94,.08);border-color:var(--green);color:var(--text2)}
+.info-red{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--text2)}
 
 /* ── Toast ───────────────────────────────────────── */
 #toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
@@ -392,6 +393,26 @@ const VALIDITY_FILTERS = {
   unknown: {label:'No validity date', apply:q=>q.or('valid_until.is.null,valid_until.eq.')},
 };
 
+// ── Excluded EPDs ───────────────────────────────
+// process.excluded / exclusion_reason come from supabase/migrations/20261214_process_exclusion.sql.
+// Until that has run the columns don't exist: everything then works as before, without the feature.
+let _exclProbe = null;
+let _showExcluded = false;   // "Show excluded" checkbox (product search and EPD picker)
+function exclusionSupported(){
+  return _exclProbe ||= Promise.resolve(sb.from('process').select('excluded,exclusion_reason').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['42703','PGRST204'].includes(error.code)) _exclProbe = null;   // e.g. network: check again next time
+    return false;
+  }, ()=>{ _exclProbe = null; return false; });
+}
+// Column list plus the exclusion columns when they exist
+async function withExclCols(cols){ return cols + (await exclusionSupported() ? ',excluded,exclusion_reason' : ''); }
+// Hide excluded EPDs unless "Show excluded" is ticked. Synchronous on purpose: a query builder is
+// thenable, so returning it from an async function would run it. Pass `await exclusionSupported()`.
+const hideExcluded = (query, supported) => (supported && !_showExcluded) ? query.eq('excluded', false) : query;
+const excludedBadge = p => p?.excluded ? `<span class="badge badge-red" title="${esc(p.exclusion_reason||'Excluded because of errors in the source data')}">Excluded</span>` : '';
+const showExcludedToggle = onchange => `<label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="show-excluded" ${_showExcluded?'checked':''} onchange="_showExcluded=this.checked;${onchange}"> Show excluded</label>`;
+
 // ── Program operators ───────────────────────────
 // One spelling per operator. Same rules as supabase/migrations/20261212_normalise_publisher.sql
 // and scripts/reimport_oekobaudat.py; the filter patterns also match the old spellings.
@@ -548,9 +569,11 @@ function ilikeQuoted(s){
 async function loadProducts(q='', cat='', offset=0){
   _prodQ = q; _prodCat = cat; _prodOffset = offset;
   if(offset===0) setPage('<div class="loading-full"><div class="spin"></div>Searching products…</div>');
+  const excl = await exclusionSupported();
   let query = sb.from('process')
-    .select('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid,valid_until,publisher', {count:'exact'})
+    .select(await withExclCols('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid,valid_until,publisher'), {count:'exact'})
     .range(offset, offset+49);
+  query = hideExcluded(query, excl);
   if(q){
     const pat = ilikeQuoted(q);
     query = query.or(`name_en.ilike.${pat},name_de.ilike.${pat},manufacturer.ilike.${pat}`);
@@ -582,6 +605,7 @@ async function loadProducts(q='', cat='', offset=0){
           ${OPERATORS.map(o=>`<option value="${esc(o.name)}" ${_prodOperator===o.name?'selected':''}>${esc(o.name)}</option>`).join('')}
           <option value="__other" ${_prodOperator==='__other'?'selected':''}>Other</option>
         </select>
+        ${excl?showExcludedToggle('loadProducts(_prodQ,_prodCat,0)'):''}
         <button class="btn btn-ghost btn-sm" onclick="showCatFilter()">⊞ Category ${cat?'(1)':''}</button>
         ${filtersOn?`<button class="btn btn-ghost btn-sm" onclick="clearProdFilters()">✕ Clear</button>`:''}
       </div>
@@ -599,7 +623,7 @@ async function loadProducts(q='', cat='', offset=0){
         </tr></thead>
         <tbody>
           ${(data||[]).map(p=>`<tr class="clickable" onclick="showProduct('${p.uuid}')">
-            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}${validityBadge(p)}</div></td>
+            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}${excludedBadge(p)}${validityBadge(p)}</div></td>
             <td style="color:var(--text2);font-size:11px">${esc(p.manufacturer||'—')}</td>
             <td style="color:var(--text2);font-size:11px">${esc(operatorName(p.publisher)||'—')}</td>
             <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
@@ -700,10 +724,11 @@ async function showProduct(uuid){
   setPage(`
     <div style="padding:20px">
       <div class="back-btn" onclick="nav('products')">← Back to products</div>
+      ${p.excluded?`<div class="info-box info-red"><strong>Excluded from calculations:</strong> ${esc(p.exclusion_reason||'errors in the source data')}</div>`:''}
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:260px">
-            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)} ${validityBadge(p)}</div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)} ${excludedBadge(p)} ${validityBadge(p)}</div>
             <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:14px">${p.uuid}</div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
               ${[['Manufacturer',p.manufacturer],['Location',p.location],['Year',p.reference_year],['Standard',p.standard],
@@ -824,36 +849,73 @@ async function addToCompare(uuid, name){
   toast(`Added to compare: ${name}`,'success');
 }
 
+// Declared unit in base units ("1000 kg" and "1 t" → mass:1000), to check comparability
+function declaredKey(u){
+  const d=parseDeclared(u);
+  return d ? `${d.dim}:${+(d.amount*d.f).toPrecision(6)}` : String(u||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+// Reasons two or more EPDs can't be compared one-to-one ([] = comparable)
+function compareIssues(prods){
+  const issues=[];
+  const group=(key,label)=>{
+    const g={};
+    prods.forEach(p=>{ const k=key(p); if(k) (g[k]=g[k]||{label:label(p), names:[]}).names.push(pname(p)); });
+    return Object.values(g);
+  };
+  const units=group(p=>declaredKey(p.declared_unit)||'(none)', p=>esc(p.declared_unit||'no declared unit'));
+  if(units.length>1) issues.push(`different declared units: ${units.map(u=>`<strong>${u.label}</strong> (${u.names.join(', ')})`).join('; ')}`);
+  const vers=group(p=>p.en15804_version||'', p=>`EN 15804+${esc(p.en15804_version)}`);
+  if(vers.length>1) issues.push(`different EN 15804 versions: ${vers.map(v=>`<strong>${v.label}</strong> (${v.names.join(', ')})`).join('; ')}. +A1 EPDs report GWP, +A2 EPDs GWP-total, with different characterisation factors`);
+  return issues;
+}
+
+// Per 1 declared unit, no replacements: the Calculator's EN 15978 result for qty 1 and no service life.
 async function loadCompare(){
   if(!_cmpList.length){
     setPage(`<div style="padding:20px"><div class="card"><div class="empty"><div class="empty-icon">⇄</div><div class="empty-title">No products to compare</div><div class="empty-sub">Browse products and click "+ Compare" to add up to 4 products</div><button class="btn btn-primary" style="margin-top:12px" onclick="nav('products')">Browse Products</button></div></div></div>`);
     return;
   }
   setPage('<div class="loading-full"><div class="spin"></div>Loading comparison…</div>');
-  const results = await Promise.all(_cmpList.map(async item=>{
-    const {data:p} = await sb.from('process').select('uuid,name_en,name_de,manufacturer,declared_unit').eq('uuid',item.uuid).single();
-    const {data:imp} = await sb.from('impact').select('indicator_code,module,value').eq('process_uuid',item.uuid).eq('data_type','LCIA');
-    const pivot={};
-    (imp||[]).forEach(i=>{ pivot[i.indicator_code]=pivot[i.indicator_code]||{}; pivot[i.indicator_code][i.module]=i.value; });
-    return {p,pivot};
-  }));
-  const gwpMax = Math.max(...results.map(r=>Object.values(r.pivot['GWP-total']||{}).reduce((s,v)=>s+(v||0),0)));
+  const list=[..._cmpList];
+  const [procs, lcia] = await Promise.all([
+    Promise.all(list.map(item=>sb.from('process').select('*').eq('uuid',item.uuid).maybeSingle())),
+    fetchLciaRows(list.map(x=>x.uuid)),
+  ]);
+  if(lcia.error){ setPage(`<div style="padding:20px"><div class="info-box info-orange">Could not load impact data: ${esc(lcia.error.message)}</div></div>`); return; }
+  const results=list.map((item,k)=>{
+    const p=procs[k].data || {uuid:item.uuid, name_en:item.name};
+    const rows=lcia.rows[item.uuid]||[];
+    const {totals}=calcEn15978([{qty:1, lifespan:0, name:item.name}], [rows]);
+    return {p, totals, summed:impactPivot(rows).summed};
+  });
+  const val=(r,code)=>({a13:r.totals[code]?.['A1-A3'], ac:totalA1C4(r.totals[code]), d:r.totals[code]?.D});
+  const gwpMax=Math.max(0, ...results.map(r=>val(r,GWP).ac??0));
+  const issues=compareIssues(results.map(r=>r.p));
+  const codes=[...new Set(results.flatMap(r=>Object.keys(r.totals)))].sort((a,b)=>(b===GWP)-(a===GWP));
+  const summed=results.filter(r=>r.summed.length);
+  const big=(v,color)=>`<div style="font-size:18px;font-weight:700;font-family:var(--mono);color:${color}">${v==null?'—':fmt(v)}</div>`;
+  const lbl=t=>`<div style="font-size:11px;color:var(--text3);margin-top:8px">${t}</div>`;
+
   setPage(`
     <div style="padding:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div style="font-size:16px;font-weight:700">Product Comparison</div>
+        <div><div style="font-size:16px;font-weight:700">Product Comparison</div>
+          <div style="font-size:11px;color:var(--text3)">Per declared unit of each EPD, EN 15978 modules as in the Calculator (no replacements)</div></div>
         <button class="btn btn-danger btn-sm" onclick="_cmpList=[];loadCompare()">Clear All</button>
       </div>
+      ${issues.length?`<div class="info-box info-orange"><strong>Not directly comparable:</strong> ${issues.join('. ')}.</div>`:''}
       <div style="display:grid;grid-template-columns:repeat(${results.length},1fr);gap:12px;margin-bottom:20px">
         ${results.map((r,i)=>{
-          const gwp=Object.values(r.pivot['GWP-total']||{}).reduce((s,v)=>s+(v||0),0);
-          const pct=gwpMax>0?gwp/gwpMax*100:0;
+          const g=val(r,GWP), pct=gwpMax>0&&g.ac>0?g.ac/gwpMax*100:0;
           return `<div class="card">
-            <div style="font-size:13px;font-weight:600;margin-bottom:4px">${pname(r.p)}</div>
-            <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${esc(r.p?.manufacturer||'')}</div>
-            <div style="font-size:11px;color:var(--text3);margin-bottom:4px">GWP-total</div>
-            <div style="font-size:18px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(gwp)}</div>
-            <div style="font-size:9px;color:var(--text3);margin-bottom:8px">kg CO₂-eq</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px">${pname(r.p)} ${excludedBadge(r.p)}</div>
+            <div style="font-size:11px;color:var(--text3)">${esc(r.p?.manufacturer||'')}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:4px"><span class="num">${esc(r.p?.declared_unit||'—')}</span>${r.p?.en15804_version?` · EN 15804+${esc(r.p.en15804_version)}`:''}</div>
+            ${g.ac==null&&g.a13==null?`<div class="info-box info-orange" style="margin:8px 0 0">No GWP-total${r.p?.en15804_version==='A1'?' (EN 15804+A1 EPDs report GWP)':''}</div>`:''}
+            ${lbl('GWP-total A1–A3')}${big(g.a13,'var(--text)')}
+            ${lbl('GWP-total A1–C4')}${big(g.ac,'var(--orange)')}
+            ${lbl('Module D (separate)')}${big(g.d,'var(--text2)')}
+            <div style="font-size:9px;color:var(--text3);margin-bottom:8px">kg CO₂-eq per ${esc(r.p?.declared_unit||'declared unit')}</div>
             <div class="gwp-bar-wrap"><div class="gwp-bar" style="width:${pct}%;background:${pct>70?'var(--red)':pct>40?'var(--orange)':'var(--green)'}"></div></div>
             <button class="btn btn-danger btn-xs" style="margin-top:8px" onclick="_cmpList.splice(${i},1);loadCompare()">Remove</button>
           </div>`;
@@ -862,17 +924,21 @@ async function loadCompare(){
       <div class="card" style="overflow-x:auto">
         <div class="card-title" style="margin-bottom:12px">All Indicators</div>
         <table class="tbl">
-          <thead><tr><th>Indicator</th>${results.map(r=>`<th>${pname(r.p)}</th>`).join('')}</tr></thead>
+          <thead>
+            <tr><th rowspan="2">Indicator</th>${results.map(r=>`<th colspan="3"${D_BORDER}>${pname(r.p)}</th>`).join('')}</tr>
+            <tr>${results.map(()=>`<th${D_BORDER}>A1–A3</th><th>A1–C4</th><th>D</th>`).join('')}</tr>
+          </thead>
           <tbody>
-            ${[...new Set(results.flatMap(r=>Object.keys(r.pivot)))].map(code=>`<tr>
-              <td><strong style="font-size:11px">${code}</strong></td>
-              ${results.map(r=>{
-                const v=Object.values(r.pivot[code]||{}).reduce((s,x)=>s+(x||0),0);
-                return `<td class="num ${v<0?'neg':'pos'}">${fmt(v)}</td>`;
-              }).join('')}
+            ${codes.map(code=>`<tr>
+              <td><strong style="font-size:11px">${esc(code)}</strong></td>
+              ${results.map(r=>{ const v=val(r,code); return numCell(v.a13, D_BORDER)+numCell(v.ac).replace('<td ','<td style="font-weight:600" ')+numCell(v.d); }).join('')}
             </tr>`).join('')}
           </tbody>
         </table>
+        <div class="info-box info-blue" style="margin-top:12px;margin-bottom:0;font-size:11px;line-height:1.7">
+          Values per 1 declared unit of each EPD. <code>A1–C4 = A1-A3 + A4 + A5 + C1 + C2 + C3 + C4</code>, as in the Calculator with quantity 1 and no service life (B4 = 0). B1–B7 values declared in the EPD are not included. Module D is shown separately and is not in the total.
+          ${summed.length?`<br>No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${summed.map(r=>`${pname(r.p)} (${esc(r.summed.join(', '))})`).join('; ')}`:''}
+        </div>
       </div>
     </div>
   `);
@@ -1349,7 +1415,9 @@ function convertLine(line, prod){
   const mpu = Number(prod.mass_per_unit);
   if(lu.dim==='mass'){
     if(mpu>0) return {ok:true, count:q*lu.f/mpu, how:'mass', mpu};
-    return {ok:false, reason:`EPD has no mass per ${prod.declared_unit}, so ${line.unit} can't be converted`};
+    // mass_per_unit null or 0: never turn this into a quantity of 0
+    const unitOnly = String(prod.declared_unit).trim().replace(/^[\d.,]+\s*/,'') || prod.declared_unit;
+    return {ok:false, noMass:true, reason:`No mass in EPD - enter the quantity in ${unitOnly}`};
   }
   return {ok:false, reason:`Can't convert ${line.unit} to ${prod.declared_unit}`+(d.dim==='mass'?` (needs the mass per ${line.unit})`:'')};
 }
@@ -1391,8 +1459,9 @@ async function openProject(pid){
 
 async function loadBomProducts(uuids){
   const todo = [...new Set(uuids.filter(Boolean))].filter(u=>!_proj.products[u]);
+  const cols = await withExclCols(BOM_PROD_COLS);
   for(let k=0;k<todo.length;k+=100){
-    const {data} = await sb.from('process').select(BOM_PROD_COLS).in('uuid', todo.slice(k,k+100));
+    const {data} = await sb.from('process').select(cols).in('uuid', todo.slice(k,k+100));
     (data||[]).forEach(p=>{ _proj.products[p.uuid]=p; });
   }
   // "No data" badges fill in when the impact check finishes
@@ -1458,7 +1527,7 @@ function bomEpdCell(l,i){
   const p=_proj.products[l.process_uuid];
   if(!p) return `${l.process_uuid?'<span class="badge badge-red" title="The matched EPD is no longer in the database">EPD not found</span> ':''}<button class="btn btn-primary btn-xs" onclick="showEpdPicker(${i})">Find EPD</button>`;
   return `<div style="display:flex;align-items:center;gap:6px">
-      <span style="font-weight:600;font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(p)}">${pname(p)}</span>${noDataSlot(p.uuid)}${validityBadge(p)}${a1Badge(p)}
+      <span style="font-weight:600;font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(p)}">${pname(p)}</span>${noDataSlot(p.uuid)}${excludedBadge(p)}${validityBadge(p)}${a1Badge(p)}
     </div>
     <div style="font-size:10px;color:var(--text3)"><span style="font-family:var(--mono)">${esc(p.declared_unit||'—')}</span>${p.mass_per_unit>0?` · ${esc(String(p.mass_per_unit))} kg/unit`:''} · <a style="cursor:pointer" onclick="showEpdPicker(${i})">Change</a></div>`;
 }
@@ -1466,7 +1535,7 @@ function bomConvCell(l){
   const p=_proj.products[l.process_uuid];
   if(!p && !l.process_uuid) return '<span style="color:var(--text3)">—</span>';
   const c=convertLine(l,p);
-  if(!c.ok) return `<span class="badge badge-red" title="${esc(c.reason)}">Can't convert</span><div style="font-size:10px;color:var(--text3);max-width:220px">${esc(c.reason)}</div>`;
+  if(!c.ok) return `<span class="badge badge-red" title="${esc(c.reason)}">${c.noMass?'No mass in EPD':"Can't convert"}</span><div style="font-size:10px;color:var(--text3);max-width:220px">${esc(c.reason)}</div>`;
   return `<span class="num">${fmt(c.count)}</span> <span style="font-size:10px;color:var(--text3)">× ${esc(p.declared_unit)}</span>`+
     (c.how==='mass'?`<div style="font-size:10px;color:var(--text3)">via ${esc(String(c.mpu))} kg per ${esc(p.declared_unit)}</div>`:'');
 }
@@ -1582,7 +1651,8 @@ async function suggestEpds(text, line){
   const toks=searchTokens(text);
   if(!toks.length) return {toks, rows:[]};
   const conds=toks.flatMap(t=>{ const p=ilikeQuoted(t); return [`name_en.ilike.${p}`,`name_de.ilike.${p}`]; });
-  const {data,error}=await sb.from('process').select(BOM_PROD_COLS).or(conds.join(',')).limit(400);
+  const excl=await exclusionSupported();
+  const {data,error}=await hideExcluded(sb.from('process').select(await withExclCols(BOM_PROD_COLS)).or(conds.join(',')), excl).limit(400);
   if(error) return {toks, error};
   const base=(data||[]).map(p=>{
     const name=`${p.name_en||''} ${p.name_de||''}`.toLowerCase(), words=new Set(name.split(/[^\p{L}\p{N}]+/u));
@@ -1596,6 +1666,7 @@ async function suggestEpds(text, line){
     r.conv = convertLine({...line, process_uuid:r.p.uuid}, r.p);
     if(r.conv.ok) r.s+=3;
     if(_hasData[r.p.uuid]===false) r.s-=10;
+    if(r.p.excluded) r.s-=2;    // only listed with "Show excluded": below equal matches, but still visible
     if(r.p.en15804_version==='A1') r.s-=2;   // no GWP-total
     if(parseInt(r.p.valid_until,10)<CUR_YEAR) r.s-=0.5;
   });
@@ -1612,7 +1683,7 @@ function showEpdPicker(i){
     <div class="modal" style="width:860px">
       <div class="modal-title">Match an EPD</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Line ${i+1}: <strong>${esc(l.description||'')}</strong> · <span class="num">${l.quantity==null?'—':fmt(l.quantity)} ${esc(l.unit||'')}</span></div>
-      <div class="search-bar"><input class="inp" id="epd-q" placeholder="Search EPDs by keywords" value="${esc(searchTokens(l.description).join(' '))}" oninput="clearTimeout(_epdTimer);_epdTimer=setTimeout(runEpdSearch,400)"></div>
+      <div class="search-bar"><input class="inp" id="epd-q" placeholder="Search EPDs by keywords" value="${esc(searchTokens(l.description).join(' '))}" oninput="clearTimeout(_epdTimer);_epdTimer=setTimeout(runEpdSearch,400)"><span id="epd-excl-toggle"></span></div>
       <div id="epd-results"></div>
       <div class="modal-footer" style="justify-content:space-between;align-items:center">
         <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center"><input type="checkbox" id="epd-next" checked> Then open the next line without an EPD</label>
@@ -1624,6 +1695,7 @@ function showEpdPicker(i){
     </div>
   </div>`;
   document.body.insertAdjacentHTML('beforeend',html);
+  exclusionSupported().then(ok=>{ const t=Q('#epd-excl-toggle'); if(ok && t) t.innerHTML=showExcludedToggle('runEpdSearch()'); });
   runEpdSearch();
 }
 
@@ -1640,7 +1712,7 @@ async function runEpdSearch(){
     <table class="tbl">
       <thead><tr><th>Product</th><th>Declared unit</th><th>This line in declared units</th><th></th></tr></thead>
       <tbody>${res.rows.map((r,ri)=>`<tr>
-        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${validityBadge(r.p)}${a1Badge(r.p)}</div>
+        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}</div>
           <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''}</div></td>
         <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:''}</td>
         <td>${r.conv.ok?`<span class="badge badge-green">${fmt(r.conv.count)} ×</span>`:`<span class="badge badge-red" title="${esc(r.conv.reason)}">Can't convert</span>`}</td>
@@ -1914,7 +1986,7 @@ async function calcProject(){
   const ready=[], excluded=[];
   _proj.lines.forEach((l,i)=>{
     const p=_proj.products[l.process_uuid], c=convertLine(l,p);
-    if(!c.ok) excluded.push({i, l, reason:c.reason});
+    if(!c.ok) excluded.push({i, l, reason:c.reason, noMass:!!c.noMass});
     else if(_hasData[p.uuid]===false) excluded.push({i, l, reason:'EPD has no impact data'});
     else ready.push({i, l, p, c});
   });
@@ -1925,7 +1997,8 @@ async function calcProject(){
     excluded.push({i:r.i, l:r.l, reason:'EPD has no LCIA results'}); return false;
   });
   excluded.sort((a,b)=>a.i-b.i);
-  const excludedBox = excluded.length ? `<div class="info-box info-orange"><strong>${excluded.length} line${excluded.length===1?' is':'s are'} not included:</strong>
+  const noMass = excluded.filter(x=>x.noMass).length;
+  const excludedBox = excluded.length ? `<div class="info-box info-orange"><strong>${excluded.length} line${excluded.length===1?' is':'s are'} not included${noMass?` (${noMass} because the EPD has no mass)`:''}:</strong>
       ${excluded.slice(0,30).map(x=>`<div>Line ${x.i+1} · ${esc(x.l.description||'')}: ${esc(x.reason)}</div>`).join('')}${excluded.length>30?`<div>… and ${excluded.length-30} more</div>`:''}</div>` : '';
   if(!usable.length){
     el.innerHTML=`<div class="card"><div class="card-title" style="margin-bottom:12px">Results</div>${excludedBox||''}<div class="empty-sub">Match lines to EPDs with convertible units to see results.</div></div>`;
@@ -1948,6 +2021,10 @@ async function calcProject(){
     l.gwpPerKg = a13/kg;
     return l.gwpPerKg > GWP_PER_KG_CHECK;
   });
+  // Lines whose EPD is flagged as excluded (errors in its source data) are still calculated, but listed first
+  const exclEpd = lines.filter(l=>l.epd.excluded);
+  const exclEpdBox = exclEpd.length ? `<div class="info-box info-red"><strong>${exclEpd.length} line${exclEpd.length===1?' uses an EPD that is':'s use EPDs that are'} excluded because of errors in the source data.</strong> ${exclEpd.length===1?'It is':'They are'} still included in the results below; pick another EPD if you can.
+      ${exclEpd.map(l=>`<div>Line ${l.lineNo} · ${esc(l.name)}: ${pname(l.epd)} (${esc(l.epd.exclusion_reason||'excluded')})</div>`).join('')}</div>` : '';
   const area=Number(_proj.p.floor_area);
   const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
     ? `<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total A1–C4 per m²</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(grand/area)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq/m² (${esc(String(area))} m², ${RSP} yr)</div></div>` : '';
@@ -1956,9 +2033,10 @@ async function calcProject(){
 
   el.innerHTML=`
     <div class="card">
+      ${exclEpdBox}
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
         <div><div class="card-title">Results (${RSP}-year reference study period, EN 15978)</div>
-          <div class="card-sub">${lines.length} of ${_proj.lines.length} lines included</div></div>
+          <div class="card-sub">${lines.length} of ${_proj.lines.length} lines included${noMass?` · ${noMass} left out: no mass in EPD`:''}</div></div>
         ${en15978Headline(totals, perArea)}
       </div>
       ${excludedBox}
