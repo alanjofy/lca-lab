@@ -95,13 +95,16 @@ Extraction rules
 ----------------
 declared_unit   Reference exchange (quantitativeReference/referenceToReferenceFlow
                 -> exchange with that dataSetInternalID): meanAmount (fallback
-                resultingAmount) TIMES the meanValue of the flow's reference flow
+                resultingAmount) and the meanValue of the flow's reference flow
                 property, + that property's reference unit (flow property ->
                 unit group -> referenceToReferenceUnit). OEKOBAUDAT shows the
-                same, e.g. "1.0 * 1000.0 kg (Mass)" for structural steel heavy
-                plates; the results refer to that quantity. (Before 2026-12-11
-                the meanValue was ignored, which stored "1 kg" for ~100 datasets
-                whose results are per tonne.)
+                reference flow as "meanAmount * meanValue", e.g. "1.0 * 1000.0 kg
+                (Mass)" for structural steel heavy plates, and data sets put the
+                declared quantity in either field (see declared_quantity()):
+                amount 1 -> meanValue; meanValue 1 -> amount; both equal -> that
+                value once (1000 and 1000 = 1000 kg); otherwise amount, flagged.
+                (Before 2026-12-11 the meanValue was ignored, which stored "1 kg"
+                for ~100 datasets whose results are per tonne.)
                 Unit names normalised: m^2/m²/qm -> m2, m^3/m³ -> m3,
                 Item(s)/pcs/Stück -> piece.
                 Tonne text rule: if that gives "1 kg" but the dataset's
@@ -115,12 +118,12 @@ declared_unit   Reference exchange (quantitativeReference/referenceToReferenceFl
 mass_per_unit   In this order, first hit wins (all in kg per declared unit;
                 every flow property meanValue is per unit of the flow):
                 1. reference flow property is a mass (unit group ref unit kg/t/g):
-                   amount * meanValue * unit factor.
+                   declared quantity * unit factor.
                 2. the flow has another flow property that is the product mass
                    (unit group in kg AND ILCD Mass property or named
                    Mass/Masse/Weight/Gewicht; "biogenic carbon content"
                    properties are also in kg and are ignored):
-                   amount * mass.meanValue.
+                   declared quantity * mass.meanValue / reference.meanValue.
                 3. MatML material properties of the flow (EPD format extension),
                    chosen by the declared unit:
                      m3    -> gross density | bulk density           (kg/m3)
@@ -876,6 +879,28 @@ def matml_kg(val, units):
     return val
 
 
+def declared_quantity(amount, ref_mean):
+    """(quantity in the reference unit, ref_mean was used, notes).
+
+    OEKOBAUDAT shows the reference flow as "meanAmount * meanValue <unit>" (e.g.
+    "1.0 * 1000.0 kg (Mass)") and data sets put the declared quantity in either field:
+      amount 1                -> meanValue     (1 x 1000 kg, 1 x 15.4 kg washbasin, 1 x 6.6 m2 door),
+                                 unless meanValue < 0.01 (data-entry error, e.g. "Meter = 0.00025")
+      meanValue 1             -> amount        (the usual case)
+      amount == meanValue     -> that value    (1000 and 1000: 1000 kg, not 1,000,000 kg)
+      anything else           -> amount, flagged as ambiguous (previous behaviour)
+    """
+    if abs(ref_mean - 1) <= 1e-9:
+        return amount, False, []
+    if abs(amount - 1) <= 1e-9 and ref_mean >= 0.01:
+        return round_sig(ref_mean), True, ["reference flow property meanValue %s" % fmt_num(ref_mean)]
+    # (a meanValue below 0.01 - e.g. "Meter = 0.00025" on a bath - is a data-entry error, not a quantity)
+    if abs(amount - ref_mean) <= 1e-9 * max(abs(amount), 1):
+        return amount, False, ["meanAmount and meanValue both %s - used once" % fmt_num(amount)]
+    return amount, False, ["ambiguous: meanAmount %s, reference meanValue %s - kept meanAmount"
+                           % (fmt_num(amount), fmt_num(ref_mean))]
+
+
 def parse_flow(flow, amount, units):
     """Return (declared_unit, mass_per_unit, mass_source, notes).
 
@@ -906,21 +931,21 @@ def parse_flow(flow, amount, units):
     ref_unit_raw = units.unit_of_flow_property(ref_prop["uuid"])
     unit = norm_unit(ref_unit_raw)
     ref_mean = ref_prop["mean"] or 1.0
-    qty = amount * ref_mean                      # declared quantity in the reference unit
-    declared = ("%s %s" % (fmt_num(round_sig(qty)), unit)) if unit else None
-    notes = ["reference flow property meanValue %s" % fmt_num(ref_mean)] if abs(ref_mean - 1) > 1e-9 else []
+    qty, per_flow_unit, notes = declared_quantity(amount, ref_mean)
+    declared = ("%s %s" % (fmt_num(qty), unit)) if unit else None
 
     # 1. reference property is itself a mass
     if unit in MASS_UNITS and not NOT_MASS_RE.search(ref_prop["name"] or ""):
         return declared, round_sig(qty * MASS_UNITS[unit]), "ref flow property is mass", "; ".join(notes)
 
-    # 2. another flow property that is a mass (its meanValue is kg per flow unit)
+    # 2. another flow property that is a mass. Its meanValue is per flow unit, i.e. per
+    #    ref_mean reference units; scaled to the declared quantity.
     for p in props:
         if p is ref_prop or not p["mean"]:
             continue
         pu = norm_unit(units.unit_of_flow_property(p["uuid"]))
         if is_mass_property(p, pu):
-            mass = amount * p["mean"] * MASS_UNITS[pu]
+            mass = qty * p["mean"] * MASS_UNITS[pu] / ref_mean
             mm_mass = _matml_mass(flow, unit, qty)
             if mm_mass and abs(mm_mass - mass) > 0.02 * max(mass, mm_mass):
                 notes.append("MatML suggests %s kg" % fmt_num(round_sig(mm_mass)))
