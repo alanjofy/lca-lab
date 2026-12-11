@@ -1194,64 +1194,70 @@ document.addEventListener?.('keydown', e=>{ if(e.key==='Escape') closeNewMenu();
 // ══════════════════════════════════════════════
 const PROJ_TYPES = {building:{label:'Building', badge:'badge-blue'}, product:{label:'Product', badge:'badge-purple'}};
 let _projView = {type:'', q:''};
-let _projList = null;     // projects of the last load, with ._status
+let _projList = null;     // projects of the last load
 
-// Status, derived until it is stored: "Calculated" when at least one BOM line has an EPD and a
-// quantity that converts to its declared unit (calcProject can produce results), otherwise "Draft".
-// Results themselves are not saved yet. null = status could not be determined.
-async function projectStatuses(projects){
-  const out={}; if(!projects.length) return out;
-  try{
-    const asm=[];
-    for(let k=0;k<projects.length;k+=100){
-      const r=await sb.from('project_assembly').select('id,project_id').in('project_id', projects.slice(k,k+100).map(p=>p.id));
-      if(r.error) throw r.error; asm.push(...r.data);
-    }
-    const asmProj=Object.fromEntries(asm.map(a=>[a.id,a.project_id]));
-    const lines=[], ids=asm.map(a=>a.id);
-    for(let k=0;k<ids.length;k+=100){
-      for(let off=0;;off+=1000){
-        const r=await sb.from('assembly_item').select('assembly_id,process_uuid,quantity,unit').in('assembly_id', ids.slice(k,k+100)).order('id').range(off,off+999);
-        if(r.error) throw r.error; lines.push(...r.data);
-        if(r.data.length<1000) break;
-      }
-    }
-    const uuids=[...new Set(lines.map(l=>l.process_uuid).filter(Boolean))], prods={};
-    for(let k=0;k<uuids.length;k+=100){
-      const r=await sb.from('process').select(BOM_PROD_COLS).in('uuid', uuids.slice(k,k+100));
-      if(r.error) throw r.error; r.data.forEach(p=>prods[p.uuid]=p);
-    }
-    projects.forEach(p=>out[p.id]={lines:0, ready:0});
-    lines.forEach(l=>{
-      const s=out[asmProj[l.assembly_id]]; if(!s) return;
-      s.lines++;
-      if(l.process_uuid && convertLine({...l, quantity:Number(l.quantity)}, prods[l.process_uuid]).ok) s.ready++;
-    });
-    Object.values(out).forEach(s=>s.status = s.ready>0 ? 'calculated' : 'draft');
-  }catch(e){ console.warn('Project status could not be determined:', e?.message||e); }
-  return out;
+// ── Stored status and result summary ────────────
+// project.status / calculated_at / calc_summary come from supabase/migrations/20261217_project_results.sql.
+// Before that migration the columns don't exist: no status badge is shown and nothing is saved.
+//   status 'calculated'                    → Calculated (green, date as tooltip)
+//   status 'draft' + calc_summary present  → Out of date (BOM changed after the last calculation)
+//   status 'draft', no calc_summary        → Draft
+//   'in_verification' / 'published'        → exist in the schema; nothing sets them yet
+const CALC_VERSION = 1;
+const RESULTS_MIGRATION = 'supabase/migrations/20261217_project_results.sql';
+let _resProbe = null;
+function projectResultsSupported(){
+  return _resProbe ||= Promise.resolve(sb.from('project').select('status,calculated_at,calc_summary').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['42703','PGRST204'].includes(error.code)) _resProbe = null;   // e.g. network: check again next time
+    return false;
+  }, ()=>{ _resProbe = null; return false; });
 }
-function projStatusBadge(s){
-  if(!s?.status) return '';
-  return s.status==='calculated'
-    ? `<span class="badge badge-green" title="${s.ready} of ${s.lines} line${s.lines===1?'':'s'} can be calculated">Calculated</span>`
-    : `<span class="badge badge-gray" title="${s.lines?'No line has an EPD with a convertible quantity yet':'No BOM lines yet'}">Draft</span>`;
+// 'draft' | 'calculated' | 'outdated' | 'in_verification' | 'published', or null (column missing / unknown)
+function projStatus(p){
+  if(!p || p.status==null) return null;
+  if(p.status==='draft') return p.calc_summary ? 'outdated' : 'draft';
+  return ['calculated','in_verification','published'].includes(p.status) ? p.status : null;
+}
+const fmtWhen = v => { const d=new Date(v||0); return !v || isNaN(d) ? '' : d.toLocaleString(_lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
+function projStatusBadge(p){
+  const when=fmtWhen(p?.calculated_at);
+  switch(projStatus(p)){
+    case 'calculated':      return `<span class="badge badge-green" title="Calculated ${esc(when)}">Calculated</span>`;
+    case 'outdated':        return `<span class="badge badge-orange" title="The BOM changed after the calculation${when?' of '+esc(when):''}. Recalculate to update the results.">Out of date</span>`;
+    case 'draft':           return `<span class="badge badge-gray" title="Not calculated yet">Draft</span>`;
+    case 'in_verification': return `<span class="badge badge-blue">In verification</span>`;
+    case 'published':       return `<span class="badge badge-purple">Published</span>`;
+    default:                return '';
+  }
+}
+// kg CO2-eq → "12.3 t CO₂-eq"
+const fmtTonnes = kg => { const t=kg/1000, a=Math.abs(t); return `${t.toLocaleString(_lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:a<10?2:a<1000?1:0})} t CO₂-eq`; };
+// GWP figures of the last calculation (from calc_summary), greyed out when out of date
+function projGwpLine(p){
+  const c=p?.calc_summary; if(!c || c.gwp_a1c4==null) return '';
+  const old=projStatus(p)==='outdated';
+  return `<div style="font-size:12px;margin-bottom:10px;${old?'color:var(--text3)':''}" title="${old?'From the last calculation; the BOM has changed since':'GWP-total A1–C4 (EN 15978, '+RSP+' years), module D not included'}">
+      <span style="font-family:var(--mono);font-weight:700;${old?'':'color:var(--orange)'}">${fmtTonnes(c.gwp_a1c4)}</span> <span style="color:var(--text3)">GWP A1–C4</span>
+      ${c.gwp_per_m2!=null?` · <span style="font-family:var(--mono);font-weight:600">${fmt(c.gwp_per_m2)}</span> <span style="color:var(--text3)">kg CO₂-eq/m²</span>`:''}
+    </div>`;
 }
 const projTypeBadge = p => { const t=PROJ_TYPES[p.project_type]; return t ? `<span class="badge ${t.badge}">${t.label}</span>` : ''; };
 const projChanged = p => { const d=new Date(p.updated_at||p.created_at||0); return isNaN(d) || !d.getTime() ? '' : d.toLocaleDateString(_lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric'}); };
 function projCard(p){
-  const s=p._status;
+  const c=p.calc_summary;
   return `<div class="card" style="cursor:pointer;margin-bottom:0" onclick="openProject(${Number(p.id)})">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px">
       <div style="font-size:15px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
-      <div style="display:flex;gap:4px;flex-shrink:0">${projTypeBadge(p)}${projStatusBadge(s)}</div>
+      <div style="display:flex;gap:4px;flex-shrink:0">${projTypeBadge(p)}${projStatusBadge(p)}</div>
     </div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${esc(p.description||'No description')}</div>
+    ${projGwpLine(p)}
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       ${p.building_type?`<span class="badge badge-gray">${esc(p.building_type)}</span>`:''}
       ${p.floor_area?`<span class="badge badge-gray">${esc(String(p.floor_area))} m²</span>`:''}
       ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
-      <span style="font-size:10px;color:var(--text3);margin-left:auto">${s?`${s.lines} line${s.lines===1?'':'s'} · `:''}${projChanged(p)?'changed '+projChanged(p):''}</span>
+      <span style="font-size:10px;color:var(--text3);margin-left:auto">${c?.lines_total!=null?`${c.lines_total} line${c.lines_total===1?'':'s'} · `:''}${projChanged(p)?'changed '+projChanged(p):''}</span>
     </div>
   </div>`;
 }
@@ -1275,11 +1281,6 @@ async function loadProjects(){
     </div>`:''}
     <div id="proj-list"></div>
   </div>`);
-  renderProjectList();
-  // Status badges fill in when the BOM lines are counted
-  const list=_projList, st=await projectStatuses(list);
-  if(_projList!==list) return;
-  list.forEach(p=>p._status=st[p.id]);
   renderProjectList();
 }
 function renderProjectList(){
@@ -1309,9 +1310,6 @@ async function loadRecentProjects(){
   const body = html => { const box=Q('#dash-projects-body'); if(box) box.innerHTML = html; };
   if(error){ body(`<div class="empty-sub">Could not load projects: ${esc(error.message)}</div>`); return; }
   if(!(data||[]).length){ body(`<div class="empty-sub">No projects yet. Use <strong>+ New</strong> above to start one.</div>`); return; }
-  body(`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${data.map(projCard).join('')}</div>`);
-  const st=await projectStatuses(data);
-  data.forEach(p=>p._status=st[p.id]);
   body(`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${data.map(projCard).join('')}</div>`);
 }
 
@@ -1653,7 +1651,7 @@ function renderProject(){
             <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${esc(p.name)}</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${esc(p.description||'No description')}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="badge badge-blue">${isBuilding?'Building LCA':'Product LCA'}</span>
+              <span class="badge badge-blue">${isBuilding?'Building LCA':'Product LCA'}</span><span id="proj-status-badge" style="display:contents">${projStatusBadge(p)}</span>
               ${p.building_type?`<span class="badge badge-gray">${esc(p.building_type)}</span>`:''}
               ${p.floor_area?`<span class="badge badge-gray">${esc(String(p.floor_area))} m²</span>`:''}
               ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
@@ -1670,7 +1668,7 @@ function renderProject(){
         <div class="card-header" style="margin-bottom:8px"><div><div class="card-title">Bill of materials</div><div class="card-sub" id="bom-summary"></div></div></div>
         <div style="overflow-x:auto" id="bom-wrap"></div>
       </div>
-      <div id="bom-results"></div>
+      <div id="bom-results">${storedResultsNotice()}</div>
       <datalist id="bom-units">${UNIT_SUGGESTIONS.map(u=>`<option value="${u}">`).join('')}</datalist>
     </div>
   `);
@@ -1748,13 +1746,35 @@ function refreshBomRow(i){
   applyDataFlags();
 }
 
-// Results go stale as soon as the BOM changes
+// Shown in the results area until the BOM is calculated in this session
+function storedResultsNotice(){
+  const p=_proj?.p, c=p?.calc_summary, st=projStatus(p);
+  const figures = c ? ` Last result: <strong>${c.gwp_a1c4!=null?fmtTonnes(c.gwp_a1c4):'—'}</strong> GWP A1–C4${c.gwp_per_m2!=null?`, ${fmt(c.gwp_per_m2)} kg CO₂-eq/m²`:''}, ${c.lines_included} of ${c.lines_total} lines${p.calculated_at?` (${esc(fmtWhen(p.calculated_at))})`:''}.` : '';
+  if(st==='outdated') return `<div class="info-box info-orange"><strong>Results out of date, <a style="cursor:pointer" onclick="calcProject()">recalculate</a>.</strong> The BOM changed after the last calculation.${figures}</div>`;
+  if(st==='calculated') return `<div class="info-box info-blue">Calculated ${esc(fmtWhen(p.calculated_at))}.${figures} <a style="cursor:pointer" onclick="calcProject()">Show the results</a></div>`;
+  return '';
+}
+function refreshProjStatus(){
+  const b=Q('#proj-status-badge'); if(b && _proj) b.innerHTML=projStatusBadge(_proj.p);
+}
+
+// Results go stale as soon as the BOM changes: status back to 'draft' (calc_summary is kept,
+// so the project shows "Out of date") and the results on screen are replaced by a notice.
 let _touchTimer=null;
 function bomChanged(){
-  if(_proj?.calculated){
-    _proj.calculated=false;
+  const p=_proj?.p;
+  const wasCalculated = !!_proj?.calculated || p?.status==='calculated';
+  if(_proj) _proj.calculated=false;
+  if(p?.status==='calculated'){
+    p.status='draft';
+    const pid=p.id;
+    projectResultsSupported().then(ok=>{ if(ok) sb.from('project').update({status:'draft'}).eq('id',pid)
+      .then(({error})=>{ if(error) console.warn('Could not mark the results as out of date:', error.message); }); });
+    refreshProjStatus();
+  }
+  if(wasCalculated){
     const r=Q('#bom-results');
-    if(r) r.innerHTML=`<div class="info-box info-orange">The BOM changed since the last calculation. <a style="cursor:pointer" onclick="calcProject()">Calculate again</a></div>`;
+    if(r) r.innerHTML = storedResultsNotice() || `<div class="info-box info-orange"><strong>Results out of date, <a style="cursor:pointer" onclick="calcProject()">recalculate</a>.</strong> The BOM changed after the last calculation.</div>`;
   }
   clearTimeout(_touchTimer);
   const pid=_proj?.p.id;
@@ -2151,6 +2171,16 @@ async function doImport(){
 }
 
 // ── Results ─────────────────────────────────────
+// After a successful calculation: status 'calculated', calculated_at, calc_summary
+async function saveCalcResult(proj, summary){
+  if(!await projectResultsSupported()) return;
+  const now=new Date().toISOString();
+  const {error}=await sb.from('project').update({status:'calculated', calculated_at:now, calc_summary:summary, updated_at:now}).eq('id',proj.p.id);
+  if(error){ toast('Results are shown but could not be saved: '+error.message,'error'); return; }
+  Object.assign(proj.p, {status:'calculated', calculated_at:now, calc_summary:summary, updated_at:now});
+  if(_proj===proj) refreshProjStatus();
+}
+
 async function calcProject(){
   const el=Q('#bom-results'); if(!el) return;
   el.innerHTML='<div class="card"><div class="loading-full"><div class="spin"></div>Calculating…</div></div>';
@@ -2198,6 +2228,16 @@ async function calcProject(){
   const exclEpdBox = exclEpd.length ? `<div class="info-box info-red"><strong>${exclEpd.length} line${exclEpd.length===1?' uses an EPD that is':'s use EPDs that are'} excluded because of errors in the source data.</strong> ${exclEpd.length===1?'It is':'They are'} still included in the results below; pick another EPD if you can.
       ${exclEpd.map(l=>`<div>Line ${l.lineNo} · ${esc(l.name)}: ${pname(l.epd)} (${esc(l.epd.exclusion_reason||'excluded')})</div>`).join('')}</div>` : '';
   const area=Number(_proj.p.floor_area);
+  // Stored summary of this calculation (no per-line results)
+  const versions={}; lines.forEach(l=>{ const v=l.epd.en15804_version||'unknown'; versions[v]=(versions[v]||0)+1; });
+  const summary={
+    gwp_a1a3: totals[GWP]?.['A1-A3'] ?? null, gwp_a1c4: grand, gwp_d: totals[GWP]?.D ?? null,
+    ...(_proj.p.project_type==='building' && area>0 && grand!==null ? {gwp_per_m2: grand/area} : {}),
+    lines_total: _proj.lines.length, lines_included: lines.length, lines_excluded: excluded.length,
+    excluded_epds: [...new Set(lines.filter(l=>l.epd.excluded).map(l=>l.epd.uuid))],
+    en15804_versions: versions, calc_version: CALC_VERSION,
+  };
+  saveCalcResult(_proj, summary);
   const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
     ? `<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total A1–C4 per m²</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(grand/area)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq/m² (${esc(String(area))} m², ${RSP} yr)</div></div>` : '';
   const c14 = t => hasAny(t,['C1','C2','C3','C4']) ? sumMods(t,['C1','C2','C3','C4']) : null;
