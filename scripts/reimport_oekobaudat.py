@@ -3,7 +3,7 @@
 reimport_oekobaudat.py - OEKOBAUDAT -> Supabase (metadata, impacts, new datasets)
 ================================================================================
 
-Three modes, combinable; with no mode flag only --metadata runs. Every mode is
+Five modes, combinable; with no mode flag only --metadata runs. Every mode is
 a DRY RUN unless --apply is given.
 
 --metadata        (default) Re-reads each existing public.process row's dataset
@@ -37,6 +37,30 @@ a DRY RUN unless --apply is given.
                   per product (--report FILE.csv writes the same table) and
                   PATCHes only those two columns with --apply.
 
+--import-refs     For process rows with contact_uuid or source_uuid null: reads the
+                  dataset's owner (referenceToOwnershipOfDataSet, else
+                  referenceToCommissioner) and original EPD (referenceToOriginalEPD,
+                  else the first referenceToExternalDocumentation), exactly like
+                  --add-new. References missing from Supabase are fetched from
+                  contacts/{uuid} and sources/{uuid} (referenced version, else newest)
+                  and inserted (POST ?on_conflict=uuid, ignore-duplicates, 100 rows per
+                  request - existing rows are never changed). Then PATCHes the process:
+                  contact_uuid / source_uuid where null, pdf_uri where empty and the
+                  source has a file, manufacturer where empty (contact name, else short
+                  name). A reference answering 403/404 is counted and left null.
+                  Column mapping, as in the existing rows:
+                    contact:    shortName -> short_name, name -> full_name,
+                                contactAddress -> address (ILCD has no separate
+                                country; it is part of the address), telephone,
+                                telefax, email, WWWAddress -> website,
+                                dataSetVersion -> version
+                    epd_source: shortName -> short_name, first
+                                referenceToDigitalFile/@uri -> pdf_uri (stored as
+                                given, like all existing rows: "../external_docs/X.pdf",
+                                "X.pdf" or an http(s) URL; OEKOBAUDAT serves the file at
+                                resource/sources/{uuid}/{file name}), dataSetVersion -> version
+                  description / timestamp are null in all existing rows and not sent.
+
 All modes are idempotent: re-running sends nothing that is already there.
 
 !! Run the SQL migration that adds en15804_version, epd_type, publisher and
@@ -67,6 +91,8 @@ Usage
     python scripts/reimport_oekobaudat.py --metadata --import-impacts --add-new --apply
     python scripts/reimport_oekobaudat.py --check-units --report units.csv   # dry run, suspects only
     python scripts/reimport_oekobaudat.py --check-units --apply
+    python scripts/reimport_oekobaudat.py --import-refs --limit 20  # dry run, sample rows
+    python scripts/reimport_oekobaudat.py --import-refs --apply --quiet
 
 Suggested run order: (1) --metadata --apply (publisher normalisation),
 (2) --import-impacts --apply, (3) --add-new --apply. Rough runtimes at the
@@ -88,6 +114,8 @@ OEKOBAUDAT API endpoints used (base https://oekobaudat.de/OEKOBAU.DAT/resource/)
     flows/{uuid}?format=xml[&version={v}]             reference flow (version as referenced, else newest)
     flowproperties/{uuid}?format=xml                  flow property -> its unit group (cached)
     unitgroups/{uuid}?format=xml                      unit group -> reference unit name (cached)
+    contacts/{uuid}?format=xml[&version={v}]          --import-refs: owner contact data set
+    sources/{uuid}?format=xml[&version={v}]           --import-refs: original EPD source data set
 No data stock is needed: the node-level /resource/processes/{uuid} endpoint
 serves every public process, including some that are not in the listing.
 
@@ -164,7 +192,7 @@ publisher rules (normalise_publisher; case-insensitive, first match wins,
                   'IBU'                    <- institut\\s+bauen\\s+und\\s+umwelt | \\bIBU\\b | ibu-epd
                   'Kiwa-Ecobility Experts' <- kiwa | ecobility
                   'ift Rosenheim'          <- \\bift\\b | rosenheim
-                  'Bau EPD'                <- bau\\s*epd
+                  'Bau EPD'                <- bau\\s*epd | richter\\s+sarah
                   'BBSR'                   <- \\bBBSR\\b | bundesinstitut\\s+f.r\\s+bau |
                                               federal\\s+institute\\s+for\\s+research\\s+on\\s+building
 
@@ -322,7 +350,7 @@ PUBLISHER_RULES = [
     ("IBU", r"institut\s+bauen\s+und\s+umwelt|\bIBU\b|ibu-epd"),
     ("Kiwa-Ecobility Experts", r"kiwa|ecobility"),
     ("ift Rosenheim", r"\bift\b|rosenheim"),
-    ("Bau EPD", r"bau\s*epd"),
+    ("Bau EPD", r"bau\s*epd|richter\s+sarah"),   # "Richter Sarah": Bau EPD contact person entered as publisher
     ("BBSR", r"\bBBSR\b|bundesinstitut\s+f.r\s+bau|federal\s+institute\s+for\s+research\s+on\s+building"),
 ]
 _PUBLISHER_RES = [(name, re.compile(rx, re.I)) for name, rx in PUBLISHER_RULES]
@@ -1465,6 +1493,228 @@ def run_add_new(ctx, sb_uuids):
     return ["ADD NEW"] + ["  %-55s %d" % (k, v) for k, v in sorted(stats.items())]
 
 
+# --------------------------------------------------------------------------
+# --import-refs: contact + epd_source rows referenced by process datasets
+# --------------------------------------------------------------------------
+REF_PROCESS_COLS = ["uuid", "version", "contact_uuid", "source_uuid", "pdf_uri", "manufacturer"]
+
+
+def process_refs(proc):
+    """(contact uuid, contact version, source uuid, source version) referenced by a process
+    dataset - the same references build_process_row uses."""
+    own = proc.find(".//%sreferenceToOwnershipOfDataSet" % C)
+    if own is None:
+        own = proc.find(".//%sreferenceToCommissioner" % C)
+    contact = (own.get("refObjectId") or "").strip() if own is not None else ""
+    cver = (own.get("version") or "").strip() if own is not None else ""
+    src, sver = "", ""
+    for el in proc.iter():
+        if local(el.tag) == "referenceToOriginalEPD" and el.get("refObjectId"):
+            src, sver = el.get("refObjectId").strip(), (el.get("version") or "").strip()
+            break
+    if not src:
+        ext = proc.find(".//%sreferenceToExternalDocumentation" % C)
+        if ext is not None:
+            src, sver = (ext.get("refObjectId") or "").strip(), (ext.get("version") or "").strip()
+    return contact, cver, src, sver
+
+
+def _local_text(root, name, prefer=("en", "de")):
+    """Text of the first element with this local name (any namespace prefix),
+    preferring xml:lang en, then de, then any."""
+    vals = {}
+    for el in root.iter():
+        if local(el.tag) == name:
+            t = text(el)
+            if t:
+                vals.setdefault(el.get(XML_LANG, ""), t)
+    for lang in prefer:
+        if lang in vals:
+            return vals[lang]
+    return next(iter(vals.values()), "")
+
+
+def parse_contact(root, uuid):
+    """public.contact row, same columns and conventions as the existing rows
+    (timestamp is null in every existing row, so it is not sent)."""
+    return {
+        "uuid": uuid,
+        "short_name": _local_text(root, "shortName"),
+        "full_name": _local_text(root, "name"),
+        "address": _local_text(root, "contactAddress"),   # ILCD has no country field: it is part of the address
+        "telephone": _local_text(root, "telephone"),
+        "telefax": _local_text(root, "telefax"),
+        "email": _local_text(root, "email"),
+        "website": _local_text(root, "WWWAddress"),
+        "version": _local_text(root, "dataSetVersion"),
+    }
+
+
+def parse_source(root, uuid):
+    """public.epd_source row. pdf_uri = the first referenceToDigitalFile/@uri as given in
+    the dataset, which is how every existing row stores it ("../external_docs/X.pdf",
+    "X.pdf" or an external http(s) URL). OEKOBAUDAT serves non-http files at
+    resource/sources/<uuid>/<file name> (see ref_download_url)."""
+    uri = ""
+    for el in root.iter():
+        if local(el.tag) == "referenceToDigitalFile" and (el.get("uri") or "").strip():
+            uri = el.get("uri").strip()
+            break
+    return {
+        "uuid": uuid,
+        "short_name": _local_text(root, "shortName"),
+        "pdf_uri": uri,
+        "version": _local_text(root, "dataSetVersion"),
+    }
+
+
+def ref_download_url(source_uuid, pdf_uri):
+    """Full download URL for a stored pdf_uri (shown in the log only)."""
+    if not pdf_uri or re.match(r"https?://", pdf_uri, re.I):
+        return pdf_uri
+    return "%ssources/%s/%s" % (OBD_BASE, source_uuid, pdf_uri.replace("\\", "/").rsplit("/", 1)[-1])
+
+
+def fetch_ref(client, kind, uuid, version):
+    """Contact / source dataset: referenced version first, else the newest.
+    Returns (root, None) or (None, 'HTTP 403' | 'not found')."""
+    root = None
+    if version:
+        root = client.get_xml("%s/%s" % (kind, uuid), {"format": "xml", "version": version})
+    if root is None:
+        root = client.get_xml("%s/%s" % (kind, uuid), {"format": "xml"})
+    if root is not None:
+        return root, None
+    return None, "HTTP 403" if "%s/%s" % (kind, uuid) in client.forbidden else "not found"
+
+
+def run_import_refs(ctx):
+    """Link process rows to their contact / epd_source, adding missing rows from OEKOBAUDAT."""
+    args, client, sb = ctx["args"], ctx["client"], ctx["sb"]
+    stats = Counter()
+    rows = sb.read_processes(REF_PROCESS_COLS, uuid=args.uuid)
+    contacts = {r["uuid"]: r for r in sb.read_all("contact", "uuid,short_name,full_name", "uuid") or []}
+    sources = {r["uuid"]: r.get("pdf_uri") or "" for r in
+               sb.read_all("epd_source", "uuid,pdf_uri", "uuid") or []}
+    todo = [r for r in rows if not r.get("contact_uuid") or not r.get("source_uuid")]
+    stats["candidates (contact_uuid or source_uuid null)"] = len(todo)
+    if args.limit:
+        todo = todo[:args.limit]
+    log("\n### IMPORT REFS: %d process rows with contact_uuid or source_uuid null "
+        "(%d contacts, %d sources in Supabase)" % (len(todo), len(contacts), len(sources)))
+
+    new_contacts, new_sources, pending = {}, {}, {}
+    failed = {}            # "contacts/<uuid>" -> reason, so a missing dataset is fetched once
+    samples = []
+
+    def get_ref(kind, uuid, version):
+        """Supabase row (existing or newly fetched) for a reference, or None."""
+        have, new, parse = ((contacts, new_contacts, parse_contact) if kind == "contacts"
+                            else (sources, new_sources, parse_source))
+        if uuid in have or uuid in new:
+            return have.get(uuid) if uuid in have else new[uuid]
+        key = "%s/%s" % (kind, uuid)
+        if key in failed:
+            stats["%s: %s (repeat reference)" % (kind[:-1], failed[key])] += 1
+            return None
+        root, why = fetch_ref(client, kind, uuid, version)
+        if root is None:
+            failed[key] = why
+            stats["%s not served: %s" % (kind[:-1], why)] += 1
+            log("    %s %s: %s - skipped" % (kind[:-1], uuid, why))
+            return None
+        new[uuid] = parse(root, uuid)
+        return new[uuid]
+
+    def write():
+        """New contacts and sources first (one POST per 100 rows), then the process PATCHes."""
+        for table, new in (("contact", new_contacts), ("epd_source", new_sources)):
+            todo_rows = [r for u, r in new.items() if not r.get("_written")]
+            for i in range(0, len(todo_rows), 100):
+                part = todo_rows[i:i + 100]
+                if args.apply:
+                    sb.insert(table, [{k: v for k, v in r.items() if k != "_written"} for r in part],
+                              on_conflict="uuid", ignore_duplicates=True)
+                stats["%s POST requests" % table] += 1
+                for r in part:
+                    r["_written"] = True
+        flush(sb, pending, args.apply, stats)
+
+    for i, row in enumerate(todo, 1):
+        u = row["uuid"]
+        try:
+            proc, fetched = fetch_process(client, u, row.get("version"), args.use_latest)
+            if proc is None:
+                stats["process not served: " + ("HTTP 403" if "403" in fetched else "not found")] += 1
+                log("[%d/%d] %s  -- %s" % (i, len(todo), u, fetched))
+                continue
+            c_uuid, c_ver, s_uuid, s_ver = process_refs(proc)
+            payload, notes = {}, []
+            contact = None
+            if not row.get("contact_uuid"):
+                if not c_uuid:
+                    stats["no contact reference in the dataset"] += 1
+                else:
+                    was_new = c_uuid not in contacts and c_uuid not in new_contacts
+                    contact = get_ref("contacts", c_uuid, c_ver)
+                    if contact is not None:
+                        payload["contact_uuid"] = c_uuid
+                        stats["contact_uuid linked"] += 1
+                        notes.append("contact %s%s" % (c_uuid[:8], " NEW" if was_new else ""))
+            elif row["contact_uuid"] in contacts:
+                contact = contacts[row["contact_uuid"]]
+            if not row.get("source_uuid"):
+                if not s_uuid:
+                    stats["no source reference in the dataset"] += 1
+                else:
+                    was_new = s_uuid not in sources and s_uuid not in new_sources
+                    src = get_ref("sources", s_uuid, s_ver)
+                    if src is not None:
+                        payload["source_uuid"] = s_uuid
+                        stats["source_uuid linked"] += 1
+                        notes.append("source %s%s" % (s_uuid[:8], " NEW" if was_new else ""))
+                        pdf = src if isinstance(src, str) else src.get("pdf_uri", "")
+                        if pdf and not (row.get("pdf_uri") or "").strip():
+                            payload["pdf_uri"] = pdf
+                            stats["pdf_uri filled"] += 1
+            if contact is not None and not (row.get("manufacturer") or "").strip():
+                name = contact.get("full_name") or contact.get("short_name") or ""
+                if name:
+                    payload["manufacturer"] = name
+                    stats["manufacturer filled"] += 1
+            if payload:
+                stats["process rows linked/updated"] += 1
+                pending[u] = payload
+                if len(samples) < 25:
+                    samples.append((u, payload))
+            if not args.quiet:
+                log("[%d/%d] %s  %s" % (i, len(todo), u, ", ".join(notes) or "nothing to link") +
+                    ("" if not payload.get("pdf_uri") else "  pdf %s" % payload["pdf_uri"]) +
+                    ("" if not payload.get("manufacturer") else "  manufacturer %r" % payload["manufacturer"]))
+        except RuntimeError as e:
+            stats["errors"] += 1
+            log("[%d/%d] %s  ERROR %s" % (i, len(todo), u, e))
+            continue
+        if len(pending) >= args.batch_size:
+            write()
+    write()
+
+    stats["contacts added" if args.apply else "contacts that would be added"] = len(new_contacts)
+    stats["sources added" if args.apply else "sources that would be added"] = len(new_sources)
+    out = ["IMPORT REFS"] + ["  %-55s %d" % (k, v) for k, v in sorted(stats.items())]
+    if not args.quiet and (new_contacts or new_sources or samples):
+        out.append("  sample new contact rows:")
+        out += ["    " + json.dumps({k: v for k, v in r.items() if k != "_written"}, ensure_ascii=False)
+                for r in list(new_contacts.values())[:5]]
+        out.append("  sample new epd_source rows (download URL in brackets):")
+        out += ["    %s  [%s]" % (json.dumps({k: v for k, v in r.items() if k != "_written"}, ensure_ascii=False),
+                                  ref_download_url(r["uuid"], r["pdf_uri"]) or "no file")
+                for r in list(new_sources.values())[:5]]
+        out.append("  sample process PATCHes:")
+        out += ["    %s %s" % (u, json.dumps(p, ensure_ascii=False)) for u, p in samples[:8]]
+    return out
+
+
 def stored_kg(declared_unit, mass_per_unit):
     """kg per declared unit from the stored columns, or None."""
     m = re.match(r"^\s*([\d.,]+)\s*(\S+)\s*$", declared_unit or "")
@@ -1610,6 +1860,9 @@ def main():
     ap.add_argument("--check-units", action="store_true",
                     help="mode 4: only re-check declared_unit / mass_per_unit of products whose stored "
                          "GWP A1-A3 per kg is above --units-threshold (per-tonne values under a kg unit)")
+    ap.add_argument("--import-refs", action="store_true",
+                    help="mode 5: add the contact / epd_source rows that process datasets reference but "
+                         "Supabase lacks, and fill process.contact_uuid / source_uuid / pdf_uri / manufacturer")
     ap.add_argument("--units-threshold", type=float, default=100.0,
                     help="check-units: kg CO2-eq per kg above which a product is re-checked (default 100)")
     ap.add_argument("--report", help="check-units: also write the before/after table to this CSV file")
@@ -1631,7 +1884,7 @@ def main():
                     help="XML download cache ('' disables)")
     ap.add_argument("--quiet", action="store_true", help="no per-dataset output")
     args = ap.parse_args()
-    if not (args.metadata or args.import_impacts or args.add_new or args.check_units):
+    if not (args.metadata or args.import_impacts or args.add_new or args.check_units or args.import_refs):
         args.metadata = True
 
     try:
@@ -1672,11 +1925,15 @@ def main():
 
     log("%s (%s) - modes: %s" % ("APPLY" if args.apply else "DRY RUN", sb_url, ", ".join(
         m for m, on in (("metadata", args.metadata), ("import-impacts", args.import_impacts),
-                        ("add-new", args.add_new), ("check-units", args.check_units)) if on)))
+                        ("add-new", args.add_new), ("check-units", args.check_units),
+                        ("import-refs", args.import_refs)) if on)))
     summaries = []
 
     if args.check_units:
         summaries += run_check_units(ctx)
+
+    if args.import_refs:
+        summaries += run_import_refs(ctx)
 
     # emitted codes must exist in indicator_code_map when that table exists
     if args.import_impacts or args.add_new:

@@ -10,3 +10,7 @@ __pycache__/
 # SQLite temp files
 *.db-shm
 *.db-wal
+
+# Report files written by the scripts (e.g. reimport_oekobaudat.py --report)
+/units*.csv
+/report*.csv

@@ -423,8 +423,8 @@ const OPERATORS = [
    pats:['publisher.ilike.*kiwa*','publisher.ilike.*ecobility*']},
   {name:'ift Rosenheim',          re:/\bift\b|rosenheim/i,
    pats:['publisher.ilike.*rosenheim*','publisher.eq.ift']},
-  {name:'Bau EPD',                re:/bau\s*epd/i,
-   pats:['publisher.ilike.*bau epd*','publisher.ilike.*bauepd*']},
+  {name:'Bau EPD',                re:/bau\s*epd|richter\s+sarah/i,
+   pats:['publisher.ilike.*bau epd*','publisher.ilike.*bauepd*','publisher.ilike.*richter sarah*']},
   {name:'BBSR',                   re:/\bBBSR\b|bundesinstitut\s+f.r\s+bau|federal\s+institute\s+for\s+research\s+on\s+building/i,
    pats:['publisher.ilike.*BBSR*','publisher.ilike.*bundesinstitut f*r bau*','publisher.ilike.*federal institute for research on building*']},
 ];
