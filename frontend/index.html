@@ -671,6 +671,19 @@ async function lookupByUuid(table, cols, id){
   }catch(e){ console.warn(`${table} lookup failed for ${id}:`, e); return null; }
 }
 
+// Download URL of an EPD document. pdf_uri is stored as in the ILCD source data set: an http(s) URL,
+// or a file reference such as "../external_docs/EPD-RAH-54.0.pdf" / "Therma_TW55_17255.pdf", which
+// ÖKOBAUDAT serves at resource/sources/<source uuid>/<file name>. '' when there is no usable link.
+const OBD_SOURCES = 'https://oekobaudat.de/OEKOBAU.DAT/resource/sources/';
+function epdPdfUrl(pdfUri, sourceUuid){
+  const u = String(pdfUri||'').trim();
+  if(!u) return '';
+  if(/^https?:\/\//i.test(u)) return u;
+  const file = u.split(/[\\/]/).pop();
+  const src = String(sourceUuid||'').trim();
+  return file && src ? OBD_SOURCES + encodeURIComponent(src) + '/' + encodeURIComponent(file) : '';
+}
+
 async function showProduct(uuid){
   setPage('<div class="loading-full"><div class="spin"></div>Loading product…</div>');
   const [procRes, impRes, matRes, circRes] = await Promise.all([
@@ -713,13 +726,15 @@ async function showProduct(uuid){
     }).join('');
   }
 
-  // PDF link
-  const pdfUri = (source?.pdf_uri||p.pdf_uri||'');
-  const pdfLink = pdfUri
-    ? (pdfUri.startsWith('http')
-        ? `<a href="${esc(pdfUri)}" target="_blank" class="btn btn-ghost btn-sm">📄 View EPD PDF</a>`
-        : `<span class="btn btn-ghost btn-sm" style="cursor:default">📄 ${esc(pdfUri.split('/').pop())}</span>`)
-    : `<a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=${p.uuid}&stock=OBD_2023_II&lang=en" target="_blank" class="btn btn-ghost btn-sm">↗ OEKOBAUDAT</a>`;
+  // PDF link + ÖKOBAUDAT dataset page (no stock parameter: opens the current version)
+  const pdfUrl = epdPdfUrl(source?.pdf_uri||p.pdf_uri||'', p.source_uuid);
+  const obdUrl = `https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=${encodeURIComponent(p.uuid)}&lang=en`;
+  const pdfLink = pdfUrl
+    ? `<div style="display:flex;gap:10px;align-items:center">
+         <a href="${esc(obdUrl)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue)">↗ ÖKOBAUDAT</a>
+         <a href="${esc(pdfUrl)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">📄 View EPD PDF</a>
+       </div>`
+    : `<a href="${esc(obdUrl)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">↗ ÖKOBAUDAT</a>`;
 
   setPage(`
     <div style="padding:20px">
