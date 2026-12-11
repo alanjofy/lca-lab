@@ -30,6 +30,13 @@ a DRY RUN unless --apply is given.
                   answering HTTP 403 are skipped and counted. If an impact insert
                   fails it is reported; a later --import-impacts run fills it.
 
+--check-units     Only re-checks declared_unit and mass_per_unit of products whose
+                  stored GWP A1-A3 per kg (GWP-total, else GWP) is above
+                  --units-threshold (default 100 kg CO2-eq/kg) - typically
+                  per-tonne results stored under "1 kg". Prints before/after
+                  per product (--report FILE.csv writes the same table) and
+                  PATCHes only those two columns with --apply.
+
 All modes are idempotent: re-running sends nothing that is already there.
 
 !! Run the SQL migration that adds en15804_version, epd_type, publisher and
@@ -58,6 +65,8 @@ Usage
     python scripts/reimport_oekobaudat.py --import-impacts --limit 10
     python scripts/reimport_oekobaudat.py --add-new --limit 10
     python scripts/reimport_oekobaudat.py --metadata --import-impacts --add-new --apply
+    python scripts/reimport_oekobaudat.py --check-units --report units.csv   # dry run, suspects only
+    python scripts/reimport_oekobaudat.py --check-units --apply
 
 Suggested run order: (1) --metadata --apply (publisher normalisation),
 (2) --import-impacts --apply, (3) --add-new --apply. Rough runtimes at the
@@ -86,25 +95,39 @@ Extraction rules
 ----------------
 declared_unit   Reference exchange (quantitativeReference/referenceToReferenceFlow
                 -> exchange with that dataSetInternalID): meanAmount (fallback
-                resultingAmount) + reference unit of the flow's reference flow
-                property (flow property -> unit group -> referenceToReferenceUnit).
+                resultingAmount) TIMES the meanValue of the flow's reference flow
+                property, + that property's reference unit (flow property ->
+                unit group -> referenceToReferenceUnit). OEKOBAUDAT shows the
+                same, e.g. "1.0 * 1000.0 kg (Mass)" for structural steel heavy
+                plates; the results refer to that quantity. (Before 2026-12-11
+                the meanValue was ignored, which stored "1 kg" for ~100 datasets
+                whose results are per tonne.)
                 Unit names normalised: m^2/m²/qm -> m2, m^3/m³ -> m3,
                 Item(s)/pcs/Stück -> piece.
-mass_per_unit   In this order, first hit wins (all in kg per declared unit):
+                Tonne text rule: if that gives "1 kg" but the dataset's
+                description says the declared/reference unit is 1 tonne (or
+                1000 kg), e.g. "declared unit of 1 tonne", "Referenzeinheit ist
+                1 Tonne", AND its fossil GWP A1-A3 (else GWP-total/GWP) is above
+                20 kg CO2-eq - implausible per kg, ordinary per tonne - the
+                declared unit is "1000 kg" (mass 1000). Some datasets (e.g.
+                voestalpine wire products) declare 1 kg in the structure while
+                their results and text are per tonne.
+mass_per_unit   In this order, first hit wins (all in kg per declared unit;
+                every flow property meanValue is per unit of the flow):
                 1. reference flow property is a mass (unit group ref unit kg/t/g):
-                   amount * unit factor.
+                   amount * meanValue * unit factor.
                 2. the flow has another flow property that is the product mass
                    (unit group in kg AND ILCD Mass property or named
                    Mass/Masse/Weight/Gewicht; "biogenic carbon content"
                    properties are also in kg and are ignored):
-                   amount * mass.meanValue / reference.meanValue.
+                   amount * mass.meanValue.
                 3. MatML material properties of the flow (EPD format extension),
                    chosen by the declared unit:
                      m3    -> gross density | bulk density           (kg/m3)
                      m2    -> grammage, else gross density * layer thickness
                      m     -> linear density                         (kg/m)
                      piece -> weight per piece                       (kg)
-                   multiplied by the amount.
+                   multiplied by the declared quantity (amount * meanValue).
                 "conversion factor to 1 kg" is NOT used: in OEKOBAUDAT it is
                 filled inconsistently (sometimes kg/unit, sometimes unit/kg).
                 If nothing applies (e.g. energy, kWh), the column is left alone.
@@ -854,7 +877,16 @@ def matml_kg(val, units):
 
 
 def parse_flow(flow, amount, units):
-    """Return (declared_unit, mass_per_unit, mass_source, notes)."""
+    """Return (declared_unit, mass_per_unit, mass_source, notes).
+
+    The reference exchange amount counts units of the FLOW. Each flowProperty
+    meanValue says how much of that property one flow unit has, including the
+    reference flow property: e.g. structural steel heavy plates has
+    meanAmount 1 and Mass meanValue 1000, which OEKOBAUDAT shows as
+    "1.0 * 1000.0 kg (Mass)". The results refer to amount * meanValue of the
+    reference property, so that is the declared unit, and every mass below is
+    amount * (kg per flow unit).
+    """
     ref_id = text(flow.find(".//%sreferenceToReferenceFlowProperty" % F))
     props = []
     for fp in flow.iter(F + "flowProperty"):
@@ -873,31 +905,32 @@ def parse_flow(flow, amount, units):
 
     ref_unit_raw = units.unit_of_flow_property(ref_prop["uuid"])
     unit = norm_unit(ref_unit_raw)
-    declared = ("%s %s" % (fmt_num(amount), unit)) if unit else None
     ref_mean = ref_prop["mean"] or 1.0
+    qty = amount * ref_mean                      # declared quantity in the reference unit
+    declared = ("%s %s" % (fmt_num(round_sig(qty)), unit)) if unit else None
+    notes = ["reference flow property meanValue %s" % fmt_num(ref_mean)] if abs(ref_mean - 1) > 1e-9 else []
 
     # 1. reference property is itself a mass
     if unit in MASS_UNITS and not NOT_MASS_RE.search(ref_prop["name"] or ""):
-        return declared, round_sig(amount * MASS_UNITS[unit]), "ref flow property is mass", ""
+        return declared, round_sig(qty * MASS_UNITS[unit]), "ref flow property is mass", "; ".join(notes)
 
-    notes = []
-    # 2. another flow property that is a mass
+    # 2. another flow property that is a mass (its meanValue is kg per flow unit)
     for p in props:
         if p is ref_prop or not p["mean"]:
             continue
         pu = norm_unit(units.unit_of_flow_property(p["uuid"]))
         if is_mass_property(p, pu):
-            mass = amount * p["mean"] * MASS_UNITS[pu] / ref_mean
-            mm_mass = _matml_mass(flow, unit, amount)
+            mass = amount * p["mean"] * MASS_UNITS[pu]
+            mm_mass = _matml_mass(flow, unit, qty)
             if mm_mass and abs(mm_mass - mass) > 0.02 * max(mass, mm_mass):
                 notes.append("MatML suggests %s kg" % fmt_num(round_sig(mm_mass)))
             return declared, round_sig(mass), "flow property '%s'" % p["name"], "; ".join(notes)
 
-    # 3. MatML material properties
-    mm_mass, src = _matml_mass(flow, unit, amount, with_source=True)
+    # 3. MatML material properties (per 1 reference unit)
+    mm_mass, src = _matml_mass(flow, unit, qty, with_source=True)
     if mm_mass:
-        return declared, round_sig(mm_mass), "MatML " + src, ""
-    return declared, None, "", "no mass info for unit %r" % (unit or ref_unit_raw)
+        return declared, round_sig(mm_mass), "MatML " + src, "; ".join(notes)
+    return declared, None, "", "; ".join(notes + ["no mass info for unit %r" % (unit or ref_unit_raw)])
 
 
 def _matml_mass(flow, unit, amount, with_source=False):
@@ -1082,9 +1115,69 @@ def extract_metadata(proc, client, units):
             if mass and mass > 0:
                 fields["mass_per_unit"] = mass
             meta["mass_src"], meta["mass_note"] = msrc, note
+            meta["unit_src"] = "reference flow (amount x meanValue)"
+            tonne_correction(proc, fields, meta)
     else:
         meta["mass_note"] = "no reference exchange"
     return fields, meta
+
+
+# Declared-unit wording that says the results are per tonne (en/de), e.g.
+# "Declared unit: The reference unit is 1 ton of ...", "declared unit of 1 tonne",
+# "Die Referenzeinheit ist 1 Tonne", "deklarierte Einheit von 1 Tonne", "... unit is 1,000 kg".
+_UNIT_WORD = r"(?:declared|reference|functional|deklariert\w*|referenz|bezugs|funktion\w*)[\s-]*(?:unit|einheit)\b"
+TONNE_TEXT_RE = re.compile(
+    _UNIT_WORD + r"[^.;]{0,120}?(?<![\d.,])(?:1|one|eine[rnm]?)\s*(?:metric\s+)?(?:tonnes?|tons?|tonnen|t)\b"
+    r"|" + _UNIT_WORD + r"[^.;]{0,120}?(?<![\d.,])1[.,\s]?000\s*kg\b", re.I)
+DESC_TAGS = {"technologyDescriptionAndIncludedProcesses", "generalComment", "functionalUnitOrOther",
+             "useAdviceForDataSet", "technologicalApplicability"}
+# A dataset that structurally declares 1 kg is only re-read as 1000 kg when its text
+# says 1 tonne AND its fossil GWP A1-A3 is above this many kg CO2-eq "per kg" -
+# implausible per kg for construction products, ordinary per tonne.
+TONNE_TEXT_MIN_GWP_PER_KG = 20.0
+
+
+def tonne_text(proc):
+    """The sentence fragment in the dataset's descriptions that declares 1 tonne, or ''."""
+    for el in proc.iter():
+        if local(el.tag) in DESC_TAGS and el.text:
+            m = TONNE_TEXT_RE.search(" ".join(el.text.split()))
+            if m:
+                return m.group(0)
+    return ""
+
+
+def gwp_a1a3(rows):
+    """GWP A1-A3 from parsed impact rows: GWP-fossil, else GWP-total, else GWP (A1 EPDs);
+    A1+A2+A3 when there is no A1-A3 value. Fossil first because biogenic carbon makes
+    GWP-total of wood products small or negative per tonne."""
+    for code in ("GWP-fossil", "GWP-total", "GWP"):
+        mods = {r["module"]: r["value"] for r in rows if r["indicator_code"] == code}
+        if "A1-A3" in mods:
+            return mods["A1-A3"], code
+        parts = [mods[m] for m in ("A1", "A2", "A3") if m in mods]
+        if parts:
+            return sum(parts), code
+    return None, ""
+
+
+def tonne_correction(proc, fields, meta):
+    """Datasets whose reference flow says 1 kg while the declared-unit text says 1 tonne
+    (e.g. voestalpine 'Rolled wire rod'): the results are per tonne, so declare 1000 kg.
+    Applied only when the GWP confirms it (see TONNE_TEXT_MIN_GWP_PER_KG)."""
+    if fields.get("declared_unit") != "1 kg":
+        return
+    phrase = tonne_text(proc)
+    if not phrase:
+        return
+    gwp, code = gwp_a1a3(parse_impacts(proc)[0])
+    meta["tonne_text"] = phrase
+    if gwp is None or gwp <= TONNE_TEXT_MIN_GWP_PER_KG:
+        meta["unit_note"] = "text says 1 tonne but %s A1-A3 %s per kg is plausible - kept 1 kg" % (code or "GWP", gwp)
+        return
+    fields["declared_unit"] = "1000 kg"
+    fields["mass_per_unit"] = 1000.0
+    meta["unit_src"] = "declared-unit text (%s A1-A3 = %s)" % (code, fmt_num(round_sig(gwp)))
 
 
 def lang_text(parent, tag, prefer=("en", "de")):
@@ -1347,6 +1440,132 @@ def run_add_new(ctx, sb_uuids):
     return ["ADD NEW"] + ["  %-55s %d" % (k, v) for k, v in sorted(stats.items())]
 
 
+def stored_kg(declared_unit, mass_per_unit):
+    """kg per declared unit from the stored columns, or None."""
+    m = re.match(r"^\s*([\d.,]+)\s*(\S+)\s*$", declared_unit or "")
+    if m and m.group(2) in MASS_UNITS:
+        amt = to_float(m.group(1))
+        if amt:
+            return amt * MASS_UNITS[m.group(2)]
+    mpu = to_float(mass_per_unit)
+    return mpu if mpu and mpu > 0 else None
+
+
+def find_unit_suspects(sb, threshold):
+    """Products whose stored GWP A1-A3 per kg (GWP-total, else GWP for EN 15804+A1 EPDs),
+    computed from the stored declared_unit / mass_per_unit, is above `threshold`."""
+    gwp = {}
+    for code in ("GWP", "GWP-total"):   # GWP-total read last so it wins
+        rows, offset = [], 0
+        while True:
+            r = sb._req("GET", "impact", params={
+                "select": "process_uuid,value", "indicator_code": "eq." + code, "module": "eq.A1-A3",
+                "data_type": "eq.LCIA", "order": "id", "limit": 1000, "offset": offset})
+            if r.status_code != 200:
+                raise RuntimeError("Supabase impact read failed: %s %s" % (r.status_code, r.text[:300]))
+            chunk = r.json()
+            rows += chunk
+            if len(chunk) < 1000:
+                break
+            offset += 1000
+        for x in rows:
+            if x["value"] is not None:
+                gwp[x["process_uuid"]] = (x["value"], code)
+    procs = {r["uuid"]: r for r in sb.read_processes(["uuid", "version", "name_en", "declared_unit", "mass_per_unit"])}
+    out = []
+    for u, (val, code) in gwp.items():
+        p = procs.get(u)
+        kg = stored_kg(p["declared_unit"], p["mass_per_unit"]) if p else None
+        if kg and val / kg > threshold:
+            out.append(dict(p, _gwp=val, _gwp_code=code, _per_kg=val / kg))
+    out.sort(key=lambda r: -r["_per_kg"])
+    return out
+
+
+def run_check_units(ctx):
+    """Re-check declared_unit / mass_per_unit of products whose GWP per kg looks like
+    per-tonne values under a kg declared unit. Writes only those two columns."""
+    args, client, units, sb = ctx["args"], ctx["client"], ctx["units"], ctx["sb"]
+    suspects = find_unit_suspects(sb, args.units_threshold)
+    if args.uuid:
+        suspects = [r for r in suspects if r["uuid"] == args.uuid]
+    if args.limit:
+        suspects = suspects[:args.limit]
+    log("\n### CHECK UNITS: %d products with stored GWP A1-A3 above %s kg CO2-eq per kg"
+        % (len(suspects), fmt_num(args.units_threshold)))
+    stats, pending, report = Counter(), {}, []
+    for i, row in enumerate(suspects, 1):
+        u = row["uuid"]
+        rec = {"uuid": u, "name": row.get("name_en") or "", "gwp_code": row["_gwp_code"],
+               "gwp_a1a3": row["_gwp"], "declared_before": row.get("declared_unit") or "",
+               "mass_before": row.get("mass_per_unit"), "per_kg_before": row["_per_kg"]}
+        try:
+            proc, fetched = fetch_process(client, u, row.get("version"), args.use_latest)
+            if proc is None:
+                rec.update(outcome="unchanged", reason=fetched)
+                stats["unchanged: " + fetched] += 1
+                report.append(rec)
+                continue
+            fields, meta = extract_metadata(proc, client, units)
+        except RuntimeError as e:
+            rec.update(outcome="error", reason=str(e))
+            stats["errors"] += 1
+            report.append(rec)
+            continue
+        new_decl = fields.get("declared_unit") or rec["declared_before"]
+        new_mass = fields.get("mass_per_unit") or to_float(rec["mass_before"])
+        payload = {f: fields[f] for f in ("declared_unit", "mass_per_unit")
+                   if f in fields and differs(f, fields[f], row.get(f))}
+        kg_after = stored_kg(new_decl, new_mass)
+        rec.update(declared_after=new_decl, mass_after=new_mass,
+                   per_kg_after=(rec["gwp_a1a3"] / kg_after) if kg_after else None)
+        if payload:
+            how = ("declared-unit text: \"%s\"" % meta["tonne_text"]) if "text" in (meta.get("unit_src") or "") \
+                else (meta.get("mass_note") or meta.get("mass_src") or "reference flow")
+            rec.update(outcome="fixed", reason=how)
+            stats["fixed: " + ("declared-unit text says 1 tonne" if "text" in (meta.get("unit_src") or "")
+                               else "reference flow property meanValue" if "meanValue" in (meta.get("mass_note") or "")
+                               else "other reference-flow difference")] += 1
+            if row.get("_in_sb", True):
+                pending[u] = payload
+        else:
+            reason = meta.get("unit_note") or (
+                "source dataset declares %s and gives no other amount; values look per tonne or are "
+                "wrong in the source - check the EPD" % new_decl)
+            rec.update(outcome="unchanged", reason=reason)
+            stats["unchanged: " + ("text says tonne, GWP plausible per kg" if meta.get("unit_note")
+                                   else "no evidence of a different declared amount")] += 1
+        report.append(rec)
+        if not args.quiet:
+            log("[%d/%d] %s %s\n      %s A1-A3 %s | %-10s mass %-8s -> %-10s mass %-8s | per kg %s -> %s | %s: %s" % (
+                i, len(suspects), u, rec["name"][:70], rec["gwp_code"], fmt_num(round_sig(rec["gwp_a1a3"])),
+                rec["declared_before"], fmt_num(to_float(rec["mass_before"])), rec["declared_after"],
+                fmt_num(to_float(rec["mass_after"])), fmt_num(round_sig(rec["per_kg_before"], 4)),
+                fmt_num(round_sig(rec["per_kg_after"], 4)) if rec["per_kg_after"] else "-",
+                rec["outcome"].upper(), rec["reason"]))
+        if len(pending) >= args.batch_size:
+            flush(sb, pending, args.apply, stats)
+    flush(sb, pending, args.apply, stats)
+
+    if args.report:
+        import csv
+        cols = ["uuid", "name", "gwp_code", "gwp_a1a3", "declared_before", "mass_before", "per_kg_before",
+                "declared_after", "mass_after", "per_kg_after", "outcome", "reason"]
+        with open(args.report, "w", newline="", encoding="utf-8-sig") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(report)
+    still = sum(1 for r in report if r.get("per_kg_after") and r["per_kg_after"] > args.units_threshold)
+    out = ["CHECK UNITS (%d products above %s kg CO2-eq/kg)" % (len(suspects), fmt_num(args.units_threshold))]
+    out += ["  %-55s %d" % (k, v) for k, v in sorted(stats.items()) if k not in ("rows_written", "patch_requests")]
+    out.append("  rows %s: %d (%d PATCH requests%s)" % ("updated" if args.apply else "that would be updated",
+               stats["rows_written"], stats["patch_requests"], "" if args.apply else ", not sent"))
+    out.append("  still above %s kg CO2-eq/kg afterwards: %d" % (fmt_num(args.units_threshold), still))
+    if args.report:
+        out.append("  report: %s" % args.report)
+    return out
+
+
 # --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
@@ -1363,6 +1582,12 @@ def main():
                     help="mode 2: insert impact rows for existing products that have none")
     ap.add_argument("--add-new", action="store_true",
                     help="mode 3: insert process + impact rows for OEKOBAUDAT datasets not in Supabase")
+    ap.add_argument("--check-units", action="store_true",
+                    help="mode 4: only re-check declared_unit / mass_per_unit of products whose stored "
+                         "GWP A1-A3 per kg is above --units-threshold (per-tonne values under a kg unit)")
+    ap.add_argument("--units-threshold", type=float, default=100.0,
+                    help="check-units: kg CO2-eq per kg above which a product is re-checked (default 100)")
+    ap.add_argument("--report", help="check-units: also write the before/after table to this CSV file")
     ap.add_argument("--empty-as-zero", action="store_true",
                     help="impact modes: store empty epd:amount (module not declared) as 0 like the "
                          "old importer did (default: no row)")
@@ -1381,7 +1606,7 @@ def main():
                     help="XML download cache ('' disables)")
     ap.add_argument("--quiet", action="store_true", help="no per-dataset output")
     args = ap.parse_args()
-    if not (args.metadata or args.import_impacts or args.add_new):
+    if not (args.metadata or args.import_impacts or args.add_new or args.check_units):
         args.metadata = True
 
     try:
@@ -1422,8 +1647,11 @@ def main():
 
     log("%s (%s) - modes: %s" % ("APPLY" if args.apply else "DRY RUN", sb_url, ", ".join(
         m for m, on in (("metadata", args.metadata), ("import-impacts", args.import_impacts),
-                        ("add-new", args.add_new)) if on)))
+                        ("add-new", args.add_new), ("check-units", args.check_units)) if on)))
     summaries = []
+
+    if args.check_units:
+        summaries += run_check_units(ctx)
 
     # emitted codes must exist in indicator_code_map when that table exists
     if args.import_impacts or args.add_new:

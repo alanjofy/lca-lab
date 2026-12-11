@@ -1744,7 +1744,9 @@ async function onImportFile(file){
   body.innerHTML='<div class="loading-full" style="height:120px"><div class="spin"></div>Reading file…</div>';
   try{
     const wb=await readWorkbook(file);
-    const sheet=wb.SheetNames.find(n=>sheetRows(wb,n).length) || wb.SheetNames[0];
+    // Open the sheet with the most filled rows (a cover or notes sheet often comes first); ties keep the earlier sheet
+    const filled = n => sheetRows(wb,n).filter(r=>r.some(c=>String(c??'').trim()!=='')).length;
+    const sheet = wb.SheetNames.reduce((best,n)=> filled(n)>filled(best) ? n : best, wb.SheetNames[0]);
     _imp={file:file.name, wb, defUnit:'', defLife:'', replace:false};
     selectImportSheet(sheet);
   }catch(e){
