@@ -48,6 +48,18 @@ a:hover{text-decoration:underline}
 .logo-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.02em}
 .logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px}
 .nav{padding:8px 8px;flex:1}
+.new-wrap{padding:12px 12px 0;position:relative}
+.new-btn{width:100%;justify-content:center;padding:9px 14px;font-size:13px}
+.new-menu{position:absolute;left:12px;right:12px;top:calc(100% + 4px);background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--shadow);padding:6px;z-index:90;display:none}
+.new-menu.open{display:block}
+.new-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r);cursor:pointer;background:none;border:none;font-family:var(--sans);color:var(--text2)}
+.new-item:hover:not(:disabled),.new-item:focus-visible{background:var(--bg3);color:var(--text)}
+.new-item:disabled{opacity:.45;cursor:not-allowed}
+.new-item .ni{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.new-item-title{font-size:13px;font-weight:600;color:var(--text)}
+.new-item-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.new-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.new-grid .new-item{border:1px solid var(--border);background:var(--bg3)}
 .nav-section{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:12px 8px 4px}
 .nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:1px}
 .nav-item:hover{background:var(--bg3);color:var(--text)}
@@ -241,19 +253,23 @@ a:hover{text-decoration:underline}
       <div class="logo-title">🌿 LCA Lab</div>
       <div class="logo-sub">Environmental Product Data</div>
     </div>
+    <div class="new-wrap">
+      <button class="btn btn-primary new-btn" id="new-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="new-menu" onclick="toggleNewMenu(event)">+ New</button>
+      <div class="new-menu" id="new-menu" role="menu"></div>
+    </div>
     <div class="nav">
       <div class="nav-section">Overview</div>
       <div class="nav-item active" onclick="nav('dashboard')" id="nav-dashboard"><span class="ni">⬡</span> Dashboard</div>
-      <div class="nav-section">Data</div>
-      <div class="nav-item" onclick="nav('products')" id="nav-products"><span class="ni">◈</span> Products</div>
+      <div class="nav-section">My work</div>
+      <div class="nav-item" onclick="nav('projects')" id="nav-projects"><span class="ni">▦</span> Projects</div>
+      <div class="nav-item" onclick="nav('custom')" id="nav-custom"><span class="ni">✦</span> My products</div>
+      <div class="nav-section">Knowledge</div>
+      <div class="nav-item" onclick="nav('products')" id="nav-products"><span class="ni">◈</span> EPD database</div>
       <div class="nav-item" onclick="nav('contacts')" id="nav-contacts"><span class="ni">◎</span> Manufacturers</div>
-      <div class="nav-item" onclick="nav('compare')" id="nav-compare"><span class="ni">⇄</span> Compare</div>
-      <div class="nav-item" onclick="nav('calculator')" id="nav-calculator"><span class="ni">∑</span> Calculator</div>
       <div class="nav-item" onclick="nav('pcr')" id="nav-pcr"><span class="ni">§</span> PCR library</div>
-      <div class="nav-section">Projects</div>
-      <div class="nav-item" onclick="nav('building')" id="nav-building"><span class="ni">▦</span> Building LCA</div>
-      <div class="nav-item" onclick="nav('product-lca')" id="nav-product-lca"><span class="ni">◈</span> Product LCA</div>
-      <div class="nav-item" onclick="nav('custom')" id="nav-custom"><span class="ni">✦</span> My Products</div>
+      <div class="nav-section">Tools</div>
+      <div class="nav-item" onclick="nav('compare')" id="nav-compare"><span class="ni">⇄</span> Compare</div>
+      <div class="nav-item" onclick="nav('calculator')" id="nav-calculator"><span class="ni">∑</span> Quick calculator</div>
     </div>
     <div class="sidebar-stats" id="sidebar-stats">
       <div class="stat-row"><span>Products</span><span class="stat-val" id="ss-prods">—</span></div>
@@ -330,14 +346,19 @@ function setLang(l){
 }
 
 function nav(page){
+  closeNewMenu();
+  // Old page ids: the separate Building LCA / Product LCA pages are now one Projects page
+  const OLD = {building:'building', 'product-lca':'product'};
+  if(OLD[page]){ _projView.type = OLD[page]; page = 'projects'; }
+  else if(page==='projects') _projView.type = '';   // the Projects nav item shows all types
   _page = page;
   QQ('.nav-item').forEach(el => el.classList.remove('active'));
   const ni = Q('#nav-'+page);
   if(ni) ni.classList.add('active');
   const titles = {
-    dashboard:'Dashboard', products:'Products', contacts:'Manufacturers',
-    compare:'Compare', calculator:'Calculator', building:'Building LCA',
-    'product-lca':'Product LCA', custom:'My Products', pcr:'PCR library'
+    dashboard:'Dashboard', products:'EPD database', contacts:'Manufacturers',
+    compare:'Compare', calculator:'Quick calculator', projects:'Projects',
+    custom:'My products', pcr:'PCR library'
   };
   Q('#page-title').textContent = titles[page] || page;
   Q('#global-search-wrap').style.display = page==='products' ? 'flex' : 'none';
@@ -346,8 +367,7 @@ function nav(page){
   else if(page==='contacts') loadContacts();
   else if(page==='compare')  loadCompare();
   else if(page==='calculator') loadCalculator();
-  else if(page==='building') loadBuilding();
-  else if(page==='product-lca') loadProductLca();
+  else if(page==='projects') loadProjects();
   else if(page==='custom')   loadCustom();
   else if(page==='pcr')      loadPcrLibrary();
 }
@@ -524,21 +544,18 @@ async function loadDashboard(){
           `).join('')}
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div class="card" style="cursor:pointer" onclick="nav('building')">
-          <div style="font-size:24px;margin-bottom:8px">▦</div>
-          <div style="font-weight:600;margin-bottom:4px">Building LCA</div>
-          <div style="font-size:12px;color:var(--text3)">Calculate whole-building lifecycle impacts with assemblies</div>
-        </div>
-        <div class="card" style="cursor:pointer" onclick="nav('product-lca')">
-          <div style="font-size:24px;margin-bottom:8px">◈</div>
-          <div style="font-weight:600;margin-bottom:4px">Product LCA</div>
-          <div style="font-size:12px;color:var(--text3)">Full A1–D lifecycle assessment for manufactured products</div>
-        </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">+ New</div><div class="card-sub">Start a new assessment</div></div></div>
+        <div class="new-grid">${newItemsHtml()}</div>
+      </div>
+      <div class="card" id="dash-projects">
+        <div class="card-header"><div><div class="card-title">Recent projects</div><div class="card-sub">Your last changed projects</div></div><button class="btn btn-ghost btn-sm" onclick="nav('projects')">All projects →</button></div>
+        <div id="dash-projects-body" style="font-size:12px;color:var(--text3)">Loading…</div>
       </div>
     </div>
   `);
   applyDataFlags();
+  loadRecentProjects();
 }
 
 // ══════════════════════════════════════════════
@@ -1143,54 +1160,159 @@ async function runCalc(){
 }
 
 // ══════════════════════════════════════════════
-// BUILDING LCA
+// "+ NEW" MENU
 // ══════════════════════════════════════════════
-async function loadBuilding(){
-  setPage('<div class="loading-full"><div class="spin"></div>Loading projects…</div>');
-  const {data} = await sb.from('project').select('*').eq('project_type','building').order('updated_at',{ascending:false});
-  setPage(`
-    <div style="padding:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div><div style="font-size:16px;font-weight:700">Building LCA Projects</div></div>
-        <button class="btn btn-primary" onclick="showNewProjectModal('building')">+ New Project</button>
-      </div>
-      ${!(data||[]).length?`<div class="card"><div class="empty"><div class="empty-icon">▦</div><div class="empty-title">No building projects yet</div><div class="empty-sub">Create a project to start calculating whole-building LCA</div></div></div>`:`
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
-        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="openProject(${p.id})">
-          <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(p.name)}</div>
-          <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${esc(p.description||'No description')}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${p.building_type?`<span class="badge badge-blue">${esc(p.building_type)}</span>`:''}
-            ${p.floor_area?`<span class="badge badge-gray">${p.floor_area} m²</span>`:''}
-            ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
-          </div>
-        </div>`).join('')}
-      </div>`}
-    </div>
-  `);
+const NEW_ITEMS = [
+  {key:'building', icon:'▦', title:'Building LCA (EN 15978)', sub:'BOM upload or manual entry'},
+  {key:'product',  icon:'◈', title:'Product LCA (EN 15804)',  sub:'Product BOM, modules A1–D'},
+  {key:'epd',      icon:'▤', title:'EPD',                      sub:'coming soon', disabled:true},
+  {key:'dpp',      icon:'⬢', title:'Digital Product Passport', sub:'coming soon', disabled:true},
+];
+function newItemsHtml(){
+  return NEW_ITEMS.map(it=>`<button class="new-item" role="menuitem" ${it.disabled?'disabled aria-disabled="true" title="Coming soon"':`onclick="closeNewMenu();showNewProjectModal('${it.key}')"`}>
+      <span class="ni">${it.icon}</span><span><div class="new-item-title">${esc(it.title)}</div><div class="new-item-sub">${esc(it.sub)}</div></span></button>`).join('');
 }
+function toggleNewMenu(ev){
+  ev?.stopPropagation();
+  const m=Q('#new-menu'); if(!m) return;
+  if(m.classList.contains('open')){ closeNewMenu(); return; }
+  m.innerHTML=newItemsHtml();
+  m.classList.add('open');
+  Q('#new-btn')?.setAttribute('aria-expanded','true');
+  m.querySelector?.('.new-item:not(:disabled)')?.focus?.();
+  setTimeout(()=>{ document.addEventListener('click', closeNewMenu, {once:true}); },0);
+}
+function closeNewMenu(){
+  const m=Q('#new-menu'); if(!m || !m.classList.contains('open')) return;
+  m.classList.remove('open');
+  Q('#new-btn')?.setAttribute('aria-expanded','false');
+}
+document.addEventListener?.('keydown', e=>{ if(e.key==='Escape') closeNewMenu(); });
 
 // ══════════════════════════════════════════════
-// PRODUCT LCA
+// PROJECTS (Building LCA and Product LCA in one list)
 // ══════════════════════════════════════════════
-async function loadProductLca(){
-  setPage('<div class="loading-full"><div class="spin"></div>Loading projects…</div>');
-  const {data} = await sb.from('project').select('*').eq('project_type','product').order('updated_at',{ascending:false});
-  setPage(`
-    <div style="padding:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div><div style="font-size:16px;font-weight:700">Product LCA Projects</div></div>
-        <button class="btn btn-primary" onclick="showNewProjectModal('product')">+ New Project</button>
-      </div>
-      ${!(data||[]).length?`<div class="card"><div class="empty"><div class="empty-icon">◈</div><div class="empty-title">No product LCA projects yet</div><div class="empty-sub">Create a project for A1–D lifecycle assessment</div></div></div>`:`
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
-        ${data.map(p=>`<div class="card" style="cursor:pointer" onclick="openProject(${p.id})">
-          <div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(p.name)}</div>
-          <div style="font-size:11px;color:var(--text3)">${esc(p.description||'No description')}</div>
-        </div>`).join('')}
-      </div>`}
+const PROJ_TYPES = {building:{label:'Building', badge:'badge-blue'}, product:{label:'Product', badge:'badge-purple'}};
+let _projView = {type:'', q:''};
+let _projList = null;     // projects of the last load, with ._status
+
+// Status, derived until it is stored: "Calculated" when at least one BOM line has an EPD and a
+// quantity that converts to its declared unit (calcProject can produce results), otherwise "Draft".
+// Results themselves are not saved yet. null = status could not be determined.
+async function projectStatuses(projects){
+  const out={}; if(!projects.length) return out;
+  try{
+    const asm=[];
+    for(let k=0;k<projects.length;k+=100){
+      const r=await sb.from('project_assembly').select('id,project_id').in('project_id', projects.slice(k,k+100).map(p=>p.id));
+      if(r.error) throw r.error; asm.push(...r.data);
+    }
+    const asmProj=Object.fromEntries(asm.map(a=>[a.id,a.project_id]));
+    const lines=[], ids=asm.map(a=>a.id);
+    for(let k=0;k<ids.length;k+=100){
+      for(let off=0;;off+=1000){
+        const r=await sb.from('assembly_item').select('assembly_id,process_uuid,quantity,unit').in('assembly_id', ids.slice(k,k+100)).order('id').range(off,off+999);
+        if(r.error) throw r.error; lines.push(...r.data);
+        if(r.data.length<1000) break;
+      }
+    }
+    const uuids=[...new Set(lines.map(l=>l.process_uuid).filter(Boolean))], prods={};
+    for(let k=0;k<uuids.length;k+=100){
+      const r=await sb.from('process').select(BOM_PROD_COLS).in('uuid', uuids.slice(k,k+100));
+      if(r.error) throw r.error; r.data.forEach(p=>prods[p.uuid]=p);
+    }
+    projects.forEach(p=>out[p.id]={lines:0, ready:0});
+    lines.forEach(l=>{
+      const s=out[asmProj[l.assembly_id]]; if(!s) return;
+      s.lines++;
+      if(l.process_uuid && convertLine({...l, quantity:Number(l.quantity)}, prods[l.process_uuid]).ok) s.ready++;
+    });
+    Object.values(out).forEach(s=>s.status = s.ready>0 ? 'calculated' : 'draft');
+  }catch(e){ console.warn('Project status could not be determined:', e?.message||e); }
+  return out;
+}
+function projStatusBadge(s){
+  if(!s?.status) return '';
+  return s.status==='calculated'
+    ? `<span class="badge badge-green" title="${s.ready} of ${s.lines} line${s.lines===1?'':'s'} can be calculated">Calculated</span>`
+    : `<span class="badge badge-gray" title="${s.lines?'No line has an EPD with a convertible quantity yet':'No BOM lines yet'}">Draft</span>`;
+}
+const projTypeBadge = p => { const t=PROJ_TYPES[p.project_type]; return t ? `<span class="badge ${t.badge}">${t.label}</span>` : ''; };
+const projChanged = p => { const d=new Date(p.updated_at||p.created_at||0); return isNaN(d) || !d.getTime() ? '' : d.toLocaleDateString(_lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric'}); };
+function projCard(p){
+  const s=p._status;
+  return `<div class="card" style="cursor:pointer;margin-bottom:0" onclick="openProject(${Number(p.id)})">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px">
+      <div style="font-size:15px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
+      <div style="display:flex;gap:4px;flex-shrink:0">${projTypeBadge(p)}${projStatusBadge(s)}</div>
     </div>
-  `);
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${esc(p.description||'No description')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${p.building_type?`<span class="badge badge-gray">${esc(p.building_type)}</span>`:''}
+      ${p.floor_area?`<span class="badge badge-gray">${esc(String(p.floor_area))} m²</span>`:''}
+      ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
+      <span style="font-size:10px;color:var(--text3);margin-left:auto">${s?`${s.lines} line${s.lines===1?'':'s'} · `:''}${projChanged(p)?'changed '+projChanged(p):''}</span>
+    </div>
+  </div>`;
+}
+
+async function loadProjects(){
+  setPage('<div class="loading-full"><div class="spin"></div>Loading projects…</div>');
+  const {data, error} = await sb.from('project').select('*').order('updated_at',{ascending:false, nullsFirst:false}).order('id',{ascending:false});
+  if(_page!=='projects') return;   // the user moved on while loading
+  if(error){ setPage(`<div style="padding:20px"><div class="card"><div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">Could not load your projects</div><div class="empty-sub">${esc(error.message)}</div></div></div></div>`); return; }
+  _projList = data||[];
+  const v=_projView;
+  const chip=(t,label)=>`<button class="btn ${v.type===t?'btn-primary':'btn-ghost'} btn-sm" aria-pressed="${v.type===t}" onclick="_projView.type='${t}';renderProjectList()">${label}</button>`;
+  setPage(`<div style="padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+      <div><div style="font-size:16px;font-weight:700">Projects</div><div style="font-size:12px;color:var(--text3);margin-top:2px">Building LCA (EN 15978) and Product LCA (EN 15804), last changed first</div></div>
+      <button class="btn btn-primary" onclick="toggleNewMenu(event)">+ New</button>
+    </div>
+    ${_projList.length?`<div class="search-bar">
+      <div class="search-input-wrap" style="flex:1"><input class="inp" id="proj-search" placeholder="Search projects by name, description or location…" value="${esc(v.q)}" oninput="_projView.q=this.value;renderProjectList()" aria-label="Search projects"></div>
+      <div style="display:flex;gap:6px" id="proj-type-chips" role="group" aria-label="Filter by type">${chip('','All')}${chip('building','Building')}${chip('product','Product')}</div>
+    </div>`:''}
+    <div id="proj-list"></div>
+  </div>`);
+  renderProjectList();
+  // Status badges fill in when the BOM lines are counted
+  const list=_projList, st=await projectStatuses(list);
+  if(_projList!==list) return;
+  list.forEach(p=>p._status=st[p.id]);
+  renderProjectList();
+}
+function renderProjectList(){
+  const el=Q('#proj-list'); if(!el || !_projList) return;
+  const v=_projView, q=v.q.trim().toLowerCase();
+  const chips=Q('#proj-type-chips');
+  if(chips) chips.innerHTML=[['','All'],['building','Building'],['product','Product']].map(([t,l])=>`<button class="btn ${v.type===t?'btn-primary':'btn-ghost'} btn-sm" aria-pressed="${v.type===t}" onclick="_projView.type='${t}';renderProjectList()">${l}</button>`).join('');
+  if(!_projList.length){
+    el.innerHTML=`<div class="card"><div class="empty"><div class="empty-icon">▦</div><div class="empty-title">No projects yet</div><div class="empty-sub" style="margin-bottom:14px">Start with a building BOM or a product</div>
+      <div class="new-grid" style="max-width:720px;margin:0 auto;text-align:left">${newItemsHtml()}</div></div></div>`;
+    return;
+  }
+  const list=_projList.filter(p=>(!v.type || p.project_type===v.type) &&
+    (!q || [p.name,p.description,p.location,p.building_type].some(x=>String(x||'').toLowerCase().includes(q))));
+  const label = v.type ? PROJ_TYPES[v.type]?.label.toLowerCase()+' ' : '';
+  el.innerHTML = list.length
+    ? `<div style="font-size:12px;color:var(--text3);margin-bottom:10px">${list.length} ${label}project${list.length===1?'':'s'}${q?` matching "${esc(v.q.trim())}"`:''}</div>
+       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">${list.map(projCard).join('')}</div>`
+    : `<div class="card"><div class="empty"><div class="empty-title">No ${label}projects${q?` matching "${esc(v.q.trim())}"`:''}</div>
+        <div class="empty-sub" style="margin-bottom:14px">${q||v.type?`<a style="cursor:pointer" onclick="_projView={type:'',q:''};loadProjects()">Show all projects</a> or start a new one`:''}</div>
+        <div class="new-grid" style="max-width:720px;margin:0 auto;text-align:left">${newItemsHtml()}</div></div></div>`;
+}
+
+async function loadRecentProjects(){
+  if(!Q('#dash-projects-body')) return;
+  const {data, error}=await sb.from('project').select('*').order('updated_at',{ascending:false, nullsFirst:false}).order('id',{ascending:false}).limit(4);
+  const body = html => { const box=Q('#dash-projects-body'); if(box) box.innerHTML = html; };
+  if(error){ body(`<div class="empty-sub">Could not load projects: ${esc(error.message)}</div>`); return; }
+  if(!(data||[]).length){ body(`<div class="empty-sub">No projects yet. Use <strong>+ New</strong> above to start one.</div>`); return; }
+  body(`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${data.map(projCard).join('')}</div>`);
+  const st=await projectStatuses(data);
+  data.forEach(p=>p._status=st[p.id]);
+  body(`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${data.map(projCard).join('')}</div>`);
 }
 
 // ══════════════════════════════════════════════
@@ -1287,45 +1409,76 @@ async function delCustom(id,name){
 // ══════════════════════════════════════════════
 // NEW PROJECT MODAL
 // ══════════════════════════════════════════════
-function showNewProjectModal(type){
+function showNewProjectModal(type='building'){
+  if(!PROJ_TYPES[type]) return;   // EPD / DPP: not available yet
+  Q('#proj-modal')?.remove();
   const html=`<div class="overlay" id="proj-modal" onclick="if(event.target===this)this.remove()">
-    <div class="modal">
-      <div class="modal-title">New ${type==='building'?'Building LCA':'Product LCA'} Project</div>
-      <div class="field"><label class="lbl">Project Name *</label><input class="inp" id="p-name" placeholder="e.g. Office Building Berlin"></div>
-      <div class="field"><label class="lbl">Description</label><input class="inp" id="p-desc" placeholder="Optional description"></div>
-      <div class="field"><label class="lbl">Location</label><input class="inp" id="p-loc" placeholder="e.g. Munich, Germany"></div>
-      ${type==='building'?`
-      <div class="field-row">
-        <div class="field"><label class="lbl">Building Type</label><select class="sel" id="p-btype" style="width:100%"><option value="">Select…</option><option>Office</option><option>Residential</option><option>Industrial</option><option>Educational</option><option>Healthcare</option></select></div>
-        <div class="field"><label class="lbl">Floor Area (m²)</label><input class="inp" id="p-area" type="number" min="0" placeholder="0"></div>
-      </div>`:`
-      <div class="field-row">
-        <div class="field"><label class="lbl">Declared Unit</label><input class="inp" id="p-unit" value="1 piece"></div>
-        <div class="field"><label class="lbl">Quantity</label><input class="inp" id="p-qty" type="number" value="1" min="0.001"></div>
-      </div>`}
+    <div class="modal" style="width:500px" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
+      <div class="modal-title" id="proj-modal-title">New project</div>
+      <div class="field"><label class="lbl" for="p-name">Project name *</label><input class="inp" id="p-name" placeholder="e.g. Office building Berlin" onkeydown="if(event.key==='Enter')createProject()"></div>
+      <div class="field"><label class="lbl" for="p-type">Type</label>
+        <select class="sel" id="p-type" style="width:100%" onchange="renderNewProjectFields()">
+          <option value="building" ${type==='building'?'selected':''}>Building LCA (EN 15978)</option>
+          <option value="product" ${type==='product'?'selected':''}>Product LCA (EN 15804)</option>
+        </select></div>
+      <div id="p-fields"></div>
+      <details style="margin-top:4px"><summary style="font-size:12px;color:var(--text2);cursor:pointer">More details (optional)</summary>
+        <div style="margin-top:10px">
+          <div class="field"><label class="lbl" for="p-desc">Description</label><input class="inp" id="p-desc" placeholder="Optional description"></div>
+          <div class="field"><label class="lbl" for="p-loc">Location</label><input class="inp" id="p-loc" placeholder="e.g. Munich, Germany"></div>
+          <div id="p-more"></div>
+        </div></details>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="Q('#proj-modal').remove()">Cancel</button>
-        <button class="btn btn-primary" onclick="createProject('${type}')">Create Project</button>
+        <button class="btn btn-primary" id="p-create" onclick="createProject()">Create project</button>
       </div>
     </div>
   </div>`;
   document.body.insertAdjacentHTML('beforeend',html);
+  renderNewProjectFields();
+  Q('#p-name')?.focus?.();
+}
+// Type-specific fields: Building → how to start the BOM (+ floor area etc.), Product → declared unit
+function renderNewProjectFields(){
+  const type=Q('#p-type')?.value, f=Q('#p-fields'), more=Q('#p-more');
+  if(!f) return;
+  if(type==='building'){
+    f.innerHTML=`<div class="field"><div class="lbl">Start with</div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:6px 0;cursor:pointer"><input type="radio" name="p-start" id="p-start-upload" value="upload" checked><span><strong>Upload BOM</strong><br><span style="color:var(--text3)">.xlsx or .csv, with column mapping and a preview</span></span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:6px 0;cursor:pointer"><input type="radio" name="p-start" id="p-start-manual" value="manual"><span><strong>Enter manually</strong><br><span style="color:var(--text3)">Add lines one by one in the BOM editor</span></span></label></div>`;
+    if(more) more.innerHTML=`<div class="field-row">
+        <div class="field"><label class="lbl" for="p-btype">Building type</label><select class="sel" id="p-btype" style="width:100%"><option value="">Select…</option><option>Office</option><option>Residential</option><option>Industrial</option><option>Educational</option><option>Healthcare</option></select></div>
+        <div class="field"><label class="lbl" for="p-area">Floor area (m²)</label><input class="inp" id="p-area" type="number" min="0" placeholder="0"></div>
+      </div>`;
+  }else{
+    f.innerHTML='';
+    if(more) more.innerHTML=`<div class="field-row">
+        <div class="field"><label class="lbl" for="p-unit">Declared unit</label><input class="inp" id="p-unit" value="1 piece"></div>
+        <div class="field"><label class="lbl" for="p-qty">Quantity</label><input class="inp" id="p-qty" type="number" value="1" min="0.001"></div>
+      </div>`;
+  }
 }
 
-async function createProject(type){
-  const name=Q('#p-name').value.trim();
-  if(!name){toast('Name required','error');return;}
-  const data={name,project_type:type,description:Q('#p-desc').value,location:Q('#p-loc').value,
-    building_type:type==='building'?Q('#p-btype')?.value:'',
+async function createProject(){
+  const name=Q('#p-name').value.trim(), type=Q('#p-type')?.value||'building';
+  if(!name){ toast('Name required','error'); Q('#p-name').focus?.(); return; }
+  const upload = type==='building' && !!Q('#p-start-upload')?.checked;
+  const data={name,project_type:type,description:Q('#p-desc')?.value||'',location:Q('#p-loc')?.value||'',
+    building_type:type==='building'?(Q('#p-btype')?.value||''):'',
     floor_area:type==='building'?parseFloat(Q('#p-area')?.value)||null:null,
-    declared_unit:type==='product'?Q('#p-unit')?.value:'',
+    declared_unit:type==='product'?(Q('#p-unit')?.value||'1 piece'):'',
     ref_flow_qty:type==='product'?parseFloat(Q('#p-qty')?.value)||1:1,
-    ref_flow_unit:type==='product'?'piece':'piece'};
-  const {error}=await sb.from('project').insert(data);
-  if(error){toast('Error: '+error.message,'error');return;}
-  Q('#proj-modal').remove();
+    ref_flow_unit:'piece'};
+  const btn=Q('#p-create'); if(btn) btn.disabled=true;
+  const {data:row, error}=await sb.from('project').insert(data).select('id').single();
+  if(btn) btn.disabled=false;
+  if(error){ toast('Error: '+error.message,'error'); return; }
+  Q('#proj-modal')?.remove();
   toast('Project created','success');
-  if(type==='building') loadBuilding(); else loadProductLca();
+  _projView.type=''; _page='projects';
+  QQ('.nav-item').forEach(el=>el.classList.remove('active')); Q('#nav-projects')?.classList.add('active');
+  await openProject(row.id);
+  if(upload && _proj?.p?.id===row.id) showImportModal();
 }
 
 // ══════════════════════════════════════════════
@@ -1444,7 +1597,7 @@ function convertLine(line, prod){
 // ── Load and render a project ───────────────────
 async function openProject(pid){
   setPage('<div class="loading-full"><div class="spin"></div>Loading project…</div>');
-  const bail = (title, sub) => setPage(`<div style="padding:20px"><div class="back-btn" onclick="nav(_page)">← Back to projects</div><div class="card"><div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div></div></div>`);
+  const bail = (title, sub) => setPage(`<div style="padding:20px"><div class="back-btn" onclick="nav('projects')">← Back to projects</div><div class="card"><div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div></div></div>`);
   const {data:p, error} = await sb.from('project').select('*').eq('id',pid).maybeSingle();
   if(error) return bail('Could not load the project', esc(error.message));
   if(!p) return bail('Project not found', 'It may have been deleted, or it belongs to another account.');
@@ -1493,7 +1646,7 @@ function renderProject(){
   Q('#page-title').textContent = p.name;
   setPage(`
     <div style="padding:20px">
-      <div class="back-btn" onclick="nav('${isBuilding?'building':'product-lca'}')">← Back to ${isBuilding?'Building LCA':'Product LCA'} projects</div>
+      <div class="back-btn" onclick="nav('projects')">← Back to projects</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div>
@@ -2218,6 +2371,7 @@ async function renderProductPcrs(p){
 async function loadPcrLibrary(){
   setPage('<div class="loading-full"><div class="spin"></div>Loading PCR library…</div>');
   const d = await loadPcrData();
+  if(_page!=='pcr') return;   // the user moved on while loading
   if(!d){
     setPage(`<div style="padding:20px"><div class="card"><div class="empty"><div class="empty-icon">§</div><div class="empty-title">The PCR library isn't set up yet</div>
       <div class="empty-sub">Run <code>${PCR_MIGRATION}</code> and then <code>${PCR_SEED}</code> in the Supabase SQL editor, then reload this page.</div></div></div></div>`);
