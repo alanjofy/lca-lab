@@ -2184,6 +2184,7 @@ const pcrKindBadge = x => `<span class="badge badge-blue">${esc(PCR_KINDS[x.kind
 const pcrStatusBadge = x => x.status ? `<span class="badge ${PCR_STATUS_BADGE[x.status]||'badge-gray'}">${esc(x.status)}</span>` : '';
 const pcrLabel = x => `${x.code?`<span class="num" style="color:var(--text3)">${esc(x.code)}</span> `:''}${esc(x.title)}`;
 const pcrDate = v => v ? esc(String(v)) : '—';
+const pcrShort = x => esc(x.code || `${PCR_KINDS[x.kind]||x.kind}${x.version?' '+x.version:''}`);   // "PCR 2019:14", "Part A 1.5"
 const pcrSource = r => r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">source</a>${r.checked_at?` · checked ${esc(String(r.checked_at))}`:''}` : '<span style="color:var(--text3)">no source</span>';
 // Parent chain, nearest first (guards against cycles)
 function pcrParents(d, x){
@@ -2199,15 +2200,18 @@ async function renderProductPcrs(p){
   if(!d){ el.remove(); return; }
   const {opId, own, other} = applicablePcrs(d, p);
   const opName = opId ? (d.op[opId]?.short_name || d.op[opId]?.name || opId) : operatorName(p.publisher);
+  // The operator's general rules (Part A / core PCR), which have no category scope
+  const general = opId ? d.docs.filter(x=>x.operator_id===opId && ['part_a','core'].includes(x.kind) && x.status==='valid') : [];
   const row = x => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
       ${pcrKindBadge(x)}${pcrStatusBadge(x)}${x.en15804_version?`<span class="badge badge-gray">EN 15804+${esc(x.en15804_version)}</span>`:''}
       <a style="cursor:pointer;font-weight:600" onclick="showPcr('${esc(x.id)}')">${pcrLabel(x)}</a>
       ${x.version?`<span style="color:var(--text3)">${esc(x.version)}</span>`:''}
-      ${pcrParents(d,x).length?`<span style="color:var(--text3);font-size:11px">under ${pcrParents(d,x).map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${esc(pp.code||pp.title)}</a>`).join(' → ')}</span>`:''}
+      ${pcrParents(d,x).length?`<span style="color:var(--text3);font-size:11px">under ${pcrParents(d,x).map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${pcrShort(pp)}</a>`).join(' → ')}</span>`:''}
     </div>`;
   el.innerHTML = `<div class="card-title" style="margin-bottom:6px">Applicable PCRs</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Matched on the category (${esc([p.category_l1,p.category_l2].filter(Boolean).join(' / ')||'none')})${opName?` and the program operator (${esc(opName)})`:''} · <a style="cursor:pointer" onclick="nav('pcr')">PCR library</a></div>
     ${own.length ? own.map(row).join('') : `<div class="empty-sub" style="padding:6px 0">No PCR mapped yet${!opId&&opName?` for ${esc(opName)}`:''}.</div>`}
+    ${!own.length && general.length?`<div style="font-size:11px;color:var(--text3);margin-top:8px">General rules for all ${esc(opName)} EPDs:</div>${general.map(row).join('')}`:''}
     ${other.length?`<div style="font-size:11px;color:var(--text3);margin-top:8px">Other operators' PCRs for this category:</div>${other.map(row).join('')}`:''}`;
 }
 
@@ -2306,7 +2310,7 @@ async function showPcr(id){
     </div>
     <div class="card"><div class="card-title">Requirements</div>
       ${reqs.length?['module','indicator','rule'].map(reqTable).join(''):'<div class="empty-sub" style="margin-top:6px">No requirements recorded for this document.</div>'}
-      ${inherited.length?`<div style="font-size:12px;color:var(--text2);margin-top:10px">Also applies: the requirements of ${inherited.map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${esc(pp.code||pp.title)}</a>`).join(', ')}.</div>`:''}
+      ${inherited.length?`<div style="font-size:12px;color:var(--text2);margin-top:10px">Also applies: the requirements of ${inherited.map(pp=>`<a style="cursor:pointer" onclick="showPcr('${esc(pp.id)}')">${pcrShort(pp)}</a>`).join(', ')}.</div>`:''}
     </div>
   </div>`);
   if(scopes.length) countScopeProducts(scopes.map(s=>s.category_pattern));
