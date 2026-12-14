@@ -2274,43 +2274,140 @@ function suggestProjectPcrs(d){
     .sort((a,b)=>(b.doc.operator_id===op)-(a.doc.operator_id===op) || b.n-a.n || a.doc.title.localeCompare(b.doc.title)).slice(0,6);
 }
 
-// Options for the PCR select: the operator's valid documents (status not recorded = shown, marked),
-// children (Part B, c-PCR) indented under their parent
-function pcrOptions(d, opId){
-  const docs=d.docs.filter(x=>x.operator_id===opId && (x.status==='valid' || x.status==null));
-  const ids=new Set(docs.map(x=>x.id)), out=[];
-  const walk=(x, depth)=>{ out.push({x, depth});
-    docs.filter(c=>c.parent_id===x.id).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title)).forEach(c=>walk(c, depth+1)); };
-  docs.filter(x=>!ids.has(x.parent_id)).sort((a,b)=>PCR_KIND_ORDER.indexOf(a.kind)-PCR_KIND_ORDER.indexOf(b.kind) || a.title.localeCompare(b.title)).forEach(x=>walk(x,0));
-  return out;
+// ── Product category of the declared product ────
+// project.product_category_l1 / _l2 come from supabase/migrations/20261219_project_product_category.sql;
+// until it has run they are kept in memory for this session only.
+const PRODUCT_CAT_MIGRATION = 'supabase/migrations/20261219_project_product_category.sql';
+let _projCatProbe = null, _catPairs = null;
+function projectCategorySupported(){
+  return _projCatProbe ||= Promise.resolve(sb.from('project').select('product_category_l1,product_category_l2').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['42703','PGRST204'].includes(error.code)) _projCatProbe = null;
+    return false;
+  }, ()=>{ _projCatProbe = null; return false; });
 }
+// Distinct (category_l1, category_l2) pairs of public.process, cached for the session
+async function loadCategoryPairs(){
+  if(_catPairs) return _catPairs;
+  const seen=new Map();
+  for(let off=0;;off+=1000){
+    const r=await sb.from('process').select('category_l1,category_l2').order('uuid').range(off, off+999);
+    if(r.error){ console.warn('Categories could not be loaded:', r.error.message); return []; }
+    r.data.forEach(x=>{ const l1=String(x.category_l1||'').trim(), l2=String(x.category_l2||'').trim();
+      if(l1||l2){ const k=l1+'\u0000'+l2; seen.set(k,(seen.get(k)||0)+1); } });
+    if(r.data.length<1000) break;
+  }
+  return _catPairs=[...seen].map(([k,n])=>{ const [l1,l2]=k.split('\u0000'); return {l1,l2,n}; })
+    .sort((a,b)=>a.l1.localeCompare(b.l1) || a.l2.localeCompare(b.l2));
+}
+const catLabel = (l1,l2) => l2 ? `${l1} › ${l2}` : (l1||'');
+// Datalist entries: every l1 on its own, and every l1 › l2 pair
+function categoryOptions(pairs){
+  const l1s=[...new Set(pairs.map(x=>x.l1).filter(Boolean))];
+  return [...l1s.map(l1=>({l1,l2:''})), ...pairs.filter(x=>x.l2)];
+}
+
+// PCRs written for buildings / construction works as a whole are not recommended for a product
+function isBuildingDoc(x){
+  if(!['c_pcr','part_b'].includes(x.kind)) return false;
+  return /^(\S+\s+)?(buildings?|gebäude)\b/i.test(x.title)
+    || (/construction works/i.test(x.title) && !/product/i.test(x.title))
+    || /performance of (\S+\s+){0,2}(buildings?|gebäude)\b/i.test(x.notes||'');
+}
+// Operator PCRs whose scope matches the product category; category_l2 matches rank above l1 matches
+function categoryMatches(d, opId, l1, l2){
+  const out=[];
+  d.docs.filter(x=>(!opId || x.operator_id===opId) && x.status!=='superseded' && x.status!=='draft' && !isBuildingDoc(x)).forEach(x=>{
+    let best=null;
+    d.scopes.filter(s=>s.pcr_id===x.id).forEach(s=>{
+      const re=ilikeRegex(s.category_pattern);
+      if(l2 && re.test(l2)){ if(!best || best.level!=='l2') best={level:'l2', pattern:s.category_pattern}; }
+      else if(l1 && re.test(l1) && !best) best={level:'l1', pattern:s.category_pattern};
+    });
+    if(best) out.push({doc:x, ...best});
+  });
+  return out.sort((a,b)=>(a.level==='l2'?0:1)-(b.level==='l2'?0:1) || (a.doc.status==='valid'?0:1)-(b.doc.status==='valid'?0:1)
+    || (a.doc.code||a.doc.title).localeCompare(b.doc.code||b.doc.title));
+}
+const generalDocs = (d, opId) => d.docs.filter(x=>x.operator_id===opId && ['part_a','core'].includes(x.kind) && x.status==='valid');
+const kindCount = list => { const kinds=[...new Set(list.map(m=>m.doc.kind))];
+  const label = kinds.length===1 ? (PCR_KINDS[kinds[0]]||'PCR') : 'PCR';
+  return `${list.length} ${label}${list.length===1?'':'s'}`; };
 
 async function renderProjPcrCard(){
   const el=Q('#proj-pcr-card'); if(!el || !isProductProject()) return;
-  const d=await loadPcrData();
+  const [d, pairs, pcrStored, catStored]=await Promise.all([loadPcrData(), loadCategoryPairs(), projectPcrSupported(), projectCategorySupported()]);
   if(!Q('#proj-pcr-card')) return;
   if(!d){ el.innerHTML=`<div class="card-title">PCR &amp; program operator</div><div class="empty-sub" style="margin-top:6px">The PCR library isn't available (${PCR_MIGRATION}).</div>`; return; }
-  const p=_proj.p, stored=await projectPcrSupported();
+  const p=_proj.p, l1=p.product_category_l1||'', l2=p.product_category_l2||'', hasCat=!!(l1||l2);
+  const op=p.operator_id ? d.op[p.operator_id] : null, opName=op ? (op.short_name||op.name) : '';
+  const recs = hasCat && op ? categoryMatches(d, op.id, l1, l2) : [];
+  const general = op ? generalDocs(d, op.id) : [];
+  // Pre-select the best recommendation when no PCR has been chosen yet
+  if(op && !p.pcr_id && recs.length){ p.pcr_id=recs[0].doc.id; saveProjPcr(); return; }
+
+  const radio=(x, reason='')=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:12px;cursor:pointer">
+      <input type="radio" name="proj-pcr" id="proj-pcr-${esc(x.id)}" value="${esc(x.id)}" ${p.pcr_id===x.id?'checked':''} onchange="setProjPcr(this.value)">
+      <span>${pcrKindBadge(x)} ${pcrLabel(x)}${x.version?` <span style="color:var(--text3)">${esc(x.version)}</span>`:''}${x.status==null?' <span style="color:var(--text3)">(status not recorded)</span>':''}
+        ${reason?`<br><span style="font-size:11px;color:var(--green)">${reason}</span>`:''}</span></label>`;
+  const groupTitle=t=>`<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-top:10px">${t}</div>`;
+  let pcrHtml='';
+  if(!op){
+    // which operators have a PCR for this category
+    const byOp={}; if(hasCat) categoryMatches(d, null, l1, l2).forEach(m=>(byOp[m.doc.operator_id]=byOp[m.doc.operator_id]||[]).push(m));
+    pcrHtml = !hasCat ? `<div class="empty-sub" style="margin-top:6px">Choose the product category and a program operator to see the PCRs.</div>`
+      : Object.keys(byOp).length
+        ? `<div style="font-size:12px;margin-top:8px"><span style="color:var(--text3)">Operators with a PCR for this category:</span> ${Object.entries(byOp).map(([id,list])=>`<button class="btn btn-ghost btn-xs" style="margin:2px" onclick="setProjOperator('${esc(id)}')">${esc(d.op[id]?.short_name||d.op[id]?.name||id)}: ${kindCount(list)}</button>`).join(' · ')}</div>`
+        : `<div class="empty-sub" style="margin-top:6px">No program operator in the library has a product-specific PCR for ${esc(catLabel(l1,l2))}. Their general rules (Part A / core PCR) apply.</div>`;
+  }else{
+    const shown=new Set([...recs.map(m=>m.doc.id), ...general.map(x=>x.id)]);
+    const others=d.docs.filter(x=>x.operator_id===op.id && !shown.has(x.id) && x.status!=='superseded' && x.status!=='draft')
+      .sort((a,b)=>PCR_KIND_ORDER.indexOf(a.kind)-PCR_KIND_ORDER.indexOf(b.kind) || (a.code||a.title).localeCompare(b.code||b.title));
+    const genNames=general.map(x=>x.code||pcrShort(x)).join(' / ')||'The general rules';
+    pcrHtml = `<fieldset style="border:none;padding:0;margin:0"><legend class="lbl" style="padding:0">PCR</legend>
+      ${groupTitle('Recommended for this product')}
+      ${!hasCat ? `<div class="empty-sub" style="padding:4px 0">Choose the product category above to get a recommendation.</div>`
+        : recs.length ? recs.map(m=>radio(m.doc, `matches “${esc(m.pattern)}” (category ${m.level==='l2'?'l2':'l1'})`)).join('')
+        : `<div class="info-box info-orange" style="margin:4px 0">No product-specific PCR found for ${esc(catLabel(l1,l2))} at ${esc(opName)}. ${esc(genNames)} applies.${op.id==='ibu'?' Part B documents behind the IBU login are not in the library yet.':''}</div>`}
+      ${general.length?groupTitle('Always applicable')+general.map(x=>radio(x)).join(''):''}
+      ${others.length?`<details style="margin-top:10px" ${others.some(x=>x.id===p.pcr_id)?'open':''}><summary style="font-size:12px;color:var(--text2);cursor:pointer">Other PCRs of ${esc(opName)} (${others.length})</summary>${others.map(x=>radio(x)).join('')}</details>`:''}
+    </fieldset>`;
+  }
   const doc=d.doc[p.pcr_id], chain=doc?pcrChain(d,p.pcr_id):[];
   const sugg=suggestProjectPcrs(d);
+  const notStored=[!catStored&&PRODUCT_CAT_MIGRATION, !pcrStored&&PROJECT_PCR_MIGRATION].filter(Boolean);
   el.innerHTML=`<div class="card-header" style="margin-bottom:8px"><div><div class="card-title">PCR &amp; program operator</div>
       <div class="card-sub">The rules the product's EPD would follow; used for the PCR compliance check after Calculate LCA</div></div></div>
-    <div class="field-row">
-      <div class="field"><label class="lbl" for="proj-op">Program operator</label>
-        <select class="sel" id="proj-op" style="width:100%" onchange="setProjOperator(this.value)">
-          <option value="">Choose…</option>${d.ops.map(o=>`<option value="${esc(o.id)}" ${p.operator_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}
-        </select></div>
-      <div class="field"><label class="lbl" for="proj-pcr">PCR</label>
-        <select class="sel" id="proj-pcr" style="width:100%" onchange="setProjPcr(this.value)" ${p.operator_id?'':'disabled'}>
-          <option value="">${p.operator_id?'Choose…':'Choose an operator first'}</option>
-          ${p.operator_id?pcrOptions(d,p.operator_id).map(({x,depth})=>`<option value="${esc(x.id)}" ${p.pcr_id===x.id?'selected':''}>${'   '.repeat(depth)}${depth?'↳ ':''}${esc(x.code?x.code+' · ':'')}${esc(x.title.length>90?x.title.slice(0,88)+'…':x.title)}${x.status==null?' (status not recorded)':''}</option>`).join(''):''}
-        </select></div>
-    </div>
-    ${doc?`<div style="font-size:11px;color:var(--text3)">Requirements from: ${chain.map(c=>`<a style="cursor:pointer" onclick="showPcr('${esc(c.id)}')">${pcrShort(c)}</a>`).join(' → ')}</div>`:''}
-    <div style="font-size:12px;margin-top:10px"><span style="color:var(--text3)">Suggested from the EPD categories in this BOM:</span>
-      ${sugg.length?sugg.map(s=>`<button class="btn ${p.pcr_id===s.doc.id?'btn-primary':'btn-ghost'} btn-xs" style="margin:2px" title="${esc(s.doc.title)}" onclick="setProjPcr('${esc(s.doc.id)}')">${esc(d.op[s.doc.operator_id]?.short_name||'')} · ${pcrShort(s.doc)} ${esc(s.doc.code?'':s.doc.title.slice(0,40))} · ${s.n} line${s.n===1?'':'s'}</button>`).join('')
-        :'<span style="color:var(--text3)">none (no PCR scope matches the categories of the EPDs used)</span>'}</div>
-    ${!stored?`<div class="info-box info-orange" style="margin:10px 0 0">Kept for this session only: run <code>${PROJECT_PCR_MIGRATION}</code> to store the choice on the project.</div>`:''}`;
+    <div class="field"><label class="lbl" for="proj-cat">Product category (what is declared)</label>
+      <input class="inp" id="proj-cat" list="proj-cat-list" autocomplete="off" placeholder="Search categories, e.g. Metalldecken, Beton, Dämmstoffe…" value="${esc(catLabel(l1,l2))}" onchange="setProjCategory(this.value)">
+      <datalist id="proj-cat-list">${categoryOptions(pairs).map(c=>`<option value="${esc(catLabel(c.l1,c.l2))}">`).join('')}</datalist>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">The category of the product this LCA/EPD is for, not of its materials.</div></div>
+    <div class="field"><label class="lbl" for="proj-op">Program operator</label>
+      <select class="sel" id="proj-op" style="width:100%" onchange="setProjOperator(this.value)">
+        <option value="">Choose…</option>${d.ops.map(o=>`<option value="${esc(o.id)}" ${p.operator_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}
+      </select></div>
+    ${pcrHtml}
+    ${doc?`<div style="font-size:11px;color:var(--text3);margin-top:8px">Requirements from: ${chain.map(c=>`<a style="cursor:pointer" onclick="showPcr('${esc(c.id)}')">${pcrShort(c)}</a>`).join(' → ')}</div>`:''}
+    <details style="margin-top:10px"><summary style="font-size:12px;color:var(--text3);cursor:pointer">Input materials' own PCRs (for information, ${sugg.length})</summary>
+      <div style="font-size:12px;margin-top:4px">${sugg.length?sugg.map(s=>`<span class="badge badge-gray" style="margin:2px" title="${esc(s.doc.title)}">${esc(d.op[s.doc.operator_id]?.short_name||'')} · ${pcrShort(s.doc)} ${esc(s.doc.code?'':s.doc.title.slice(0,40))} · ${s.n} line${s.n===1?'':'s'}</span>`).join('')
+        :'<span style="color:var(--text3)">none (no PCR scope matches the categories of the EPDs used)</span>'}</div></details>
+    ${notStored.length?`<div class="info-box info-orange" style="margin:10px 0 0">Kept for this session only: run ${notStored.map(m=>`<code>${m}</code>`).join(' and ')} to store the ${!catStored&&!pcrStored?'category and PCR choice':!catStored?'product category':'PCR choice'} on the project.</div>`:''}`;
+}
+
+async function setProjCategory(value){
+  const v=String(value||'').trim(), pairs=await loadCategoryPairs();
+  const p=_proj.p;
+  if(!v){ p.product_category_l1=null; p.product_category_l2=null; }
+  else{
+    const hit=categoryOptions(pairs).find(c=>catLabel(c.l1,c.l2).toLowerCase()===v.toLowerCase());
+    if(!hit){ toast('Pick a category from the list','error'); renderProjPcrCard(); return; }
+    p.product_category_l1=hit.l1||null; p.product_category_l2=hit.l2||null;
+  }
+  if(await projectCategorySupported()){
+    const {error}=await sb.from('project').update({product_category_l1:p.product_category_l1, product_category_l2:p.product_category_l2}).eq('id',p.id);
+    if(error) toast('Could not save the product category: '+error.message,'error');
+  }
+  renderProjPcrCard();
 }
 
 async function saveProjPcr(){
