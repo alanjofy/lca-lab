@@ -436,6 +436,158 @@ const hideExcluded = (query, supported) => (supported && !_showExcluded) ? query
 const excludedBadge = p => p?.excluded ? `<span class="badge badge-red" title="${esc(p.exclusion_reason||'Excluded because of errors in the source data')}">Excluded</span>` : '';
 const showExcludedToggle = onchange => `<label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="show-excluded" ${_showExcluded?'checked':''} onchange="_showExcluded=this.checked;${onchange}"> Show excluded</label>`;
 
+// ── Recycled content and data completeness ─────
+// public.process_with_coverage (supabase/migrations/20261221_process_coverage.sql) has per-EPD figures
+// precomputed: the API doesn't allow aggregate queries. Before that migration the badges are computed
+// here for the EPDs on screen (from impact_canonical, a few rows each) and the filters are unavailable.
+const COVERAGE_MIGRATION = 'supabase/migrations/20261221_process_coverage.sql';
+const COV_VIEW = 'process_with_coverage';
+const COV_COLS = 'sm_a1a3,gwp_a1a3,gwp_from_a1,recycled_pct,gwp_per_kg,core_a2_complete,has_c_d,has_gwp_ghg';
+const CORE_A2 = ['GWP-total','GWP-fossil','GWP-biogenic','GWP-luluc','ODP','AP','EP-freshwater','EP-marine','EP-terrestrial','POCP','ADPE','ADPF','WDP'];
+const RC_TITLE = "Estimated from the EPD's secondary material input. Not a certified recycled content claim (ISO 14021).";
+const _cov = {};   // uuid → {sm, mass, recycled, gwp, gwpKg, gwpA1, core, cd, ghg}
+let _covProbe = null, _covCounts = null;
+function coverageSupported(){
+  return _covProbe ||= Promise.resolve(sb.from(COV_VIEW).select('uuid,recycled_pct').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['PGRST205','42P01','42703','PGRST204'].includes(error.code)) _covProbe = null;   // e.g. network: check again
+    return false;
+  }, ()=>{ _covProbe = null; return false; });
+}
+// A process_with_coverage row → cache entry
+function covFromRow(p){
+  const mass=Number(p.mass_per_unit)>0 ? Number(p.mass_per_unit) : null;
+  return {sm:p.sm_a1a3??null, mass, recycled:p.recycled_pct??null, gwp:p.gwp_a1a3??null, gwpKg:p.gwp_per_kg??null,
+    gwpA1:!!p.gwp_from_a1, core:!!p.core_a2_complete, cd:!!p.has_c_d, ghg:!!p.has_gwp_ghg};
+}
+// Rows read from the view already carry the figures
+function covPrime(rows){ (rows||[]).forEach(p=>{ if(p && 'recycled_pct' in p) _cov[p.uuid]=covFromRow(p); }); }
+// Same rules as the materialized view, from impact_canonical rows of one EPD
+function covCompute(rows, mass){
+  const val=(code,match)=>{ const r=rows.filter(x=>x.canonical_code===code && x.value!=null && (!match || match(x)));
+    const a13=r.find(x=>x.module==='A1-A3'); if(a13) return Number(a13.value);
+    const parts=r.filter(x=>['A1','A2','A3'].includes(x.module)); return parts.length ? parts.reduce((s,x)=>s+Number(x.value),0) : null; };
+  const sm=val('SM'), gwp=val('GWP-total');
+  const inA13=x=>['A1-A3','A1','A2','A3'].includes(x.module) && x.value!=null;
+  const core=CORE_A2.every(c=>rows.some(x=>x.canonical_code===c && inA13(x) && x.code_match!=='a1_legacy'));
+  const g=rows.filter(x=>x.canonical_code==='GWP-total' && x.value!=null), mods=new Set(g.map(x=>x.module));
+  const m=Number(mass)>0 ? Number(mass) : null;
+  return {sm, mass:m, recycled: sm!=null && m ? sm/m*100 : null, gwp, gwpKg: gwp!=null && m ? gwp/m : null,
+    gwpA1: g.some(x=>inA13(x) && x.code_match==='a1_legacy'),
+    core, cd:['C1','C2','C3','C4','D'].every(x=>mods.has(x)),
+    ghg: rows.some(x=>x.canonical_code==='GWP-GHG' && ['A1-A3','A1'].includes(x.module) && x.value!=null)};
+}
+// Figures for these EPDs (cached for the session)
+async function loadCoverage(uuids){
+  const todo=[...new Set(uuids.filter(Boolean))].filter(u=>!_cov[u]);
+  if(!todo.length) return;
+  if(await coverageSupported()){
+    for(let k=0;k<todo.length;k+=100){
+      const {data, error}=await sb.from(COV_VIEW).select('uuid,mass_per_unit,'+COV_COLS).in('uuid', todo.slice(k,k+100));
+      if(error){ console.warn('Coverage could not be loaded:', error.message); return; }
+      (data||[]).forEach(p=>_cov[p.uuid]=covFromRow(p));
+    }
+    return;
+  }
+  for(let k=0;k<todo.length;k+=20){
+    const chunk=todo.slice(k,k+20), rows={}, mass={};
+    chunk.forEach(u=>rows[u]=[]);
+    const [pr, ...parts]=await Promise.all([
+      sb.from('process').select('uuid,mass_per_unit').in('uuid', chunk),
+      fetchAllRows(()=>sb.from('impact_canonical').select('process_uuid,canonical_code,code_match,module,value').in('process_uuid', chunk)
+        .in('canonical_code', [...CORE_A2,'GWP-GHG','SM']).in('module', ['A1-A3','A1','A2','A3'])),
+      fetchAllRows(()=>sb.from('impact_canonical').select('process_uuid,canonical_code,code_match,module,value').in('process_uuid', chunk)
+        .eq('canonical_code','GWP-total').in('module', ['C1','C2','C3','C4','D'])),
+    ]);
+    if(pr.error || parts.some(x=>x.error)){ console.warn('Coverage could not be computed:', (pr.error||parts.find(x=>x.error).error).message); return; }
+    (pr.data||[]).forEach(p=>mass[p.uuid]=p.mass_per_unit);
+    parts.forEach(x=>x.rows.forEach(r=>rows[r.process_uuid]?.push(r)));
+    chunk.forEach(u=>_cov[u]=covCompute(rows[u], mass[u]));
+  }
+}
+// All pages of a query (builder made fresh per page: a query builder is consumed when awaited)
+async function fetchAllRows(make){
+  const rows=[];
+  for(let off=0;;off+=1000){
+    const {data, error}=await make().order('id').range(off, off+999);
+    if(error) return {rows, error};
+    rows.push(...(data||[]));
+    if((data||[]).length<1000) return {rows};
+  }
+}
+
+const fmtPct = v => v>=10 ? Math.round(v)+'%' : (Math.round(v*10)/10)+'%';
+// "♻ 75%" (or "♻ ≥100% · estimate (from SM)"); nothing without SM or mass
+function recycledBadge(c, detail=false){
+  if(!c || c.recycled==null) return '';
+  const over=c.recycled>100;
+  const title=`${RC_TITLE}${over?' SM is larger than the mass per declared unit, so the estimate is capped.':''} SM ${fmt(c.sm)} kg / mass ${fmt(c.mass)} kg per declared unit.`;
+  return `<span class="badge ${c.recycled>0?'badge-green':'badge-gray'}" style="white-space:nowrap" title="${esc(title)}">♻ ${over?'≥100%':fmtPct(c.recycled)}${over||detail?' · estimate (from SM)':''}</span>`;
+}
+function completenessBadges(c){
+  if(!c) return '';
+  return (c.core?'<span class="badge badge-blue" title="All 13 EN 15804+A2 core indicators have a value in A1-A3">A2 core complete</span>':'')
+    + (c.cd?'<span class="badge badge-teal" title="End of life (C1, C2, C3, C4) and module D are declared (GWP-total)">C + D</span>':'')
+    + (c.ghg?'<span class="badge badge-purple" title="Reports GWP-GHG in A1-A3 (required by EPD International PCR 2019:14)">GWP-GHG</span>':'');
+}
+// Placeholder filled by applyCovSlots(); mode: 'list' (badges), 'rc' (recycled only), 'cmpl' (completeness only),
+// 'product' (recycled with SM in kg + completeness), 'gwpkg' (GWP-total A1-A3 per kg)
+const covSlot = (uuid, mode='list') => `<span class="cov-slot" data-uuid="${esc(uuid)}" data-mode="${mode}"></span>`;
+function covSlotHtml(c, mode){
+  if(!c) return '';
+  if(mode==='rc') return recycledBadge(c);
+  if(mode==='cmpl') return completenessBadges(c);
+  if(mode==='gwpkg') return c.gwpKg==null ? '<span style="color:var(--text3)">—</span>'
+    : `<span class="num" title="GWP-total A1-A3 ${fmt(c.gwp)} kg CO₂-eq / ${fmt(c.mass)} kg${c.gwpA1?' (EN 15804+A1 GWP)':''}">${fmt(c.gwpKg)}</span>${c.gwpA1?' <span style="font-size:9px;color:var(--text3)">A1</span>':''}`;
+  if(mode==='product') return `${recycledBadge(c, true)}${c.sm!=null?` <span style="font-size:11px;color:var(--text3)">SM ${fmt(c.sm)} kg per declared unit${c.mass?` · mass ${fmt(c.mass)} kg`:' · no mass, no estimate'}</span>`:''} ${completenessBadges(c)}`;
+  return recycledBadge(c)+completenessBadges(c);
+}
+async function applyCovSlots(){
+  const slots=[...QQ('.cov-slot[data-uuid]')];
+  if(!slots.length) return;
+  await loadCoverage(slots.map(e=>e.dataset.uuid));
+  slots.forEach(el=>{ el.innerHTML=covSlotHtml(_cov[el.dataset.uuid], el.dataset.mode); });
+}
+
+// Filters / sort shared by the EPD database and the EPD picker: {minRc 0-100, core, cd, ghg, sort '' | 'rc' | 'gwpkg'}
+const covFilterDefault = () => ({minRc:0, core:false, cd:false, ghg:false, sort:''});
+const covFiltersOn = f => !!(f.minRc>0 || f.core || f.cd || f.ghg);
+// Server side (process_with_coverage)
+function applyCovQuery(query, f){
+  if(f.minRc>0) query=query.gte('recycled_pct', f.minRc);
+  if(f.core) query=query.eq('core_a2_complete', true);
+  if(f.cd) query=query.eq('has_c_d', true);
+  if(f.ghg) query=query.eq('has_gwp_ghg', true);
+  if(f.sort==='rc') query=query.order('recycled_pct', {ascending:false, nullsFirst:false});
+  if(f.sort==='gwpkg') query=query.order('gwp_per_kg', {ascending:true, nullsFirst:false});
+  return query;
+}
+// Client side, on cached figures
+const covPass = (c, f) => !covFiltersOn(f) || (!!c && (!(f.minRc>0) || (c.recycled??-1)>=f.minRc) && (!f.core||c.core) && (!f.cd||c.cd) && (!f.ghg||c.ghg));
+// Sort key (ascending): recycled high → low, GWP per kg low → high; missing values last
+const covSortKey = (c, sort) => sort==='rc' ? (c?.recycled==null ? Infinity : -c.recycled) : sort==='gwpkg' ? (c?.gwpKg==null ? Infinity : c.gwpKg) : 0;
+// Controls; `state` is the name of the global filter object, `onchange` the code to run after a change
+function covFilterControls(state, f, onchange, {enabled=true, note='', sortLabel='Name'}={}){
+  const dis=enabled?'':' disabled';
+  const set=(k,v)=>`${state}.${k}=${v};${onchange}`;
+  return `<div class="cov-filters" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-bottom:12px">
+    <label style="display:flex;gap:6px;align-items:center" title="${esc(RC_TITLE)}">♻ Recycled content ≥
+      <input type="range" id="${state}-rc" min="0" max="100" step="5" value="${f.minRc}" style="width:110px"${dis} aria-label="Minimum recycled content in percent"
+        oninput="Q('#${state}-rc-val').textContent=this.value+'%'" onchange="${set('minRc','Number(this.value)')}">
+      <span id="${state}-rc-val" class="num" style="min-width:34px">${f.minRc}%</span></label>
+    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="${state}-core" ${f.core?'checked':''}${dis} onchange="${set('core','this.checked')}"> A2 core complete</label>
+    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="${state}-cd" ${f.cd?'checked':''}${dis} onchange="${set('cd','this.checked')}"> C + D</label>
+    <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="${state}-ghg" ${f.ghg?'checked':''}${dis} onchange="${set('ghg','this.checked')}"> GWP-GHG</label>
+    <label style="display:flex;gap:6px;align-items:center">Sort
+      <select class="sel" id="${state}-sort" style="padding:3px 6px;font-size:12px"${dis} onchange="${set('sort','this.value')}">
+        <option value="" ${!f.sort?'selected':''}>${esc(sortLabel)}</option>
+        <option value="rc" ${f.sort==='rc'?'selected':''}>Recycled content (high → low)</option>
+        <option value="gwpkg" ${f.sort==='gwpkg'?'selected':''}>GWP A1–A3 per kg (low → high)</option>
+      </select></label>
+    ${note?`<span style="font-size:11px;color:var(--text3)">${note}</span>`:''}
+  </div>`;
+}
+
 // ── Program operators ───────────────────────────
 // One spelling per operator. Same rules as supabase/migrations/20261212_normalise_publisher.sql
 // and scripts/reimport_oekobaudat.py; the filter patterns also match the old spellings.
@@ -483,6 +635,7 @@ async function applyDataFlags(){
   btns.forEach(el=>{
     if(_hasData[el.dataset.needsData]===false){ el.disabled = true; el.title = NO_DATA_TITLE; }
   });
+  applyCovSlots();
 }
 
 // Shared guard for Compare / Calculator
@@ -545,6 +698,10 @@ async function loadDashboard(){
           `).join('')}
         </div>
       </div>
+      <div class="card" id="dash-coverage">
+        <div class="card-header"><div><div class="card-title">Data coverage</div><div class="card-sub">EPDs in the database by data completeness, counted in the database</div></div></div>
+        <div id="dash-coverage-body" style="font-size:12px;color:var(--text3)">Counting…</div>
+      </div>
       <div class="card">
         <div class="card-header"><div><div class="card-title">+ New</div><div class="card-sub">Start a new assessment</div></div></div>
         <div class="new-grid">${newItemsHtml()}</div>
@@ -557,6 +714,28 @@ async function loadDashboard(){
   `);
   applyDataFlags();
   loadRecentProjects();
+  loadCoverageCounts();
+}
+
+// Dashboard "Data coverage": count-only requests on process_with_coverage, cached for the session
+async function loadCoverageCounts(){
+  const body = html => { const b=Q('#dash-coverage-body'); if(b) b.innerHTML=html; };
+  if(!await coverageSupported()){ body(`Run <code>${COVERAGE_MIGRATION}</code> in the Supabase SQL editor to count recycled content and data completeness.`); return; }
+  if(!_covCounts){
+    const head=f=>f(sb.from(COV_VIEW).select('uuid', {count:'exact', head:true}));
+    const res=await Promise.all([q=>q, q=>q.eq('core_a2_complete',true), q=>q.eq('has_c_d',true), q=>q.eq('has_gwp_ghg',true), q=>q.gt('recycled_pct',0)].map(head));
+    const err=res.find(r=>r.error);
+    if(err){ body(`Could not count: ${esc(err.error.message)}`); return; }
+    _covCounts=res.map(r=>r.count||0);
+  }
+  const [n, core, cd, ghg, rc]=_covCounts, pct=v=>n?` <span style="color:var(--text3);font-size:11px">${(v/n*100).toFixed(0)}%</span>`:'';
+  body(`<div class="kpi-grid" style="margin-bottom:0">
+      <div class="kpi green"><div class="kpi-val">${fmtN(n)}</div><div class="kpi-label">Products</div><div class="kpi-sub">all EPDs</div></div>
+      <div class="kpi blue"><div class="kpi-val">${fmtN(core)}${pct(core)}</div><div class="kpi-label">A2 core complete</div><div class="kpi-sub">13 core indicators in A1–A3</div></div>
+      <div class="kpi purple"><div class="kpi-val">${fmtN(cd)}${pct(cd)}</div><div class="kpi-label">With C + D</div><div class="kpi-sub">C1–C4 and module D</div></div>
+      <div class="kpi orange"><div class="kpi-val">${fmtN(ghg)}${pct(ghg)}</div><div class="kpi-label">With GWP-GHG</div><div class="kpi-sub">in A1–A3</div></div>
+      <div class="kpi green"><div class="kpi-val">${fmtN(rc)}${pct(rc)}</div><div class="kpi-label">With recycled content</div><div class="kpi-sub" title="${esc(RC_TITLE)}">SM &gt; 0, estimate</div></div>
+    </div>`);
 }
 
 // ══════════════════════════════════════════════
@@ -567,13 +746,14 @@ let _prodQ = '';
 let _prodCat = '';
 let _prodValidity = '';   // '' | valid | soon | expired | unknown
 let _prodOperator = '';   // '' | operator name | __other
+let _prodCovF = covFilterDefault();   // recycled content / completeness filters and sort
 
 function setProdFilter(kind, value){
   if(kind==='validity') _prodValidity = value; else _prodOperator = value;
   loadProducts(_prodQ, _prodCat, 0);
 }
 function clearProdFilters(){
-  _prodValidity = ''; _prodOperator = '';
+  _prodValidity = ''; _prodOperator = ''; _prodCovF = covFilterDefault();
   loadProducts('', '', 0);
 }
 
@@ -589,9 +769,9 @@ function ilikeQuoted(s){
 async function loadProducts(q='', cat='', offset=0){
   _prodQ = q; _prodCat = cat; _prodOffset = offset;
   if(offset===0) setPage('<div class="loading-full"><div class="spin"></div>Searching products…</div>');
-  const excl = await exclusionSupported();
-  let query = sb.from('process')
-    .select(await withExclCols('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid,valid_until,publisher'), {count:'exact'})
+  const [excl, covOk] = await Promise.all([exclusionSupported(), coverageSupported()]);
+  let query = sb.from(covOk ? COV_VIEW : 'process')
+    .select(await withExclCols('uuid,name_en,name_de,manufacturer,declared_unit,category_l2,mass_per_unit,pdf_uri,contact_uuid,valid_until,publisher'+(covOk?','+COV_COLS:'')), {count:'exact'})
     .range(offset, offset+49);
   query = hideExcluded(query, excl);
   if(q){
@@ -601,9 +781,11 @@ async function loadProducts(q='', cat='', offset=0){
   if(cat) query = query.eq('category_l2', cat);
   if(VALIDITY_FILTERS[_prodValidity]) query = VALIDITY_FILTERS[_prodValidity].apply(query);
   query = applyOperatorFilter(query, _prodOperator);
-  const filtersOn = !!(cat || _prodValidity || _prodOperator);
+  const filtersOn = !!(cat || _prodValidity || _prodOperator || covFiltersOn(_prodCovF) || _prodCovF.sort);
+  if(covOk) query = applyCovQuery(query, _prodCovF);
   query = query.order('name_en');
   const {data, count, error} = await query;
+  covPrime(data);
   if(error){ setPage(`<div class="empty"><div class="empty-icon">⚠</div><div class="empty-title">Error loading products</div><div class="empty-sub">${error.message}</div></div>`); return; }
 
   const total = count||0;
@@ -629,6 +811,8 @@ async function loadProducts(q='', cat='', offset=0){
         <button class="btn btn-ghost btn-sm" onclick="showCatFilter()">⊞ Category ${cat?'(1)':''}</button>
         ${filtersOn?`<button class="btn btn-ghost btn-sm" onclick="clearProdFilters()">✕ Clear</button>`:''}
       </div>
+      ${covFilterControls('_prodCovF', _prodCovF, 'loadProducts(_prodQ,_prodCat,0)', {enabled:covOk,
+        note: covOk ? '' : `Filters and sorting need <code>${COVERAGE_MIGRATION}</code>; the badges work without it.`})}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <div style="font-size:12px;color:var(--text3)">${fmtN(total)} products${q?' matching "'+esc(q)+'"':''}</div>
         <div style="display:flex;gap:6px;align-items:center">
@@ -639,16 +823,18 @@ async function loadProducts(q='', cat='', offset=0){
       </div>
       <table class="tbl">
         <thead><tr>
-          <th>Product</th><th>Manufacturer</th><th>Program operator</th><th>Category</th><th>Unit</th><th>Mass</th><th>Actions</th>
+          <th>Product</th><th>Manufacturer</th><th>Program operator</th><th>Category</th><th>Unit</th><th>Mass</th><th title="${esc(RC_TITLE)}">Recycled</th><th title="GWP-total A1-A3 per kg of product (kg CO₂-eq/kg)">GWP A1–A3 /kg</th><th>Actions</th>
         </tr></thead>
         <tbody>
           ${(data||[]).map(p=>`<tr class="clickable" onclick="showProduct('${p.uuid}')">
-            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}${excludedBadge(p)}${validityBadge(p)}</div></td>
+            <td><div style="display:flex;align-items:center;gap:6px"><div style="font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pname(p)}</div>${noDataSlot(p.uuid)}${excludedBadge(p)}${validityBadge(p)}</div><div style="display:flex;gap:4px;margin-top:2px">${covSlot(p.uuid,'cmpl')}</div></td>
             <td style="color:var(--text2);font-size:11px">${esc(p.manufacturer||'—')}</td>
             <td style="color:var(--text2);font-size:11px">${esc(operatorName(p.publisher)||'—')}</td>
             <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
             <td><span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${esc(p.declared_unit||'—')}</span></td>
             <td>${p.mass_per_unit>0?`<span class="badge badge-teal">${p.mass_per_unit} kg</span>`:'-'}</td>
+            <td>${covSlot(p.uuid,'rc')}</td>
+            <td>${covSlot(p.uuid,'gwpkg')}</td>
             <td onclick="event.stopPropagation()" style="display:flex;gap:4px">
               <button class="btn btn-ghost btn-xs" data-needs-data="${p.uuid}" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}')">+Calc</button>
               <button class="btn btn-ghost btn-xs" data-needs-data="${p.uuid}" onclick="addToCompare('${p.uuid}','${esc(p.name_en||p.name_de||'')}')">+Cmp</button>
@@ -778,10 +964,11 @@ async function showProduct(uuid){
               ${contact.website?`<a href="${esc(contact.website.startsWith('http')?contact.website:'https://'+contact.website)}" target="_blank" style="font-size:11px;color:var(--blue)">🌐 Website</a>`:''}
             </div>`:''}
             ${p.mass_per_unit>0?`<div style="margin-top:8px"><span class="badge badge-teal">⚖ ${p.mass_per_unit} kg/unit (from flow data)</span></div>`:''}
+            <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="prod-cov">${covSlot(p.uuid,'product')}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
             <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;font-family:var(--mono);font-size:13px;font-weight:600">🔒 ${esc(p.declared_unit||'—')}</div>
-            ${rcPct>0?`<span class="badge badge-green">♻ ${rcPct.toFixed(1)}% recycled</span>`:''}
+            ${rcPct>0?`<span class="badge badge-green" title="Share of recycled materials in the EPD's material content data">♻ ${rcPct.toFixed(1)}% recycled (material data)</span>`:''}
             ${pdfLink}
             <div style="display:flex;gap:6px">
               <button class="btn btn-primary btn-sm" data-needs-data="${p.uuid}" onclick="addToBom('${p.uuid}','${esc(p.name_en||p.name_de||'')}','${esc(p.declared_unit||'piece')}')">+ Calculator</button>
@@ -946,6 +1133,7 @@ async function loadCompare(){
           const g=val(r,GWP), pct=gwpMax>0&&g.ac>0?g.ac/gwpMax*100:0;
           return `<div class="card">
             <div style="font-size:13px;font-weight:600;margin-bottom:4px">${pname(r.p)} ${excludedBadge(r.p)}</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px">${covSlot(r.p.uuid,'list')}</div>
             <div style="font-size:11px;color:var(--text3)">${esc(r.p?.manufacturer||'')}</div>
             <div style="font-size:11px;color:var(--text2);margin-top:4px"><span class="num">${esc(r.p?.declared_unit||'—')}</span>${r.p?.en15804_version?` · EN 15804+${esc(r.p.en15804_version)}`:''}</div>
             ${g.ac==null&&g.a13==null?`<div class="info-box info-orange" style="margin:8px 0 0">No GWP-total${r.p?.en15804_version==='A1'?' (EN 15804+A1 EPDs report GWP)':''}</div>`:''}
@@ -979,6 +1167,7 @@ async function loadCompare(){
       </div>
     </div>
   `);
+  applyCovSlots();
 }
 
 // ══════════════════════════════════════════════
@@ -1923,16 +2112,28 @@ async function suggestEpds(text, line){
   const toks=searchTokens(text);
   if(!toks.length) return {toks, rows:[]};
   const conds=toks.flatMap(t=>{ const p=ilikeQuoted(t); return [`name_en.ilike.${p}`,`name_de.ilike.${p}`]; });
-  const excl=await exclusionSupported();
-  const {data,error}=await hideExcluded(sb.from('process').select(await withExclCols(BOM_PROD_COLS)).or(conds.join(',')), excl).limit(400);
+  const [excl, covOk]=await Promise.all([exclusionSupported(), coverageSupported()]);
+  const {data,error}=await hideExcluded(sb.from(covOk?COV_VIEW:'process').select(await withExclCols(BOM_PROD_COLS+(covOk?','+COV_COLS:''))).or(conds.join(',')), excl).limit(400);
   if(error) return {toks, error};
-  const base=(data||[]).map(p=>{
+  covPrime(data);
+  const f=_pickCovF, filtering=covFiltersOn(f)||!!f.sort;
+  let base=(data||[]).map(p=>{
     const name=`${p.name_en||''} ${p.name_de||''}`.toLowerCase(), words=new Set(name.split(/[^\p{L}\p{N}]+/u));
     const other=`${p.category_l2||''} ${p.manufacturer||''}`.toLowerCase();
     let s=0;
-    toks.forEach(t=>{ if(name.includes(t)) s+=words.has(t)?3:2; else if(other.includes(t)) s+=1; });
-    return {p, s};
-  }).sort((a,b)=>b.s-a.s).slice(0,40);
+    let kw=0;
+    toks.forEach(t=>{ if(name.includes(t)){ s+=words.has(t)?3:2; kw++; } else if(other.includes(t)) s+=1; });
+    return {p, s, kw};
+  }).sort((a,b)=>b.s-a.s);
+  // Recycled content / completeness filters and sorts only consider EPDs that match every keyword that
+  // any EPD matches (so "aluminium sheet" never turns into lead sheets); with the view all of them,
+  // else the 40 best matches
+  const maxKw=Math.max(0, ...base.map(r=>r.kw));
+  if(filtering) base=base.filter(r=>r.kw===maxKw);
+  const pool=base.length;
+  if(!covOk) base=base.slice(0,40);
+  if(filtering){ await loadCoverage(base.map(r=>r.p.uuid)); base=base.filter(r=>covPass(_cov[r.p.uuid], f)); }
+  base=base.slice(0,40);
   await checkImpactData(base.map(r=>r.p.uuid));
   base.forEach(r=>{
     r.conv = convertLine({...line, process_uuid:r.p.uuid}, r.p);
@@ -1943,10 +2144,15 @@ async function suggestEpds(text, line){
     if(parseInt(r.p.valid_until,10)<CUR_YEAR) r.s-=0.5;
   });
   base.sort((a,b)=>b.s-a.s || (a.p.name_en||a.p.name_de||'').length-(b.p.name_en||b.p.name_de||'').length);
-  return {toks, rows:base.slice(0,15)};
+  // Sort by recycled content / GWP per kg among the EPDs that match the most keywords
+  if(f.sort) base.sort((a,b)=>covSortKey(_cov[a.p.uuid],f.sort)-covSortKey(_cov[b.p.uuid],f.sort) || b.s-a.s);
+  const rows=base.slice(0,15);
+  await loadCoverage(rows.map(r=>r.p.uuid));
+  return {toks, rows, filtering, pool, limited:!covOk && pool>40, allKw:maxKw===toks.length};
 }
 
 let _epdLine=-1, _epdResults=[], _epdTimer=null;
+let _pickCovF = covFilterDefault();   // picker: recycled content / completeness filters and sort
 function showEpdPicker(i){
   const l=_proj.lines[i]; if(!l) return;
   _epdLine=i;
@@ -1956,6 +2162,7 @@ function showEpdPicker(i){
       <div class="modal-title">Match an EPD</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Line ${i+1}: <strong>${esc(l.description||'')}</strong> · <span class="num">${l.quantity==null?'—':fmt(l.quantity)} ${esc(l.unit||'')}</span></div>
       <div class="search-bar"><input class="inp" id="epd-q" placeholder="Search EPDs by keywords" value="${esc(searchTokens(l.description).join(' '))}" oninput="clearTimeout(_epdTimer);_epdTimer=setTimeout(runEpdSearch,400)"><span id="epd-excl-toggle"></span></div>
+      <div id="epd-cov-filters">${covFilterControls('_pickCovF', _pickCovF, 'runEpdSearch()', {sortLabel:'Best match'})}</div>
       <div id="epd-results"></div>
       <div class="modal-footer" style="justify-content:space-between;align-items:center">
         <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center"><input type="checkbox" id="epd-next" checked> Then open the next line without an EPD</label>
@@ -1979,14 +2186,17 @@ async function runEpdSearch(){
   if(Q('#epd-q')?.value!==q) return;   // a newer search is running
   if(res.error){ el.innerHTML=`<div class="info-box info-orange">Search failed: ${esc(res.error.message)}</div>`; return; }
   _epdResults=res.rows.map(r=>r.p);
-  if(!res.rows.length){ el.innerHTML=`<div class="empty" style="padding:24px"><div class="empty-title">No EPDs found</div><div class="empty-sub">${res.toks.length?'Try other or fewer keywords (e.g. the material: "beton", "concrete", "gypsum")':'Type at least one keyword with 3 or more letters'}</div></div>`; return; }
-  el.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Keywords: ${res.toks.map(t=>`<span class="badge badge-gray">${esc(t)}</span>`).join(' ')} · best matches first</div>
+  const covNote = res.limited && res.filtering ? ` · filters applied to the 40 best matches (all matches once <code>${COVERAGE_MIGRATION}</code> has run)` : '';
+  if(!res.rows.length){ el.innerHTML=`<div class="empty" style="padding:24px"><div class="empty-title">${res.filtering&&res.pool?'No EPD passes the filters':'No EPDs found'}</div><div class="empty-sub">${res.filtering&&res.pool?`${res.pool} EPD${res.pool===1?' matches':'s match'} ${res.allKw?'all keywords':'the most keywords'}; none passes the recycled content / completeness filters.${covNote}`:res.toks.length?'Try other or fewer keywords (e.g. the material: "beton", "concrete", "gypsum")':'Type at least one keyword with 3 or more letters'}</div></div>`; return; }
+  el.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Keywords: ${res.toks.map(t=>`<span class="badge badge-gray">${esc(t)}</span>`).join(' ')} · ${res.filtering?`EPDs matching ${res.allKw?'all keywords':'the most keywords'}, `:''}${_pickCovF.sort==='rc'?'highest recycled content first':_pickCovF.sort==='gwpkg'?'lowest GWP A1–A3 per kg first':'best matches first'}${covNote}</div>
     <table class="tbl">
-      <thead><tr><th>Product</th><th>Declared unit</th><th>This line in declared units</th><th></th></tr></thead>
+      <thead><tr><th>Product</th><th>Declared unit</th><th title="${esc(RC_TITLE)}">Recycled</th><th title="GWP-total A1-A3 per kg of product">GWP A1–A3 /kg</th><th>This line in declared units</th><th></th></tr></thead>
       <tbody>${res.rows.map((r,ri)=>`<tr>
-        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}</div>
+        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}${covSlotHtml(_cov[r.p.uuid],'cmpl')}</div>
           <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''}</div></td>
         <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:''}</td>
+        <td>${covSlotHtml(_cov[r.p.uuid],'rc')}</td>
+        <td>${covSlotHtml(_cov[r.p.uuid],'gwpkg')}</td>
         <td>${r.conv.ok?`<span class="badge badge-green">${fmt(r.conv.count)} ×</span>`:`<span class="badge badge-red" title="${esc(r.conv.reason)}">Can't convert</span>`}</td>
         <td><button class="btn btn-primary btn-xs" data-needs-data="${r.p.uuid}" onclick="bomPick(${ri})">Pick</button></td>
       </tr>`).join('')}</tbody>

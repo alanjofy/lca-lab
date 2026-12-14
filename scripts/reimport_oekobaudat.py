@@ -1090,6 +1090,15 @@ class Supabase:
             raise RuntimeError("INSERT %s failed: %s %s" % (table, r.status_code, r.text[:300]))
         return len(r.json())
 
+    def refresh_coverage(self):
+        """Refresh process_coverage_mv (20261221_process_coverage.sql). Returns a summary line."""
+        r = self._req("POST", "rpc/refresh_process_coverage", json={})
+        if r.status_code in (200, 204):
+            return "process_coverage_mv refreshed (recycled content / data completeness)."
+        if r.status_code == 404 or "PGRST202" in r.text:
+            return "NOTE: refresh_process_coverage() not found - run 20261221_process_coverage.sql."
+        return "WARNING: could not refresh process_coverage_mv: HTTP %s %s" % (r.status_code, r.text[:200])
+
     def patch(self, uuids, payload):
         uu = ",".join('"%s"' % u for u in uuids)
         r = self._req("PATCH", "process", params={"uuid": "in.(%s)" % uu},
@@ -1981,6 +1990,10 @@ def main():
         ctx["sources"] = {r["uuid"]: r.get("pdf_uri") or "" for r in
                           sb.read_all("epd_source", "uuid,pdf_uri", "uuid") or []}
         summaries += run_add_new(ctx, sb_uuids)
+
+    # impact / process rows changed: the per-EPD coverage figures are precomputed
+    if args.apply and (args.import_impacts or args.add_new or args.check_units or args.metadata):
+        summaries.append(sb.refresh_coverage())
 
     log("")
     log("=" * 72)
