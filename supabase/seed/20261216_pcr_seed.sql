@@ -643,7 +643,7 @@ on conflict (id) do update set operator_id=excluded.operator_id, code=excluded.c
   status=excluded.status, en15804_version=excluded.en15804_version, url=excluded.url, notes=excluded.notes,
   source_url=excluded.source_url, checked_at=excluded.checked_at;
 
--- 95 category scope patterns
+-- 99 category scope patterns (95 below + 4 for c-PCR-014 after them)
 insert into public.pcr_scope (pcr_id, category_pattern, source_url, checked_at) values
   ('ibu-b-luminaires', 'Beleuchtung', 'https://epd-online.com/Pcr/PdfDownload/5337', date '2026-12-11'),
   ('ibu-b-luminaires', 'Lighting%', 'https://epd-online.com/Pcr/PdfDownload/5337', date '2026-12-11'),
@@ -742,6 +742,16 @@ insert into public.pcr_scope (pcr_id, category_pattern, source_url, checked_at) 
   ('environdec-c-pcr-040', 'Double skin metal faced sandwich panels', 'https://www.environdec.com/pcr-library/pcr_9fc29a00-cedc-4fb6-4505-08dda366a4ca', date '2026-12-11')
 on conflict (pcr_id, category_pattern) do update set source_url=excluded.source_url, checked_at=excluded.checked_at;
 
+-- 4 more scope patterns (added 2026-12-14; already in the live database):
+-- c-PCR-014 "Acoustical ceiling and wall solutions" covers suspended/direct-fixed ceilings, baffles and
+-- wall panels (EN 13964), mapped to the ÖKOBAUDAT ceiling categories by LCA Lab on 2026-12-14.
+insert into public.pcr_scope (pcr_id, category_pattern, source_url, checked_at) values
+  ('environdec-c-pcr-014', '%Metalldecken%', 'https://www.environdec.com/pcr-library/pcr_f31a7c46-e11b-4c4c-9ecd-0338d0c7b9f3', date '2026-12-14'),
+  ('environdec-c-pcr-014', '%Metal ceiling%', 'https://www.environdec.com/pcr-library/pcr_f31a7c46-e11b-4c4c-9ecd-0338d0c7b9f3', date '2026-12-14'),
+  ('environdec-c-pcr-014', '%acoustic%', 'https://www.environdec.com/pcr-library/pcr_f31a7c46-e11b-4c4c-9ecd-0338d0c7b9f3', date '2026-12-14'),
+  ('environdec-c-pcr-014', '%Akustik%', 'https://www.environdec.com/pcr-library/pcr_f31a7c46-e11b-4c4c-9ecd-0338d0c7b9f3', date '2026-12-14')
+on conflict (pcr_id, category_pattern) do nothing;
+
 -- 74 requirements
 insert into public.pcr_requirement (pcr_id, kind, code, level, note, source_url, checked_at) values
   ('en15804-a2', 'module', 'A1-A3', 'mandatory', 'Product stage (A1 raw material supply, A2 transport, A3 manufacturing) is mandatory for all EPD types a-f. Source: PCR 2019:14 v2.0.1 sec. 2.2.2 (p.9-10, EPD types per EN 15804 sec. 5.2) and Table 2 (p.11).', 'https://api.prod.environdec.com/api/v2/EPDLibrary/Files/7c2cae37-dc0a-4734-9cd6-08dda4d191db/Data', date '2026-12-11'),
@@ -822,7 +832,7 @@ on conflict (pcr_id, kind, code) do update set level=excluded.level, note=exclud
 
 commit;
 
--- CHECK (expected counts): program_operator 9, pcr_document 84, pcr_scope 95, pcr_requirement 74
+-- CHECK (expected counts): program_operator 9, pcr_document 84, pcr_scope 99, pcr_requirement 74
 --   select (select count(*) from public.program_operator) ops, (select count(*) from public.pcr_document) docs,
 --          (select count(*) from public.pcr_scope) scopes, (select count(*) from public.pcr_requirement) reqs;
 
