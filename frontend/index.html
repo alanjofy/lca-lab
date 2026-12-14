@@ -182,6 +182,7 @@ a:hover{text-decoration:underline}
 .info-orange{background:rgba(249,115,22,.08);border-color:var(--orange);color:var(--text2)}
 .info-green{background:rgba(34,197,94,.08);border-color:var(--green);color:var(--text2)}
 .info-red{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--text2)}
+tr.bom-flash td{background:rgba(249,115,22,.18);transition:background .3s}
 
 /* ── Toast ───────────────────────────────────────── */
 #toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
@@ -1104,6 +1105,7 @@ async function loadIndicatorMap(){
   const m = {
     a1Legacy: rows.filter(r=>r.match==='a1_legacy' && r.canonical_code).map(r=>({source:r.source_code, canonical:r.canonical_code})),
     a1Codes: new Set(rows.filter(r=>['a1_legacy','no_a2_equivalent'].includes(r.match)).map(r=>r.source_code)),
+    canonical: new Set(rows.map(r=>r.canonical_code).filter(Boolean)),
   };
   if(fromDb) _indMap = m;   // the fallback is not cached, so a later run can still read the table
   return m;
@@ -1134,10 +1136,16 @@ async function fetchLciaRows(uuids, concurrency=8){
   return {rows:out, error};
 }
 
+// "56.4" + "t CO₂-eq", exact kg value as tooltip
+function bigTonnes(kg, color){
+  if(kg==null || !isFinite(kg)) return `<div style="font-size:24px;font-weight:700;font-family:var(--mono);color:${color}">—</div><div style="font-size:10px;color:var(--text3)">t CO₂-eq</div>`;
+  const exact=`${kg.toLocaleString(_lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:4})} kg CO₂-eq`;
+  return `<div style="font-size:24px;font-weight:700;font-family:var(--mono);color:${color}" title="${exact}">${fmtTonnes(kg).replace(/ t CO₂-eq$/,'')}</div><div style="font-size:10px;color:var(--text3)">t CO₂-eq</div>`;
+}
 function en15978Headline(totals, extra=''){
   return `<div style="display:flex;gap:24px;flex-wrap:wrap">
-    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total, A1–C4</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(totalA1C4(totals[GWP]))}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
-    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Module D (not in total)</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--text2)">${fmt(totals[GWP]?.D)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq</div></div>
+    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total, A1–C4</div>${bigTonnes(totalA1C4(totals[GWP]),'var(--orange)')}</div>
+    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Module D (not in total)</div>${bigTonnes(totals[GWP]?.D,'var(--text2)')}</div>
     ${extra}
   </div>`;
 }
@@ -1535,7 +1543,7 @@ async function createProject(){
 // ══════════════════════════════════════════════
 let _proj = null;   // {p, assemblyId, lines, products:{uuid:process row}, calculated}
 const BOM_LINE_COLS = 'id,description,quantity,unit,lifespan_yr,process_uuid,position';
-const BOM_PROD_COLS = 'uuid,name_en,name_de,manufacturer,declared_unit,mass_per_unit,valid_until,category_l2,en15804_version';
+const BOM_PROD_COLS = 'uuid,name_en,name_de,manufacturer,declared_unit,mass_per_unit,valid_until,category_l1,category_l2,en15804_version,publisher';
 const A1_TITLE = 'EN 15804+A1 EPD: reports GWP, not GWP-total, so it adds nothing to the GWP-total results';
 const a1Badge = p => p?.en15804_version==='A1' ? `<span class="badge badge-gray" title="${A1_TITLE}">EN 15804+A1</span>` : '';
 // Above this GWP-total A1-A3 per kg of product, the EPD's values are probably per tonne while
@@ -1712,6 +1720,7 @@ function renderProject(){
           </div>
         </div>
       </div>
+      ${p.project_type==='product'?`<div class="card" id="proj-pcr-card"><div style="font-size:12px;color:var(--text3)">Loading PCRs…</div></div>`:''}
       <div class="card">
         <div class="card-header" style="margin-bottom:8px"><div><div class="card-title">Bill of materials</div><div class="card-sub" id="bom-summary"></div></div></div>
         <div style="overflow-x:auto" id="bom-wrap"></div>
@@ -1721,6 +1730,7 @@ function renderProject(){
     </div>
   `);
   renderBomTable();
+  renderProjPcrCard();
 }
 
 function bomStatus(){
@@ -1760,7 +1770,7 @@ function bomConvCell(l){
 
 function renderBomTable(){
   const wrap=Q('#bom-wrap'); if(!wrap) return;
-  const rows=_proj.lines.map((l,i)=>`<tr>
+  const rows=_proj.lines.map((l,i)=>`<tr id="bom-row-${i}">
       <td class="num" style="color:var(--text3)">${i+1}</td>
       <td><input ${BOM_INP};min-width:200px" value="${esc(l.description||'')}" aria-label="Description, line ${i+1}" onchange="bomEdit(${i},'description',this.value)"></td>
       <td><input ${BOM_INP};width:90px;font-family:var(--mono)" inputmode="decimal" value="${l.quantity==null?'':l.quantity}" aria-label="Quantity, line ${i+1}" onchange="bomEdit(${i},'quantity',this.value)"></td>
@@ -1811,6 +1821,8 @@ function refreshProjStatus(){
 let _touchTimer=null;
 function bomChanged(){
   const p=_proj?.p;
+  if(_proj) _proj.lastCalc=null;   // the PCR check belongs to the results that are now out of date
+  if(isProductProject()) renderProjPcrCard();
   const wasCalculated = !!_proj?.calculated || p?.status==='calculated';
   if(_proj) _proj.calculated=false;
   if(p?.status==='calculated'){
@@ -2218,6 +2230,237 @@ async function doImport(){
   if(inserted){ await openProject(_proj.p.id); bomChanged(); }
 }
 
+// ══════════════════════════════════════════════
+// PCR & PROGRAM OPERATOR (Product LCA projects)
+// project.operator_id / pcr_id come from supabase/migrations/20261218_project_pcr.sql. Until it
+// has run, the choice is kept in memory for this session only.
+// ══════════════════════════════════════════════
+const PROJECT_PCR_MIGRATION = 'supabase/migrations/20261218_project_pcr.sql';
+// Module groups that are checked automatically against every BOM line's EPD
+const AUTO_MODULE_GROUPS = {'A1-A3':['A1-A3'], 'C1-C4':['C1','C2','C3','C4'], 'D':['D']};
+let _projPcrProbe = null;
+function projectPcrSupported(){
+  return _projPcrProbe ||= Promise.resolve(sb.from('project').select('operator_id,pcr_id').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['42703','PGRST204'].includes(error.code)) _projPcrProbe = null;
+    return false;
+  }, ()=>{ _projPcrProbe = null; return false; });
+}
+const isProductProject = () => _proj?.p?.project_type==='product';
+
+// The chosen PCR and its parents, nearest first (Part B → Part A → EN 15804+A2)
+function pcrChain(d, id){ const x=d.doc[id]; return x ? [x, ...pcrParents(d,x)] : []; }
+
+// Effective requirements: the PCR's own rows plus everything inherited from its parents.
+// A child's row overrides its parent's for the same kind + code.
+function effectiveRequirements(d, id){
+  const out=new Map();
+  pcrChain(d,id).forEach(doc=>d.reqs.filter(r=>r.pcr_id===doc.id).forEach(r=>{
+    const k=r.kind+'|'+r.code; if(!out.has(k)) out.set(k, {...r, from:doc});
+  }));
+  return [...out.values()];
+}
+
+// PCRs suggested for the BOM: same matching as the product page's "Applicable PCRs", counted per line
+function suggestProjectPcrs(d){
+  const count={};
+  _proj.lines.forEach(l=>{
+    const p=_proj.products[l.process_uuid]; if(!p) return;
+    const {own, other}=applicablePcrs(d, p);
+    new Set([...own, ...other].filter(x=>x.status!=='superseded' && x.status!=='draft').map(x=>x.id)).forEach(id=>count[id]=(count[id]||0)+1);
+  });
+  const op=_proj.p.operator_id;
+  return Object.entries(count).map(([id,n])=>({doc:d.doc[id], n}))
+    .sort((a,b)=>(b.doc.operator_id===op)-(a.doc.operator_id===op) || b.n-a.n || a.doc.title.localeCompare(b.doc.title)).slice(0,6);
+}
+
+// Options for the PCR select: the operator's valid documents (status not recorded = shown, marked),
+// children (Part B, c-PCR) indented under their parent
+function pcrOptions(d, opId){
+  const docs=d.docs.filter(x=>x.operator_id===opId && (x.status==='valid' || x.status==null));
+  const ids=new Set(docs.map(x=>x.id)), out=[];
+  const walk=(x, depth)=>{ out.push({x, depth});
+    docs.filter(c=>c.parent_id===x.id).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title)).forEach(c=>walk(c, depth+1)); };
+  docs.filter(x=>!ids.has(x.parent_id)).sort((a,b)=>PCR_KIND_ORDER.indexOf(a.kind)-PCR_KIND_ORDER.indexOf(b.kind) || a.title.localeCompare(b.title)).forEach(x=>walk(x,0));
+  return out;
+}
+
+async function renderProjPcrCard(){
+  const el=Q('#proj-pcr-card'); if(!el || !isProductProject()) return;
+  const d=await loadPcrData();
+  if(!Q('#proj-pcr-card')) return;
+  if(!d){ el.innerHTML=`<div class="card-title">PCR &amp; program operator</div><div class="empty-sub" style="margin-top:6px">The PCR library isn't available (${PCR_MIGRATION}).</div>`; return; }
+  const p=_proj.p, stored=await projectPcrSupported();
+  const doc=d.doc[p.pcr_id], chain=doc?pcrChain(d,p.pcr_id):[];
+  const sugg=suggestProjectPcrs(d);
+  el.innerHTML=`<div class="card-header" style="margin-bottom:8px"><div><div class="card-title">PCR &amp; program operator</div>
+      <div class="card-sub">The rules the product's EPD would follow; used for the PCR compliance check after Calculate LCA</div></div></div>
+    <div class="field-row">
+      <div class="field"><label class="lbl" for="proj-op">Program operator</label>
+        <select class="sel" id="proj-op" style="width:100%" onchange="setProjOperator(this.value)">
+          <option value="">Choose…</option>${d.ops.map(o=>`<option value="${esc(o.id)}" ${p.operator_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}
+        </select></div>
+      <div class="field"><label class="lbl" for="proj-pcr">PCR</label>
+        <select class="sel" id="proj-pcr" style="width:100%" onchange="setProjPcr(this.value)" ${p.operator_id?'':'disabled'}>
+          <option value="">${p.operator_id?'Choose…':'Choose an operator first'}</option>
+          ${p.operator_id?pcrOptions(d,p.operator_id).map(({x,depth})=>`<option value="${esc(x.id)}" ${p.pcr_id===x.id?'selected':''}>${'   '.repeat(depth)}${depth?'↳ ':''}${esc(x.code?x.code+' · ':'')}${esc(x.title.length>90?x.title.slice(0,88)+'…':x.title)}${x.status==null?' (status not recorded)':''}</option>`).join(''):''}
+        </select></div>
+    </div>
+    ${doc?`<div style="font-size:11px;color:var(--text3)">Requirements from: ${chain.map(c=>`<a style="cursor:pointer" onclick="showPcr('${esc(c.id)}')">${pcrShort(c)}</a>`).join(' → ')}</div>`:''}
+    <div style="font-size:12px;margin-top:10px"><span style="color:var(--text3)">Suggested from the EPD categories in this BOM:</span>
+      ${sugg.length?sugg.map(s=>`<button class="btn ${p.pcr_id===s.doc.id?'btn-primary':'btn-ghost'} btn-xs" style="margin:2px" title="${esc(s.doc.title)}" onclick="setProjPcr('${esc(s.doc.id)}')">${esc(d.op[s.doc.operator_id]?.short_name||'')} · ${pcrShort(s.doc)} ${esc(s.doc.code?'':s.doc.title.slice(0,40))} · ${s.n} line${s.n===1?'':'s'}</button>`).join('')
+        :'<span style="color:var(--text3)">none (no PCR scope matches the categories of the EPDs used)</span>'}</div>
+    ${!stored?`<div class="info-box info-orange" style="margin:10px 0 0">Kept for this session only: run <code>${PROJECT_PCR_MIGRATION}</code> to store the choice on the project.</div>`:''}`;
+}
+
+async function saveProjPcr(){
+  const p=_proj.p;
+  if(await projectPcrSupported()){
+    const {error}=await sb.from('project').update({operator_id:p.operator_id||null, pcr_id:p.pcr_id||null}).eq('id',p.id);
+    if(error) toast('Could not save the PCR choice: '+error.message,'error');
+  }
+  renderProjPcrCard();
+  if(_proj.lastCalc) recheckPcr();
+}
+function setProjOperator(id){
+  const p=_proj.p; p.operator_id=id||null;
+  if(p.pcr_id && _pcrData?.doc[p.pcr_id]?.operator_id!==p.operator_id) p.pcr_id=null;
+  saveProjPcr();
+}
+function setProjPcr(id){
+  const p=_proj.p; p.pcr_id=id||null;
+  if(id && _pcrData?.doc[id]) p.operator_id=_pcrData.doc[id].operator_id;
+  saveProjPcr();
+}
+
+// impact_canonical rows (module, canonical code, match) of the EPDs, LCIA only
+async function fetchCanonicalRows(uuids){
+  const out={}; uuids.forEach(u=>out[u]=[]);
+  for(let k=0;k<uuids.length;k+=10){
+    for(let off=0;;off+=1000){
+      const r=await sb.from('impact_canonical').select('process_uuid,canonical_code,code_match,module,value')
+        .in('process_uuid', uuids.slice(k,k+10)).eq('data_type','LCIA').order('id').range(off, off+999);
+      if(r.error) return {error:r.error};
+      r.data.forEach(x=>out[x.process_uuid]?.push(x));
+      if(r.data.length<1000) break;
+    }
+  }
+  return {rows:out};
+}
+// "GWP-fossil, GWP-biogenic, AP" → "GWP-fossil/biogenic, AP"
+function compactCodes(codes){
+  const groups=[];
+  codes.forEach(c=>{ const m=c.match(/^([A-Z]+)-(.+)$/), g=m&&groups.find(x=>x.prefix===m[1]);
+    if(g) g.rest.push(m[2]); else groups.push(m?{prefix:m[1], rest:[m[2]]}:{code:c}); });
+  return groups.map(g=>g.code || `${g.prefix}-${g.rest.join('/')}`).join(', ');
+}
+
+// Runs the check for the chosen PCR. Returns {html, result} (result null when no PCR is chosen).
+async function runPcrCheck(){
+  const d=await loadPcrData(), p=_proj.p;
+  const head='<div class="card-title" style="margin-bottom:8px">PCR compliance</div>';
+  if(!d) return {html:head+`<div class="empty-sub">The PCR library isn't available.</div>`, result:null};
+  const doc=d.doc[p.pcr_id];
+  if(!doc) return {html:head+`<div class="empty-sub">Choose a program operator and PCR in the "PCR &amp; program operator" card above to check the BOM against it.</div>`, result:null};
+  const chain=pcrChain(d, doc.id), reqs=effectiveRequirements(d, doc.id);
+  const requiresA2 = chain.some(c=>c.id==='en15804-a2' || c.en15804_version==='A2');
+  const imap=await loadIndicatorMap();
+  const canonical=new Set([...(imap.canonical||[])]);
+
+  // Module groups: the nearest document that names a group decides its level
+  const groupLevel={}, manual=[];
+  chain.forEach(c=>d.reqs.filter(r=>r.pcr_id===c.id && r.kind==='module').forEach(r=>{
+    r.code.split(',').map(s=>s.trim()).filter(Boolean).forEach(g=>{ if(!(g in groupLevel)) groupLevel[g]={level:r.level, r, from:c}; });
+  }));
+  const autoGroups=Object.keys(AUTO_MODULE_GROUPS).filter(g=>groupLevel[g]?.level==='mandatory');
+  Object.entries(groupLevel).forEach(([g,v])=>{ if(!autoGroups.includes(g) && v.level!=='optional') manual.push({kind:'module', code:g, level:v.level, note:v.r.note, source_url:v.r.source_url, from:v.from}); });
+  const indReqs=reqs.filter(r=>r.kind==='indicator' && r.level==='mandatory');
+  const autoInd=indReqs.filter(r=>canonical.has(r.code)).map(r=>r.code);
+  indReqs.filter(r=>!canonical.has(r.code)).forEach(r=>manual.push(r));
+  reqs.filter(r=>r.kind==='rule').forEach(r=>manual.push(r));
+
+  const used=[...new Set(_proj.lines.map(l=>l.process_uuid).filter(u=>u && _proj.products[u]))];
+  const cr=await fetchCanonicalRows(used);
+  const issues=[];
+  const add=(i, type, msg)=>issues.push({line:i+1, type, msg});
+  _proj.lines.forEach((l,i)=>{
+    const e=_proj.products[l.process_uuid];
+    if(!l.process_uuid){ add(i,'data','no EPD matched, so it could not be checked'); return; }
+    if(!e){ add(i,'data','its EPD is no longer in the database'); return; }
+    // data quality
+    const y=parseInt(e.valid_until,10);
+    if(y && y<CUR_YEAR) add(i,'data',`EPD expired (valid until ${y})`);
+    if(e.excluded) add(i,'data',`EPD excluded: ${e.exclusion_reason||'errors in the source data'}`);
+    if(cr.error) return;
+    const rows=(cr.rows[e.uuid]||[]).filter(x=>x.value!=null);
+    if(!rows.length){ add(i,'module','its EPD has no impact results'); return; }
+    // modules
+    const mods=new Set(rows.map(x=>x.module));
+    const missing=[];
+    autoGroups.forEach(g=>{
+      if(g==='A1-A3'){ if(!mods.has('A1-A3') && !['A1','A2','A3'].every(m=>mods.has(m))) missing.push('A1-A3'); }
+      else AUTO_MODULE_GROUPS[g].forEach(m=>{ if(!mods.has(m)) missing.push(m); });
+    });
+    if(missing.length) add(i,'module',`no ${missing.join('/')} in its EPD`);
+    // indicators (A1 "GWP" mapped as a1_legacy doesn't count as GWP-total here)
+    const have=new Set(rows.filter(x=>x.canonical_code && x.code_match!=='a1_legacy').map(x=>x.canonical_code));
+    const miss=autoInd.filter(c=>!have.has(c));
+    if(e.en15804_version==='A1' && requiresA2) add(i,'indicator',`EN 15804+A1 EPD${miss.length?`, has no ${compactCodes(miss)}`:''}`);
+    else if(miss.length) add(i,'indicator',`no ${compactCodes(miss)} in its EPD`);
+  });
+
+  const result={operator_id:p.operator_id||doc.operator_id||null, pcr_id:doc.id, issues, checked_at:new Date().toISOString()};
+  const lineLink=n=>`<a style="cursor:pointer;font-weight:600" onclick="bomFocusLine(${n-1})">Line ${n}</a>`;
+  const section=(type, title, okText)=>{
+    const list=issues.filter(x=>x.type===type);
+    return `<div style="margin-top:12px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">${title}</div>
+      ${list.length?list.map(x=>`<div style="font-size:12px;padding:2px 0">⚠ ${lineLink(x.line)}: ${esc(x.msg)}</div>`).join('')
+        :`<div style="font-size:12px;color:var(--green)">✓ ${okText}</div>`}</div>`;
+  };
+  const own=reqs.filter(r=>r.from.id===doc.id).length;
+  const html=`${head}
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${esc(d.op[doc.operator_id]?.name||'')} · <a style="cursor:pointer" onclick="showPcr('${esc(doc.id)}')">${pcrLabel(doc)}</a>
+      <div style="font-size:11px;color:var(--text3)">${reqs.length} requirements: ${own} from this document, ${reqs.length-own} inherited from ${chain.slice(1).map(pcrShort).join(' → ')||'—'}</div></div>
+    ${issues.length
+      ? `<div class="info-box info-orange" style="margin-bottom:0"><strong>${issues.length} issue${issues.length===1?'':'s'}</strong> in ${new Set(issues.map(x=>x.line)).size} of ${_proj.lines.length} BOM lines</div>`
+      : `<div class="info-box info-green" style="margin-bottom:0"><strong>Meets the module and indicator requirements</strong> for all ${_proj.lines.length} BOM lines</div>`}
+    ${cr.error?`<div class="info-box info-orange" style="margin-top:8px">Module and indicator data could not be read (impact_canonical): ${esc(cr.error.message)}</div>`:''}
+    ${section('module', `Modules (mandatory: ${autoGroups.join(', ')||'none'})`, `Every EPD declares ${autoGroups.join(', ')||'the mandatory modules'}`)}
+    ${section('indicator', `Indicators (${autoInd.length} mandatory${requiresA2?', EN 15804+A2':''})`, `Every EPD reports ${compactCodes(autoInd)||'the mandatory indicators'}`)}
+    ${section('data', 'Data quality', 'No expired or excluded EPDs, every line has an EPD')}
+    <div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Rules to confirm (${manual.length})</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Not checked automatically. Tick them off as you confirm them; this list is not stored yet.</div>
+      ${manual.map((r,k)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer">
+        <input type="checkbox" id="pcr-rule-${k}" data-key="${esc(r.kind+'|'+r.code)}" ${_proj.pcrTicks?.[r.kind+'|'+r.code]?'checked':''} onchange="(_proj.pcrTicks=_proj.pcrTicks||{})[this.dataset.key]=this.checked">
+        <span><strong>${esc(r.code)}</strong> <span class="badge ${r.level==='mandatory'?'badge-green':r.level==='not_allowed'?'badge-red':'badge-blue'}">${esc(r.level.replace('_',' '))}</span>
+          ${r.kind==='module'?`<span class="badge badge-gray">${r.level==='mandatory'?'module, conditional':'module'}</span>`:r.kind==='indicator'?'<span class="badge badge-gray">indicator</span>':''}
+          <span style="color:var(--text3);font-size:11px">· ${pcrShort(r.from)}</span><br><span style="color:var(--text2);font-size:11px">${esc(r.note||'')}</span></span></label>`).join('')}
+    </div>`;
+  return {html, result};
+}
+
+// Re-run only the PCR check (after the PCR choice changed) and store it in calc_summary
+async function recheckPcr(){
+  const box=Q('#pcr-check'); if(!box || !_proj?.lastCalc) return;
+  box.innerHTML='<div class="loading-full" style="height:80px"><div class="spin"></div>Checking against the PCR…</div>';
+  const proj=_proj, {html, result}=await runPcrCheck();
+  if(_proj!==proj) return;
+  const b=Q('#pcr-check'); if(b) b.innerHTML=html;
+  const summary={...proj.lastCalc.summary}; if(result) summary.pcr_check=result; else delete summary.pcr_check;
+  proj.lastCalc.summary=summary;
+  if(proj.p.status==='calculated' && await projectResultsSupported()){
+    const {error}=await sb.from('project').update({calc_summary:summary}).eq('id',proj.p.id);
+    if(!error) proj.p.calc_summary=summary;
+  }
+}
+
+function bomFocusLine(i){
+  const r=Q('#bom-row-'+i); if(!r) return;
+  r.scrollIntoView?.({behavior:'smooth', block:'center'});
+  r.classList.add('bom-flash'); setTimeout(()=>r.classList.remove('bom-flash'), 1800);
+  r.querySelector?.('input')?.focus?.({preventScroll:true});
+}
+
 // ── Results ─────────────────────────────────────
 // After a successful calculation: status 'calculated', calculated_at, calc_summary
 async function saveCalcResult(proj, summary){
@@ -2296,7 +2539,7 @@ async function calcProject(){
     excluded_epds: [...new Set(lines.filter(l=>l.epd.excluded).map(l=>l.epd.uuid))],
     en15804_versions: versions, a1_lines: a1Lines.length, calc_version: CALC_VERSION,
   };
-  saveCalcResult(_proj, summary);
+  const proj=_proj;
   const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
     ? `<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total A1–C4 per m²</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(grand/area)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq/m² (${esc(String(area))} m², ${RSP} yr)</div></div>` : '';
   const c14 = t => hasAny(t,['C1','C2','C3','C4']) ? sumMods(t,['C1','C2','C3','C4']) : null;
@@ -2354,7 +2597,16 @@ async function calcProject(){
       ${summedNotes.length?`<div class="info-box info-blue">No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${esc(summedNotes.join('; '))}</div>`:''}
       ${en15978Indicators(totals, {hideEmpty:true, a1Codes:imap.a1Codes, a1Note:a1Lines.length?'A1 GWP is also counted in GWP-total above; A1 EP has no A2 equivalent and is only listed here.':''})}
       ${en15978Formula(`EN 15804+A1 EPDs without GWP-total: their A1 GWP is used as GWP-total (indicator_code_map: GWP → GWP-total, "a1_legacy"); other A1 indicators are not mapped.<br>Quantity in declared units: same kind of unit → <code>qty × unit factor ÷ declared amount</code> (e.g. 2 t on a "1000 kg" EPD = 2); a mass on an m², m³, m or piece EPD → <code>kg ÷ mass per declared unit</code>. Anything else (e.g. m² on an m³ EPD) is not converted and the line is left out.<br>`)}
-    </div>`;
+    </div>
+    ${proj.p.project_type==='product'?'<div class="card" id="pcr-check"><div class="loading-full" style="height:80px"><div class="spin"></div>Checking against the PCR…</div></div>':''}`;
+  // Product LCA: PCR compliance (Building LCA: no change)
+  if(proj.p.project_type==='product'){
+    const {html, result}=await runPcrCheck();
+    if(result) summary.pcr_check=result;
+    if(_proj===proj){ const b=Q('#pcr-check'); if(b) b.innerHTML=html; }
+  }
+  proj.lastCalc={summary};
+  saveCalcResult(proj, summary);
 }
 
 // ══════════════════════════════════════════════
