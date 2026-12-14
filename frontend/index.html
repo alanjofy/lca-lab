@@ -1085,6 +1085,42 @@ function calcEn15978(items, rowsPerItem){
   return {totals, lines, summedNotes};
 }
 
+// public.indicator_code_map (supabase/migrations/20261211_indicator_canonical.sql):
+//   match 'a1_legacy'        → an EN 15804+A1 code that may stand in for its A2 code (GWP → GWP-total)
+//   match 'no_a2_equivalent' → A1-only, never used for an A2 indicator (EP)
+// If the table can't be read, the same two rules are used as built in here.
+const INDICATOR_MAP_FALLBACK = [
+  {source_code:'GWP', canonical_code:'GWP-total', match:'a1_legacy'},
+  {source_code:'EP',  canonical_code:null,        match:'no_a2_equivalent'},
+];
+let _indMap = null;
+async function loadIndicatorMap(){
+  if(_indMap) return _indMap;
+  let rows = INDICATOR_MAP_FALLBACK, fromDb = false;
+  try{
+    const {data, error} = await sb.from('indicator_code_map').select('source_code,canonical_code,match');
+    if(!error && data?.length){ rows = data; fromDb = true; }
+  }catch(e){}
+  const m = {
+    a1Legacy: rows.filter(r=>r.match==='a1_legacy' && r.canonical_code).map(r=>({source:r.source_code, canonical:r.canonical_code})),
+    a1Codes: new Set(rows.filter(r=>['a1_legacy','no_a2_equivalent'].includes(r.match)).map(r=>r.source_code)),
+  };
+  if(fromDb) _indMap = m;   // the fallback is not cached, so a later run can still read the table
+  return m;
+}
+// An EPD without the A2 indicator gets its A1 legacy indicator copied under the A2 code
+// (e.g. A1 "GWP" used as "GWP-total"). Returns the rows plus the mappings used ("GWP → GWP-total").
+function applyA1Fallback(rows, imap){
+  const have = new Set((rows||[]).filter(r=>r.value!=null).map(r=>r.indicator_code));
+  const add=[], used=[];
+  imap.a1Legacy.forEach(({source, canonical})=>{
+    if(!have.has(source) || have.has(canonical)) return;
+    rows.filter(r=>r.indicator_code===source).forEach(r=>add.push({...r, indicator_code:canonical}));
+    used.push(`${source} → ${canonical}`);
+  });
+  return {rows: add.length ? [...rows, ...add] : (rows||[]), used};
+}
+
 // LCIA rows for each uuid (cached per run), at most `concurrency` requests at once
 async function fetchLciaRows(uuids, concurrency=8){
   const out={}, todo=[...new Set(uuids)];
@@ -1106,16 +1142,28 @@ function en15978Headline(totals, extra=''){
   </div>`;
 }
 
-function en15978Indicators(totals){
-  return `<div class="card-title" style="margin-bottom:8px">All Indicators</div>
-    <div style="overflow-x:auto">
+// opts.hideEmpty: leave out indicators that are 0 or empty in every module (listed in a note)
+// opts.a1Codes:   Set of EN 15804+A1-only codes (GWP, EP), shown in their own small section
+function en15978Indicators(totals, opts={}){
+  const allMods=[...TOTAL_MODS,'D'];
+  const isEmpty = mods => !allMods.some(m=>mods[m]!=null && mods[m]!==0);
+  let entries=Object.entries(totals), hidden=[], a1=[];
+  if(opts.hideEmpty){ hidden=entries.filter(([,m])=>isEmpty(m)).map(([c])=>c); entries=entries.filter(([,m])=>!isEmpty(m)); }
+  if(opts.a1Codes){ a1=entries.filter(([c])=>opts.a1Codes.has(c)); entries=entries.filter(([c])=>!opts.a1Codes.has(c)); }
+  const table = list => `<div style="overflow-x:auto">
     <table class="tbl">
       <thead><tr><th>Indicator</th>${TOTAL_MODS.map(m=>`<th>${m}</th>`).join('')}<th>Total A1–C4</th><th${D_BORDER}>D (separate)</th></tr></thead>
-      <tbody>${Object.entries(totals).map(([code,mods])=>
+      <tbody>${list.map(([code,mods])=>
         `<tr><td><strong style="font-size:11px">${esc(code)}</strong></td>${TOTAL_MODS.map(m=>numCell(mods[m])).join('')}${numCell(totalA1C4(mods)).replace('<td ','<td style="font-weight:600" ')}${numCell(mods.D, D_BORDER)}</tr>`
       ).join('')}</tbody>
     </table>
     </div>`;
+  return `<div class="card-title" style="margin-bottom:8px">All Indicators</div>
+    ${table(entries)}
+    ${hidden.length?`<div style="font-size:11px;color:var(--text3);margin-top:6px">Not shown, 0 or empty in every module: ${hidden.map(esc).join(', ')}</div>`:''}
+    ${a1.length?`<div class="card-title" style="font-size:13px;margin:16px 0 4px">EN 15804+A1 indicators</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Only from lines with EN 15804+A1 EPDs; not comparable with the A2 indicators above.${opts.a1Note?' '+opts.a1Note:''}</div>
+      ${table(a1)}`:''}`;
 }
 
 function en15978Formula(extraLines=''){
@@ -2192,11 +2240,21 @@ async function calcProject(){
     else if(_hasData[p.uuid]===false) excluded.push({i, l, reason:'EPD has no impact data'});
     else ready.push({i, l, p, c});
   });
-  const {rows, error}=await fetchLciaRows(ready.map(r=>r.p.uuid));
+  const [{rows, error}, imap]=await Promise.all([fetchLciaRows(ready.map(r=>r.p.uuid)), loadIndicatorMap()]);
   if(error){ el.innerHTML=`<div class="info-box info-orange">Could not load impact data: ${esc(error.message)}</div>`; return; }
-  const usable=ready.filter(r=>{
-    if((rows[r.p.uuid]||[]).length) return true;
-    excluded.push({i:r.i, l:r.l, reason:'EPD has no LCIA results'}); return false;
+  // A line is included only if it contributes to GWP-total A1–C4 (after the A1 GWP fallback)
+  const usable=[];
+  ready.forEach(r=>{
+    const raw=rows[r.p.uuid]||[];
+    if(!raw.length){ excluded.push({i:r.i, l:r.l, reason:'EPD has no LCIA results'}); return; }
+    const {rows:mapped, used}=applyA1Fallback(raw, imap);
+    const g=impactPivot(mapped).pivot[GWP];
+    const vals=g ? INITIAL_MODS.map(m=>g[m]).filter(v=>v!==undefined) : [];
+    if(!vals.length) excluded.push({i:r.i, l:r.l, reason: r.p.en15804_version==='A1'
+      ? 'EN 15804+A1 EPD without a GWP value in modules A1–C4'
+      : 'EPD has no GWP-total in modules A1–C4'});
+    else if(vals.every(v=>v===0)) excluded.push({i:r.i, l:r.l, reason:'GWP-total is 0 in every module A1–C4'});
+    else usable.push({...r, rows:mapped, a1Used:used});
   });
   excluded.sort((a,b)=>a.i-b.i);
   const noMass = excluded.filter(x=>x.noMass).length;
@@ -2208,15 +2266,16 @@ async function calcProject(){
   }
 
   const items=usable.map(r=>({name:r.l.description||`Line ${r.i+1}`, lineNo:r.i+1, epd:r.p, inQty:r.l.quantity, inUnit:r.l.unit,
-    qty:r.c.count, lifespan:Number(r.l.lifespan_yr)||0}));
-  const {totals, lines, summedNotes}=calcEn15978(items, usable.map(r=>rows[r.p.uuid]));
+    qty:r.c.count, lifespan:Number(r.l.lifespan_yr)||0, a1Used:r.a1Used}));
+  const {totals, lines, summedNotes}=calcEn15978(items, usable.map(r=>r.rows));
   _proj.calculated=true;
 
   const grand=totalA1C4(totals[GWP]);
-  const noGwp=lines.filter(l=>totalA1C4(l.totals[GWP])===null);
+  const a1Lines=lines.filter(l=>l.a1Used.length);
+  const a1Badge=l=>l.a1Used.length?`<span class="badge badge-orange" title="EN 15804+A1 EPD without GWP-total: ${esc(l.a1Used.join(', '))} used. A1 and A2 results are not fully comparable.">A1 GWP used</span>`:'';
   // GWP-total A1-A3 per kg of product, where the EPD tells us its mass
   const suspicious=lines.filter((l,k)=>{
-    const a13=impactPivot(rows[usable[k].p.uuid]).pivot[GWP]?.['A1-A3'];
+    const a13=impactPivot(usable[k].rows).pivot[GWP]?.['A1-A3'];
     const d=parseDeclared(l.epd.declared_unit);
     const kg = d?.dim==='mass' ? d.amount*d.f : Number(l.epd.mass_per_unit)>0 ? Number(l.epd.mass_per_unit) : null;
     if(a13===undefined || !kg) return false;
@@ -2235,7 +2294,7 @@ async function calcProject(){
     ...(_proj.p.project_type==='building' && area>0 && grand!==null ? {gwp_per_m2: grand/area} : {}),
     lines_total: _proj.lines.length, lines_included: lines.length, lines_excluded: excluded.length,
     excluded_epds: [...new Set(lines.filter(l=>l.epd.excluded).map(l=>l.epd.uuid))],
-    en15804_versions: versions, calc_version: CALC_VERSION,
+    en15804_versions: versions, a1_lines: a1Lines.length, calc_version: CALC_VERSION,
   };
   saveCalcResult(_proj, summary);
   const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
@@ -2251,8 +2310,9 @@ async function calcProject(){
           <div class="card-sub">${lines.length} of ${_proj.lines.length} lines included${noMass?` · ${noMass} left out: no mass in EPD`:''}</div></div>
         ${en15978Headline(totals, perArea)}
       </div>
+      ${a1Lines.length?`<div class="info-box info-orange"><strong>${a1Lines.length} line${a1Lines.length===1?' uses an EN 15804+A1 EPD: its':'s use EN 15804+A1 EPDs: their'} GWP is used as GWP-total. A1 and A2 results are not fully comparable.</strong>
+        <div style="font-size:11px;margin-top:2px">${a1Lines.map(l=>`line ${l.lineNo}`).join(', ')}</div></div>`:''}
       ${excludedBox}
-      ${noGwp.length?`<div class="info-box info-orange">No GWP-total in the EPD (often EN 15804+A1 EPDs, which only report GWP), so these lines add nothing to the GWP-total figures: ${esc(noGwp.map(l=>`line ${l.lineNo}`).join(', '))}</div>`:''}
       ${suspicious.length?`<div class="info-box info-orange"><strong>Check these EPDs:</strong> their GWP-total A1-A3 is over ${GWP_PER_KG_CHECK} kg CO₂-eq per kg of product, which usually means the values are per tonne while the declared unit says kg. The results use the values as stored.
         ${suspicious.map(l=>`<div>Line ${l.lineNo} · ${pname(l.epd)}: ${fmt(l.gwpPerKg)} kg CO₂-eq/kg (declared unit ${esc(l.epd.declared_unit||'')})</div>`).join('')}</div>`:''}
 
@@ -2262,7 +2322,7 @@ async function calcProject(){
           const v=totalA1C4(l.totals[GWP]), share=grand>0?v/grand*100:null;
           return `<div>
             <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--text3);font-family:var(--mono)">${k+1}.</span> <strong>${esc(l.name)}</strong> <span style="color:var(--text3);font-size:11px">· line ${l.lineNo} · ${pname(l.epd)}</span></div>
+              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--text3);font-family:var(--mono)">${k+1}.</span> <strong>${esc(l.name)}</strong> <span style="color:var(--text3);font-size:11px">· line ${l.lineNo} · ${pname(l.epd)}</span> ${a1Badge(l)}</div>
               <div class="num" style="white-space:nowrap"><span class="${v<0?'neg':'pos'}">${fmt(v)}</span> kg CO₂-eq${share!==null?` · ${share.toFixed(1)}%`:''}</div>
             </div>
             <div class="gwp-bar-wrap"><div class="gwp-bar" style="width:${share!==null?Math.max(0,Math.min(100,share)).toFixed(1):0}%;background:var(--orange)"></div></div>
@@ -2277,7 +2337,7 @@ async function calcProject(){
         <tbody>${lines.map(l=>{ const t=l.totals[GWP]; return `<tr>
           <td class="num" style="color:var(--text3)">${l.lineNo}</td>
           <td style="font-weight:600">${esc(l.name)}</td>
-          <td style="font-size:11px;color:var(--text2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(l.epd)}">${pname(l.epd)}</td>
+          <td style="font-size:11px;color:var(--text2);max-width:240px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(l.epd)}">${pname(l.epd)}</div>${a1Badge(l)}</td>
           <td class="num" style="white-space:nowrap">${fmt(l.inQty)} ${esc(l.inUnit||'')}</td>
           <td class="num" style="white-space:nowrap">${fmt(l.qty)} × ${esc(l.epd.declared_unit||'')}</td>
           <td class="num">${l.lifespan>0?fmt(l.lifespan)+' yr':'—'}</td><td class="num">${l.NR}</td>
@@ -2292,8 +2352,8 @@ async function calcProject(){
       </table>
       </div>
       ${summedNotes.length?`<div class="info-box info-blue">No A1-A3 value in the EPD, so A1 + A2 + A3 was used for: ${esc(summedNotes.join('; '))}</div>`:''}
-      ${en15978Indicators(totals)}
-      ${en15978Formula(`Quantity in declared units: same kind of unit → <code>qty × unit factor ÷ declared amount</code> (e.g. 2 t on a "1000 kg" EPD = 2); a mass on an m², m³, m or piece EPD → <code>kg ÷ mass per declared unit</code>. Anything else (e.g. m² on an m³ EPD) is not converted and the line is left out.<br>`)}
+      ${en15978Indicators(totals, {hideEmpty:true, a1Codes:imap.a1Codes, a1Note:a1Lines.length?'A1 GWP is also counted in GWP-total above; A1 EP has no A2 equivalent and is only listed here.':''})}
+      ${en15978Formula(`EN 15804+A1 EPDs without GWP-total: their A1 GWP is used as GWP-total (indicator_code_map: GWP → GWP-total, "a1_legacy"); other A1 indicators are not mapped.<br>Quantity in declared units: same kind of unit → <code>qty × unit factor ÷ declared amount</code> (e.g. 2 t on a "1000 kg" EPD = 2); a mass on an m², m³, m or piece EPD → <code>kg ÷ mass per declared unit</code>. Anything else (e.g. m² on an m³ EPD) is not converted and the line is left out.<br>`)}
     </div>`;
 }
 
