@@ -1221,7 +1221,7 @@ async function runCalc(){
 const NEW_ITEMS = [
   {key:'building', icon:'▦', title:'Building LCA (EN 15978)', sub:'BOM upload or manual entry'},
   {key:'product',  icon:'◈', title:'Product LCA (EN 15804)',  sub:'Product BOM, modules A1–D'},
-  {key:'epd',      icon:'▤', title:'EPD',                      sub:'coming soon', disabled:true},
+  {key:'epd',      icon:'▤', title:'EPD',                      sub:'Product LCA → EPD draft (EN 15804+A2)'},
   {key:'dpp',      icon:'⬢', title:'Digital Product Passport', sub:'coming soon', disabled:true},
 ];
 function newItemsHtml(){
@@ -1258,7 +1258,8 @@ let _projList = null;     // projects of the last load
 //   status 'calculated'                    → Calculated (green, date as tooltip)
 //   status 'draft' + calc_summary present  → Out of date (BOM changed after the last calculation)
 //   status 'draft', no calc_summary        → Draft
-//   'in_verification' / 'published'        → exist in the schema; nothing sets them yet
+//   'in_verification'                      → Ready for verification (set on the EPD draft page)
+//   'published'                            → exists in the schema; nothing sets it yet
 const CALC_VERSION = 1;
 const RESULTS_MIGRATION = 'supabase/migrations/20261217_project_results.sql';
 let _resProbe = null;
@@ -1282,7 +1283,7 @@ function projStatusBadge(p){
     case 'calculated':      return `<span class="badge badge-green" title="Calculated ${esc(when)}">Calculated</span>`;
     case 'outdated':        return `<span class="badge badge-orange" title="The BOM changed after the calculation${when?' of '+esc(when):''}. Recalculate to update the results.">Out of date</span>`;
     case 'draft':           return `<span class="badge badge-gray" title="Not calculated yet">Draft</span>`;
-    case 'in_verification': return `<span class="badge badge-blue">In verification</span>`;
+    case 'in_verification': return `<span class="badge badge-blue" title="EPD draft marked as ready for verification">Ready for verification</span>`;
     case 'published':       return `<span class="badge badge-purple">Published</span>`;
     default:                return '';
   }
@@ -1298,7 +1299,7 @@ function projGwpLine(p){
       ${c.gwp_per_m2!=null?` · <span style="font-family:var(--mono);font-weight:600">${fmt(c.gwp_per_m2)}</span> <span style="color:var(--text3)">kg CO₂-eq/m²</span>`:''}
     </div>`;
 }
-const projTypeBadge = p => { const t=PROJ_TYPES[p.project_type]; return t ? `<span class="badge ${t.badge}">${t.label}</span>` : ''; };
+const projTypeBadge = p => { const t=PROJ_TYPES[p.project_type]; return t ? `<span class="badge ${t.badge}">${t.label}</span>${isEpdProject(p)?'<span class="badge badge-purple">EPD</span>':''}` : ''; };
 const projChanged = p => { const d=new Date(p.updated_at||p.created_at||0); return isNaN(d) || !d.getTime() ? '' : d.toLocaleDateString(_lang==='de'?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric'}); };
 function projCard(p){
   const c=p.calc_summary;
@@ -1463,13 +1464,18 @@ async function delCustom(id,name){
 // ══════════════════════════════════════════════
 // NEW PROJECT MODAL
 // ══════════════════════════════════════════════
+let _newProjKind = null;   // 'epd' while the "New EPD" dialog is open
 function showNewProjectModal(type='building'){
-  if(!PROJ_TYPES[type]) return;   // EPD / DPP: not available yet
+  const epd = type==='epd';   // an EPD is a Product LCA project with project.kind = 'epd'
+  if(epd) type='product';
+  _newProjKind = epd ? 'epd' : null;
+  if(!PROJ_TYPES[type]) return;   // DPP: not available yet
   Q('#proj-modal')?.remove();
   const html=`<div class="overlay" id="proj-modal" onclick="if(event.target===this)this.remove()">
     <div class="modal" style="width:500px" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
-      <div class="modal-title" id="proj-modal-title">New project</div>
-      <div class="field"><label class="lbl" for="p-name">Project name *</label><input class="inp" id="p-name" placeholder="e.g. Office building Berlin" onkeydown="if(event.key==='Enter')createProject()"></div>
+      <div class="modal-title" id="proj-modal-title">${epd?'New EPD':'New project'}</div>
+      ${epd?`<div class="info-box info-blue" style="font-size:12px">Creates a Product LCA project for one declared unit. Build its BOM, choose the PCR and calculate; then open the EPD draft from the project.</div>`:''}
+      <div class="field"><label class="lbl" for="p-name">${epd?'Product name *':'Project name *'}</label><input class="inp" id="p-name" placeholder="${epd?'e.g. Metal ceiling tile 600 × 600, perforated':'e.g. Office building Berlin'}" onkeydown="if(event.key==='Enter')createProject()"></div>
       <div class="field"><label class="lbl" for="p-type">Type</label>
         <select class="sel" id="p-type" style="width:100%" onchange="renderNewProjectFields()">
           <option value="building" ${type==='building'?'selected':''}>Building LCA (EN 15978)</option>
@@ -1484,7 +1490,7 @@ function showNewProjectModal(type='building'){
         </div></details>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="Q('#proj-modal').remove()">Cancel</button>
-        <button class="btn btn-primary" id="p-create" onclick="createProject()">Create project</button>
+        <button class="btn btn-primary" id="p-create" onclick="createProject()">${epd?'Create EPD project':'Create project'}</button>
       </div>
     </div>
   </div>`;
@@ -1504,6 +1510,13 @@ function renderNewProjectFields(){
         <div class="field"><label class="lbl" for="p-btype">Building type</label><select class="sel" id="p-btype" style="width:100%"><option value="">Select…</option><option>Office</option><option>Residential</option><option>Industrial</option><option>Educational</option><option>Healthcare</option></select></div>
         <div class="field"><label class="lbl" for="p-area">Floor area (m²)</label><input class="inp" id="p-area" type="number" min="0" placeholder="0"></div>
       </div>`;
+  }else if(_newProjKind==='epd'){
+    // EPD: the declared unit matters from the start, so it is not hidden under "More details"
+    f.innerHTML=`<div class="field-row">
+        <div class="field"><label class="lbl" for="p-unit">Declared unit</label><input class="inp" id="p-unit" value="1 m²"></div>
+        <div class="field"><label class="lbl" for="p-qty">BOM quantities are for</label><input class="inp" id="p-qty" type="number" value="1" min="0.001" title="Number of declared units the BOM describes; results are divided by it"></div>
+      </div>`;
+    if(more) more.innerHTML='';
   }else{
     f.innerHTML='';
     if(more) more.innerHTML=`<div class="field-row">
@@ -1523,12 +1536,16 @@ async function createProject(){
     declared_unit:type==='product'?(Q('#p-unit')?.value||'1 piece'):'',
     ref_flow_qty:type==='product'?parseFloat(Q('#p-qty')?.value)||1:1,
     ref_flow_unit:'piece'};
+  const epd = type==='product' && _newProjKind==='epd';
+  const epdStored = epd && await projectEpdSupported();
+  if(epdStored) data.kind='epd';
   const btn=Q('#p-create'); if(btn) btn.disabled=true;
   const {data:row, error}=await sb.from('project').insert(data).select('id').single();
   if(btn) btn.disabled=false;
   if(error){ toast('Error: '+error.message,'error'); return; }
+  if(epd && !epdStored) _epdSession[row.id]={kind:'epd', epd_draft:null};   // before 20261220_project_epd.sql
   Q('#proj-modal')?.remove();
-  toast('Project created','success');
+  toast(epd?'EPD project created':'Project created','success');
   _projView.type=''; _page='projects';
   QQ('.nav-item').forEach(el=>el.classList.remove('active')); Q('#nav-projects')?.classList.add('active');
   await openProject(row.id);
@@ -1655,6 +1672,7 @@ async function openProject(pid){
   const {data:p, error} = await sb.from('project').select('*').eq('id',pid).maybeSingle();
   if(error) return bail('Could not load the project', esc(error.message));
   if(!p) return bail('Project not found', 'It may have been deleted, or it belongs to another account.');
+  if(_epdSession[p.id]) Object.assign(p, _epdSession[p.id]);   // EPD flag/draft kept for this session (column missing)
 
   const asm = await sb.from('project_assembly').select('id').eq('project_id',pid).order('id').limit(1);
   if(asm.error) return bail('Could not load the BOM', esc(asm.error.message));
@@ -1678,7 +1696,7 @@ async function openProject(pid){
   }
   lines.forEach(l=>{ l.quantity = l.quantity==null ? null : Number(l.quantity); l.lifespan_yr = Number(l.lifespan_yr)||0; });
 
-  _proj = {p, assemblyId, lines, products:{}, calculated:false};
+  _proj = {p, assemblyId, lines, products:{}, calculated:false, pcrTicks:{...(p.epd_draft?.rule_ticks||{})}};
   await loadBomProducts(lines.map(l=>l.process_uuid));
   renderProject();
 }
@@ -1707,7 +1725,7 @@ function renderProject(){
             <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${esc(p.name)}</div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${esc(p.description||'No description')}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="badge badge-blue">${isBuilding?'Building LCA':'Product LCA'}</span><span id="proj-status-badge" style="display:contents">${projStatusBadge(p)}</span>
+              <span class="badge badge-blue">${isBuilding?'Building LCA':'Product LCA'}</span>${isEpdProject(p)?'<span class="badge badge-purple">EPD</span>':''}<span id="proj-status-badge" style="display:contents">${projStatusBadge(p)}</span>
               ${p.building_type?`<span class="badge badge-gray">${esc(p.building_type)}</span>`:''}
               ${p.floor_area?`<span class="badge badge-gray">${esc(String(p.floor_area))} m²</span>`:''}
               ${p.location?`<span class="badge badge-gray">📍 ${esc(p.location)}</span>`:''}
@@ -1717,6 +1735,7 @@ function renderProject(){
             <button class="btn btn-ghost btn-sm" onclick="Q('#bom-new-desc')?.focus()">+ Add line</button>
             <button class="btn btn-ghost btn-sm" onclick="showImportModal()">⇪ Import BOM (.xlsx / .csv)</button>
             <button class="btn btn-primary btn-sm" onclick="calcProject()">Calculate LCA</button>
+            ${isBuilding?'':`<button class="btn btn-ghost btn-sm" id="epd-open-btn" onclick="openEpdDraft()">${isEpdProject(p)?'▤ EPD draft':'▤ Create EPD draft'}</button>`}
           </div>
         </div>
       </div>
@@ -1823,9 +1842,10 @@ function bomChanged(){
   const p=_proj?.p;
   if(_proj) _proj.lastCalc=null;   // the PCR check belongs to the results that are now out of date
   if(isProductProject()) renderProjPcrCard();
-  const wasCalculated = !!_proj?.calculated || p?.status==='calculated';
-  if(_proj) _proj.calculated=false;
-  if(p?.status==='calculated'){
+  const wasCalculated = !!_proj?.calculated || p?.status==='calculated' || p?.status==='in_verification';
+  if(_proj){ _proj.calculated=false; _proj.epdRes=null; _proj.epdChk=null; }
+  // An EPD marked "Ready for verification" goes back to draft too: its results no longer match the BOM
+  if(p?.status==='calculated' || p?.status==='in_verification'){
     p.status='draft';
     const pid=p.id;
     projectResultsSupported().then(ok=>{ if(ok) sb.from('project').update({status:'draft'}).eq('id',pid)
@@ -2412,12 +2432,13 @@ async function setProjCategory(value){
 
 async function saveProjPcr(){
   const p=_proj.p;
+  _proj.epdRes=null; _proj.epdChk=null;   // EPD result tables follow the operator's order and the PCR's indicators
   if(await projectPcrSupported()){
     const {error}=await sb.from('project').update({operator_id:p.operator_id||null, pcr_id:p.pcr_id||null}).eq('id',p.id);
     if(error) toast('Could not save the PCR choice: '+error.message,'error');
   }
   renderProjPcrCard();
-  if(_proj.lastCalc) recheckPcr();
+  if(_proj.lastCalc?.summary) recheckPcr();
 }
 function setProjOperator(id){
   const p=_proj.p; p.operator_id=id||null;
@@ -2431,12 +2452,14 @@ function setProjPcr(id){
 }
 
 // impact_canonical rows (module, canonical code, match) of the EPDs, LCIA only
-async function fetchCanonicalRows(uuids){
+async function fetchCanonicalRows(uuids, allTypes=false){
   const out={}; uuids.forEach(u=>out[u]=[]);
   for(let k=0;k<uuids.length;k+=10){
     for(let off=0;;off+=1000){
-      const r=await sb.from('impact_canonical').select('process_uuid,canonical_code,code_match,module,value')
-        .in('process_uuid', uuids.slice(k,k+10)).eq('data_type','LCIA').order('id').range(off, off+999);
+      let q=sb.from('impact_canonical').select('process_uuid,canonical_code,code_match,module,value,data_type,unit')
+        .in('process_uuid', uuids.slice(k,k+10));
+      if(!allTypes) q=q.eq('data_type','LCIA');
+      const r=await q.order('id').range(off, off+999);
       if(r.error) return {error:r.error};
       r.data.forEach(x=>out[x.process_uuid]?.push(x));
       if(r.data.length<1000) break;
@@ -2526,26 +2549,33 @@ async function runPcrCheck(){
     ${section('indicator', `Indicators (${autoInd.length} mandatory${requiresA2?', EN 15804+A2':''})`, `Every EPD reports ${compactCodes(autoInd)||'the mandatory indicators'}`)}
     ${section('data', 'Data quality', 'No expired or excluded EPDs, every line has an EPD')}
     <div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Rules to confirm (${manual.length})</div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Not checked automatically. Tick them off as you confirm them; this list is not stored yet.</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Not checked automatically. Tick them off as you confirm them; ${isEpdProject(p)&&p.epd_draft?'the ticks are stored with the EPD draft.':'this list is not stored yet (it is with an EPD draft).'}</div>
       ${manual.map((r,k)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer">
-        <input type="checkbox" id="pcr-rule-${k}" data-key="${esc(r.kind+'|'+r.code)}" ${_proj.pcrTicks?.[r.kind+'|'+r.code]?'checked':''} onchange="(_proj.pcrTicks=_proj.pcrTicks||{})[this.dataset.key]=this.checked">
+        <input type="checkbox" id="pcr-rule-${k}" data-key="${esc(r.kind+'|'+r.code)}" ${_proj.pcrTicks?.[r.kind+'|'+r.code]?'checked':''} onchange="pcrTick(this.dataset.key, this.checked)">
         <span><strong>${esc(r.code)}</strong> <span class="badge ${r.level==='mandatory'?'badge-green':r.level==='not_allowed'?'badge-red':'badge-blue'}">${esc(r.level.replace('_',' '))}</span>
           ${r.kind==='module'?`<span class="badge badge-gray">${r.level==='mandatory'?'module, conditional':'module'}</span>`:r.kind==='indicator'?'<span class="badge badge-gray">indicator</span>':''}
           <span style="color:var(--text3);font-size:11px">· ${pcrShort(r.from)}</span><br><span style="color:var(--text2);font-size:11px">${esc(r.note||'')}</span></span></label>`).join('')}
     </div>`;
-  return {html, result};
+  return {html, result, manual};
+}
+// A "Rules to confirm" tick; stored in the EPD draft when there is one
+function pcrTick(key, on){
+  if(!_proj) return;
+  (_proj.pcrTicks=_proj.pcrTicks||{})[key]=!!on;
+  const dr=_proj.p.epd_draft;
+  if(isEpdProject(_proj.p) && dr){ dr.rule_ticks={..._proj.pcrTicks}; saveEpdDraft(); if(Q('#epd-issues')) renderEpdIssues(); }
 }
 
 // Re-run only the PCR check (after the PCR choice changed) and store it in calc_summary
 async function recheckPcr(){
-  const box=Q('#pcr-check'); if(!box || !_proj?.lastCalc) return;
+  const box=Q('#pcr-check'); if(!box || !_proj?.lastCalc?.summary) return;
   box.innerHTML='<div class="loading-full" style="height:80px"><div class="spin"></div>Checking against the PCR…</div>';
   const proj=_proj, {html, result}=await runPcrCheck();
   if(_proj!==proj) return;
   const b=Q('#pcr-check'); if(b) b.innerHTML=html;
   const summary={...proj.lastCalc.summary}; if(result) summary.pcr_check=result; else delete summary.pcr_check;
   proj.lastCalc.summary=summary;
-  if(proj.p.status==='calculated' && await projectResultsSupported()){
+  if(['calculated','in_verification'].includes(proj.p.status) && await projectResultsSupported()){
     const {error}=await sb.from('project').update({calc_summary:summary}).eq('id',proj.p.id);
     if(!error) proj.p.calc_summary=summary;
   }
@@ -2563,14 +2593,18 @@ function bomFocusLine(i){
 async function saveCalcResult(proj, summary){
   if(!await projectResultsSupported()) return;
   const now=new Date().toISOString();
-  const {error}=await sb.from('project').update({status:'calculated', calculated_at:now, calc_summary:summary, updated_at:now}).eq('id',proj.p.id);
+  const status = proj.p.status==='in_verification' ? 'in_verification' : 'calculated';   // same BOM: stays ready for verification
+  const {error}=await sb.from('project').update({status, calculated_at:now, calc_summary:summary, updated_at:now}).eq('id',proj.p.id);
   if(error){ toast('Results are shown but could not be saved: '+error.message,'error'); return; }
-  Object.assign(proj.p, {status:'calculated', calculated_at:now, calc_summary:summary, updated_at:now});
+  Object.assign(proj.p, {status, calculated_at:now, calc_summary:summary, updated_at:now});
   if(_proj===proj) refreshProjStatus();
 }
 
-async function calcProject(){
-  const el=Q('#bom-results'); if(!el) return;
+// opts.silent: calculate without showing the results (EPD draft page); opts.save: false = don't store
+// the result (used when the stored calculation is already current). Returns proj.lastCalc, or null.
+async function calcProject(opts={}){
+  const el=opts.silent ? document.createElement('div') : Q('#bom-results'); if(!el) return null;
+  const proj=_proj;
   el.innerHTML='<div class="card"><div class="loading-full"><div class="spin"></div>Calculating…</div></div>';
   await checkImpactData(Object.keys(_proj.products));
   const ready=[], excluded=[];
@@ -2581,7 +2615,7 @@ async function calcProject(){
     else ready.push({i, l, p, c});
   });
   const [{rows, error}, imap]=await Promise.all([fetchLciaRows(ready.map(r=>r.p.uuid)), loadIndicatorMap()]);
-  if(error){ el.innerHTML=`<div class="info-box info-orange">Could not load impact data: ${esc(error.message)}</div>`; return; }
+  if(error){ el.innerHTML=`<div class="info-box info-orange">Could not load impact data: ${esc(error.message)}</div>`; return null; }
   // A line is included only if it contributes to GWP-total A1–C4 (after the A1 GWP fallback)
   const usable=[];
   ready.forEach(r=>{
@@ -2602,7 +2636,8 @@ async function calcProject(){
       ${excluded.slice(0,30).map(x=>`<div>Line ${x.i+1} · ${esc(x.l.description||'')}: ${esc(x.reason)}</div>`).join('')}${excluded.length>30?`<div>… and ${excluded.length-30} more</div>`:''}</div>` : '';
   if(!usable.length){
     el.innerHTML=`<div class="card"><div class="card-title" style="margin-bottom:12px">Results</div>${excludedBox||''}<div class="empty-sub">Match lines to EPDs with convertible units to see results.</div></div>`;
-    return;
+    proj.lastCalc={summary:null, included:[], excluded};
+    return proj.lastCalc;
   }
 
   const items=usable.map(r=>({name:r.l.description||`Line ${r.i+1}`, lineNo:r.i+1, epd:r.p, inQty:r.l.quantity, inUnit:r.l.unit,
@@ -2636,7 +2671,6 @@ async function calcProject(){
     excluded_epds: [...new Set(lines.filter(l=>l.epd.excluded).map(l=>l.epd.uuid))],
     en15804_versions: versions, a1_lines: a1Lines.length, calc_version: CALC_VERSION,
   };
-  const proj=_proj;
   const perArea = _proj.p.project_type==='building' && area>0 && grand!==null
     ? `<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">GWP-total A1–C4 per m²</div><div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange)">${fmt(grand/area)}</div><div style="font-size:10px;color:var(--text3)">kg CO₂-eq/m² (${esc(String(area))} m², ${RSP} yr)</div></div>` : '';
   const c14 = t => hasAny(t,['C1','C2','C3','C4']) ? sumMods(t,['C1','C2','C3','C4']) : null;
@@ -2700,10 +2734,769 @@ async function calcProject(){
   if(proj.p.project_type==='product'){
     const {html, result}=await runPcrCheck();
     if(result) summary.pcr_check=result;
-    if(_proj===proj){ const b=Q('#pcr-check'); if(b) b.innerHTML=html; }
+    if(_proj===proj && !opts.silent){ const b=Q('#pcr-check'); if(b) b.innerHTML=html; }
   }
-  proj.lastCalc={summary};
-  saveCalcResult(proj, summary);
+  // included: what the EPD draft needs to rebuild every indicator per module for the same lines
+  proj.lastCalc={summary, excluded, included:usable.map(r=>({i:r.i, uuid:r.p.uuid, count:r.c.count, a1Used:r.a1Used}))};
+  proj.epdRes=null;
+  if(opts.save!==false) await saveCalcResult(proj, summary);
+  return proj.lastCalc;
+}
+
+// ══════════════════════════════════════════════
+// EPD DRAFT (Product LCA projects)
+// project.kind / epd_draft come from supabase/migrations/20261220_project_epd.sql. Until it has run,
+// the EPD flag and the draft are kept in memory for this session only.
+// The draft stores only what the user types; operator/PCR, composition, system boundary, data
+// sources and results are built from the project, its BOM and the calculation every time.
+// ══════════════════════════════════════════════
+const EPD_MIGRATION = 'supabase/migrations/20261220_project_epd.sql';
+const EPD_BACKGROUND_NOTE = 'Product stage built from component EPDs. A verified EPD needs manufacturer-specific A3 data and a licensed background database.';
+const EPD_WATERMARK = 'DRAFT - not verified';
+const EPD_MODULES = ['A1-A3','A4','A5','B1','B2','B3','B4','B5','B6','B7','C1','C2','C3','C4','D'];
+const EPD_BOUNDARY_MODULES = ['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','B6','B7','C1','C2','C3','C4','D'];
+const EPD_STD_VERSIONS = ['EN 15804:2012+A2:2019/AC:2021', 'EN 15804:2012+A2:2019'];
+const EPD_DEFAULT_CUTOFF = 'All inputs and outputs reported in the component EPDs are included. Per module, neglected input flows stay below 1 % of primary energy use and of the mass of that module, and below 5 % of energy and mass in total (EN 15804+A2, 6.3.6). To be confirmed for the manufacturer\'s own production data (A3).';
+const EPD_DEFAULT_ALLOC = 'The component EPDs apply their own allocation rules (EN 15804+A2, 6.4.3). Allocation of the manufacturer\'s site data (energy, auxiliaries, waste) to the declared product: to be described, e.g. by mass of production output.';
+// EN 15804+A2 indicators: code → [abbreviation as printed, name, unit]
+const EPD_IND = {
+  'GWP-total':['GWP-total','Climate change – total','kg CO2 eq'], 'GWP-fossil':['GWP-fossil','Climate change – fossil','kg CO2 eq'],
+  'GWP-biogenic':['GWP-biogenic','Climate change – biogenic','kg CO2 eq'], 'GWP-luluc':['GWP-luluc','Climate change – land use and land use change','kg CO2 eq'],
+  'ODP':['ODP','Depletion potential of the stratospheric ozone layer','kg CFC11 eq'], 'AP':['AP','Acidification potential, accumulated exceedance','mol H+ eq'],
+  'EP-freshwater':['EP-freshwater','Eutrophication potential – freshwater','kg P eq'], 'EP-marine':['EP-marine','Eutrophication potential – marine','kg N eq'],
+  'EP-terrestrial':['EP-terrestrial','Eutrophication potential – terrestrial','mol N eq'], 'POCP':['POCP','Formation potential of tropospheric ozone','kg NMVOC eq'],
+  'ADPE':['ADP-minerals&metals','Abiotic depletion potential – minerals and metals','kg Sb eq'], 'ADPF':['ADP-fossil','Abiotic depletion potential – fossil resources','MJ'],
+  'WDP':['WDP','Water (user) deprivation potential','m3 world eq deprived'],
+  'GWP-GHG':['GWP-GHG','Climate change – excl. biogenic carbon emissions and uptake','kg CO2 eq'],
+  'PM':['PM','Potential incidence of disease due to PM emissions','disease incidence'], 'IRP':['IRP','Potential human exposure efficiency relative to U235','kBq U235 eq'],
+  'ETP-fw':['ETP-fw','Potential comparative toxic unit for ecosystems','CTUe'], 'HTP-c':['HTP-c','Potential comparative toxic unit for humans – cancer','CTUh'],
+  'HTP-nc':['HTP-nc','Potential comparative toxic unit for humans – non-cancer','CTUh'], 'SQP':['SQP','Potential soil quality index','dimensionless'],
+  'PERE':['PERE','Renewable primary energy excl. raw materials','MJ'], 'PERM':['PERM','Renewable primary energy used as raw materials','MJ'],
+  'PERT':['PERT','Total renewable primary energy','MJ'], 'PENRE':['PENRE','Non-renewable primary energy excl. raw materials','MJ'],
+  'PENRM':['PENRM','Non-renewable primary energy used as raw materials','MJ'], 'PENRT':['PENRT','Total non-renewable primary energy','MJ'],
+  'SM':['SM','Use of secondary material','kg'], 'RSF':['RSF','Use of renewable secondary fuels','MJ'], 'NRSF':['NRSF','Use of non-renewable secondary fuels','MJ'],
+  'FW':['FW','Net use of fresh water','m3'], 'HWD':['HWD','Hazardous waste disposed','kg'], 'NHWD':['NHWD','Non-hazardous waste disposed','kg'],
+  'RWD':['RWD','Radioactive waste disposed','kg'], 'CRU':['CRU','Components for re-use','kg'], 'MFR':['MFR','Materials for recycling','kg'],
+  'MER':['MER','Materials for energy recovery','kg'], 'EEE':['EEE','Exported electrical energy','MJ'], 'EET':['EET','Exported thermal energy','MJ'],
+};
+// Result tables in the operator's order. EPD International lists GWP-fossil/-biogenic/-luluc before
+// GWP-total and puts GWP-GHG first among the additional indicators; IBU and the others start with
+// GWP-total. Mandatory indicators of the PCR that are in no group (e.g. GWP-GHG) are added to "Additional".
+function epdIndicatorGroups(opId, reqs=[]){
+  const gwp = opId==='environdec' ? ['GWP-fossil','GWP-biogenic','GWP-luluc','GWP-total'] : ['GWP-total','GWP-fossil','GWP-biogenic','GWP-luluc'];
+  const groups = [
+    {key:'core',       title:'Core environmental impact indicators', codes:[...gwp,'ODP','AP','EP-freshwater','EP-marine','EP-terrestrial','POCP','ADPE','ADPF','WDP']},
+    {key:'additional', title:'Additional environmental impact indicators', codes:['PM','IRP','ETP-fw','HTP-c','HTP-nc','SQP']},
+    {key:'resource',   title:'Resource use', codes:['PERE','PERM','PERT','PENRE','PENRM','PENRT','SM','RSF','NRSF','FW']},
+    {key:'waste',      title:'Waste categories and output flows', codes:['HWD','NHWD','RWD','CRU','MFR','MER','EEE','EET']},
+  ];
+  const listed = new Set(groups.flatMap(g=>g.codes));
+  const extra = [...new Set(reqs.filter(r=>r.kind==='indicator' && r.level==='mandatory' && EPD_IND[r.code] && !listed.has(r.code)).map(r=>r.code))];
+  if(opId==='environdec' && !extra.includes('GWP-GHG')) extra.unshift('GWP-GHG');
+  groups[1].codes.unshift(...extra);
+  return groups;
+}
+
+const _epdSession = {};   // project id → {kind, epd_draft}, before 20261220_project_epd.sql has run
+let _projEpdProbe = null;
+function projectEpdSupported(){
+  return _projEpdProbe ||= Promise.resolve(sb.from('project').select('kind,epd_draft').limit(1)).then(({error})=>{
+    if(!error) return true;
+    if(!['42703','PGRST204'].includes(error.code)) _projEpdProbe = null;
+    return false;
+  }, ()=>{ _projEpdProbe = null; return false; });
+}
+const isEpdProject = p => !!p && (p.kind==='epd' || _epdSession[p.id]?.kind==='epd');
+const epdLocked = () => _proj?.p?.status==='in_verification';
+const isoDay = d => d.toISOString().slice(0,10);
+// Valid until: 5 years from the issue date (the day before the 5th anniversary)
+function epdValidUntil(issue){
+  const d=new Date(String(issue||'')+'T00:00:00Z'); if(isNaN(d)) return '';
+  d.setUTCFullYear(d.getUTCFullYear()+5); d.setUTCDate(d.getUTCDate()-1); return isoDay(d);
+}
+const fmtDay = iso => { const d=new Date(String(iso||'')+'T00:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}); };
+// EPD number style: 3 significant digits, "1.23E+00"
+const fmtSci = v => v==null||!isFinite(v) ? '' : v===0 ? '0' : v.toExponential(2).toUpperCase().replace(/E([+-])(\d)$/,'E$10$2');
+
+function defaultEpdDraft(p){
+  return {v:1,
+    general:{manufacturer:'', manufacturer_uuid:null, manufacturer_address:'', product_name:p.name||'', declared_unit:p.declared_unit||'',
+      functional_unit:'', rsl:'', production_site:p.location||'', en15804_version:EPD_STD_VERSIONS[0], issue_date:isoDay(new Date())},
+    product:{description:p.description||'', application:'', tech:[]},
+    lca:{cutoff:EPD_DEFAULT_CUTOFF, allocation:EPD_DEFAULT_ALLOC, data_quality:''},
+    rule_ticks:{}, ready_at:null, updated_at:new Date().toISOString()};
+}
+// Older or partial drafts get the missing keys
+function normEpdDraft(dr, p){
+  const d=defaultEpdDraft(p);
+  if(!dr || typeof dr!=='object') return d;
+  ['general','product','lca'].forEach(k=>dr[k]={...d[k], ...(dr[k]||{})});
+  if(!Array.isArray(dr.product.tech)) dr.product.tech=[];
+  dr.rule_ticks=dr.rule_ticks||{};
+  return dr;
+}
+
+async function saveEpdDraft(){
+  const proj=_proj, p=proj?.p, dr=p?.epd_draft; if(!dr) return;
+  dr.updated_at=new Date().toISOString();
+  if(await projectEpdSupported()){
+    const {error}=await sb.from('project').update({epd_draft:dr}).eq('id',p.id);
+    if(error) toast('Could not save the EPD draft: '+error.message,'error');
+  }else _epdSession[p.id]={kind:'epd', epd_draft:dr};
+}
+
+// "Create EPD draft" / "EPD draft" on a Product LCA project
+async function openEpdDraft(tab){
+  const proj=_proj; if(!proj || !isProductProject()) return;
+  const p=proj.p, stored=await projectEpdSupported();
+  const isNew=!p.epd_draft, wasEpd=isEpdProject(p);
+  p.epd_draft=normEpdDraft(p.epd_draft, p);
+  p.kind='epd';
+  if(stored){
+    if(isNew || !wasEpd){
+      const {error}=await sb.from('project').update({kind:'epd', epd_draft:p.epd_draft}).eq('id',p.id);
+      if(error) toast('Could not save the EPD draft: '+error.message,'error');
+    }
+  }else _epdSession[p.id]={kind:'epd', epd_draft:p.epd_draft};
+  proj.pcrTicks={...(proj.pcrTicks||{}), ...p.epd_draft.rule_ticks};
+  p.epd_draft.rule_ticks={...proj.pcrTicks};
+  proj.epdTab=tab||proj.epdTab||'general';
+  if(_proj!==proj) return;
+  proj.epdOpen=true;
+  renderEpdPage();
+  epdEnsureResults().then(()=>{ if(_proj===proj && proj.epdOpen && Q('#epd-tab')) renderEpdTab(); });
+}
+
+// ── Results: the calculation's lines, every EN 15804+A2 indicator per module ──
+// Recalculates when the stored calculation is out of date (or was not made in this session).
+function epdEnsureResults(){
+  const proj=_proj; if(!proj) return Promise.resolve(null);
+  if(proj.epdRes) return Promise.resolve(proj.epdRes);
+  return proj.epdResLoading ||= (async()=>{
+    let calc=proj.lastCalc, note='';
+    if(!calc?.summary){
+      const st=projStatus(proj.p);
+      // stored result current → recompute the same numbers without saving; otherwise recalculate and store
+      calc=await calcProject({silent:true, save:!['calculated','in_verification'].includes(st)});
+      note = st==='outdated' ? 'Recalculated now: the stored results were out of date.' : st==='draft' ? 'Calculated now: the project had not been calculated.' : '';
+    }
+    let res;
+    if(!calc) res={error:'The calculation failed (impact data could not be loaded).'};
+    else if(!calc.included?.length) res={error:'No BOM line could be calculated. Match the lines to EPDs with convertible units on the project page.', calc};
+    else{
+      const [cr, d]=await Promise.all([fetchCanonicalRows([...new Set(calc.included.map(x=>x.uuid))], true), loadPcrData()]);
+      if(cr.error) res={error:'Indicator data could not be read (impact_canonical): '+cr.error.message, calc};
+      else{
+        const reqs = d && proj.p.pcr_id && d.doc[proj.p.pcr_id] ? effectiveRequirements(d, proj.p.pcr_id) : [];
+        res=epdBuildResults(proj, calc, cr.rows, epdIndicatorGroups(proj.p.operator_id, reqs));
+      }
+    }
+    res.note=note;
+    proj.epdResLoading=null;
+    if(_proj===proj) proj.epdRes=res;
+    if(_proj===proj) refreshProjStatus();
+    return res;
+  })();
+}
+
+// A cell is a number only when every included line reports the indicator for that module from an
+// EN 15804+A2 EPD. Otherwise ND: 'none' (no line reports it), 'a1' (EN 15804+A1 data involved),
+// 'incomplete' (some lines have no value).
+function epdBuildResults(proj, calc, rowsByUuid, groups){
+  const ref=Number(proj.p.ref_flow_qty)>0 ? Number(proj.p.ref_flow_qty) : 1;
+  const lines=calc.included.map(x=>{
+    const epd=proj.products[x.uuid]||{}, piv={}, legacy=new Set();
+    (rowsByUuid[x.uuid]||[]).forEach(r=>{
+      if(r.value==null || !r.canonical_code) return;
+      const t=piv[r.canonical_code]=piv[r.canonical_code]||{};
+      if(t[r.module]!==undefined) return;   // first row wins: never count a value twice
+      t[r.module]=Number(r.value);
+      if(r.code_match==='a1_legacy') legacy.add(r.canonical_code);
+    });
+    Object.values(piv).forEach(t=>{ if(t['A1-A3']===undefined){ const parts=['A1','A2','A3'].filter(m=>t[m]!==undefined); if(parts.length) t['A1-A3']=parts.reduce((s,m)=>s+t[m],0); } });
+    const mods=new Set(); Object.values(piv).forEach(t=>Object.keys(t).forEach(m=>{ if(EPD_MODULES.includes(m)) mods.add(m); }));
+    return {lineNo:x.i+1, uuid:x.uuid, epd, count:x.count, piv, a1:epd.en15804_version==='A1', legacy, mods};
+  });
+  // Declared (X) = every included line reports the module. A module only some component EPDs report
+  // can't be declared for the product (its sum would be incomplete): it is MND and listed in `partial`.
+  const declared=EPD_MODULES.filter(m=>lines.length && lines.every(l=>l.mods.has(m)));
+  const partial=EPD_MODULES.filter(m=>!declared.includes(m) && lines.some(l=>l.mods.has(m)))
+    .map(m=>({m, missing:lines.filter(l=>!l.mods.has(m)).map(l=>l.lineNo)}));
+  const cell=(code, m)=>{
+    let sum=0; const ok=[], a1=[], miss=[];
+    lines.forEach(l=>{
+      const v=l.piv[code]?.[m];
+      if(l.a1 || (v!==undefined && l.legacy.has(code))) a1.push(l.lineNo);
+      else if(v===undefined) miss.push(l.lineNo);
+      else{ ok.push(l.lineNo); sum+=v*l.count; }
+    });
+    if(!a1.length && !miss.length) return {v:sum/ref};
+    if(a1.length) return {nd:'a1', lines:a1};
+    return ok.length ? {nd:'incomplete', lines:miss} : {nd:'none', lines:[]};
+  };
+  const out=groups.map(g=>({...g, rows:g.codes.map(code=>{
+    const [abbr,name,unit]=EPD_IND[code]||[code,code,''];
+    return {code, abbr, name, unit, cells:Object.fromEntries(declared.map(m=>[m, cell(code,m)]))};
+  })}));
+  return {ref, lines, declared, partial, groups:out, calc, type:epdType(declared)};
+}
+
+function epdType(declared){
+  const has=m=>declared.includes(m), all=ms=>ms.every(has);
+  const C=all(['C1','C2','C3','C4']), D=has('D');
+  const opts=declared.filter(m=>['A4','A5'].includes(m) || m[0]==='B');
+  if(!has('A1-A3')) return {label:'Not determined (no A1–A3 results)', short:'—'};
+  if(all(['A4','A5','B1','B2','B3','B4','B5','B6','B7']) && C && D) return {label:'Cradle to grave and module D (A + B + C + D)', short:'cradle to grave'};
+  if(C && D) return opts.length ? {label:`Cradle to gate with options (${opts.join(', ')}), modules C1–C4 and module D`, short:'cradle to gate with options'}
+                                : {label:'Cradle to gate with modules C1–C4 and module D', short:'cradle to gate + C + D'};
+  return {label:`Cradle to gate (A1–A3${opts.length?' with '+opts.join(', '):''})`, short:'cradle to gate',
+    note:'EN 15804+A2 allows a declaration without C1–C4 and D only under the conditions of 6.2.1.'};
+}
+
+// Composition per declared unit, from the BOM
+function epdComposition(proj){
+  const ref=Number(proj.p.ref_flow_qty)>0 ? Number(proj.p.ref_flow_qty) : 1;
+  const rows=proj.lines.map((l,i)=>{
+    const e=proj.products[l.process_uuid], lu=parseUnit(l.unit);
+    let kg=null;
+    if(lu?.dim==='mass' && Number(l.quantity)>0) kg=Number(l.quantity)*lu.f;
+    else if(e){
+      const c=convertLine(l,e);
+      if(c.ok){ const d=parseDeclared(e.declared_unit);
+        if(d?.dim==='mass') kg=c.count*d.amount*d.f; else if(Number(e.mass_per_unit)>0) kg=c.count*Number(e.mass_per_unit); }
+    }
+    return {lineNo:i+1, material:l.description||'', epd:e||null, kg:kg==null?null:kg/ref};
+  });
+  const total=rows.reduce((s,r)=>s+(r.kg||0),0);
+  rows.forEach(r=>r.share = r.kg!=null && total>0 ? r.kg/total*100 : null);
+  return {rows, total, unknown:rows.filter(r=>r.kg==null).length, ref};
+}
+const epdName = e => e ? (e.name_en||e.name_de||'') : '';
+const obdDatasetUrl = uuid => `https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=${encodeURIComponent(uuid)}&lang=en`;
+function epdSources(proj){
+  return proj.lines.map((l,i)=>{ const e=proj.products[l.process_uuid];
+    return {lineNo:i+1, material:l.description||'', epd:e||null, operator:e?operatorName(e.publisher):'', version:e?.en15804_version||'',
+      valid:e?.valid_until||'', expired:!!e && parseInt(e.valid_until,10)<CUR_YEAR, excluded:!!e?.excluded}; });
+}
+function epdQualityFacts(proj){
+  const s=epdSources(proj).filter(x=>x.epd), years=s.map(x=>parseInt(x.valid,10)).filter(Boolean);
+  const ops=[...new Set(s.map(x=>x.operator).filter(Boolean))];
+  return `${s.length} of ${proj.lines.length} BOM lines use a component EPD (${s.filter(x=>x.version==='A2').length} EN 15804+A2, ${s.filter(x=>x.version==='A1').length} EN 15804+A1)`+
+    `${years.length?`, valid until ${Math.min(...years)}–${Math.max(...years)}`:''}${s.some(x=>x.expired)?`, ${s.filter(x=>x.expired).length} expired`:''}`+
+    `${ops.length?`; program operators: ${ops.join(', ')}`:''}.`;
+}
+
+// ── Open issues (Checks tab; "Ready for verification" needs none) ──
+async function epdIssues(proj, fresh=false){
+  const p=proj.p, dr=p.epd_draft, g=dr.general, pr=dr.product, lc=dr.lca, out=[];
+  const need=(v,label,tab)=>{ if(!String(v??'').trim()) out.push({area:'Draft', msg:`${label} is empty`, tab}); };
+  need(g.manufacturer,'Manufacturer','general'); need(g.product_name,'Product name','general'); need(g.declared_unit,'Declared unit','general');
+  need(g.production_site,'Production site','general'); need(g.issue_date,'Issue date','general');
+  need(pr.description,'Product description','product'); need(pr.application,'Application','product');
+  need(lc.cutoff,'Cut-off rules','lca'); need(lc.allocation,'Allocation','lca');
+  const res=proj.epdRes;
+  if(!res) out.push({area:'Results', msg:'Results not loaded yet', tab:'results'});
+  else if(res.error) out.push({area:'Results', msg:res.error, tab:'results'});
+  else{
+    if(res.declared.some(m=>m[0]==='B')) need(g.rsl,'Reference service life (B modules are declared)','general');
+    (res.calc.excluded||[]).forEach(x=>out.push({area:'Results', msg:`BOM line ${x.i+1}${x.l?.description?` (${x.l.description})`:''} is not in the results: ${x.reason}`, tab:'results'}));
+    res.groups.find(x=>x.key==='core').rows.forEach(r=>{
+      const nd=res.declared.filter(m=>r.cells[m].nd);
+      if(nd.length) out.push({area:'Results', msg:`${r.abbr} is ND in ${nd.join(', ')}`, tab:'results'});
+    });
+    if(!['calculated','in_verification'].includes(p.status) && await projectResultsSupported()) out.push({area:'Results', msg:'The stored calculation is not current: recalculate', tab:'results'});
+  }
+  if(!p.pcr_id) out.push({area:'PCR', msg:'No PCR chosen (PCR card on the project page)', tab:'checks'});
+  else{
+    if(!proj.epdChk || fresh) proj.epdChk=await runPcrCheck();
+    const chk=proj.epdChk;
+    (chk.result?.issues||[]).forEach(x=>out.push({area:'PCR', msg:`Line ${x.line}: ${x.msg}`, tab:'checks'}));
+    (chk.manual||[]).filter(r=>r.level!=='optional' && !proj.pcrTicks?.[r.kind+'|'+r.code]).forEach(r=>out.push({area:'PCR', msg:`Not confirmed yet: ${r.code}`, tab:'checks'}));
+  }
+  return out;
+}
+
+// ── Page ──
+const EPD_TABS = [['general','General'],['product','Product'],['lca','LCA'],['results','Results'],['checks','Checks']];
+function renderEpdPage(){
+  const proj=_proj, p=proj.p, dr=p.epd_draft, locked=epdLocked();
+  Q('#page-title').textContent = 'EPD draft · '+(dr.general.product_name||p.name);
+  setPage(`<div style="padding:20px">
+    <div class="back-btn" onclick="closeEpdDraft()">← Back to the project (BOM, PCR, calculation)</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">EPD draft · EN 15804+A2 · ISO 14025</div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px">${esc(dr.general.product_name||p.name)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">${locked?'<span class="badge badge-blue">Ready for verification</span>':'<span class="badge badge-gray">Draft</span>'}<span class="badge badge-red">${EPD_WATERMARK}</span><span class="badge badge-gray">Published: not set</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" id="epd-dl-docx" onclick="epdDownloadDocx()">⇩ Download draft (.docx)</button>
+          <button class="btn btn-ghost btn-sm" id="epd-dl-pdf" onclick="epdDownloadPdf()">⇩ Download draft (PDF)</button>
+        </div>
+      </div>
+    </div>
+    <div class="info-box info-orange" id="epd-bg-note"><strong>Background data:</strong> ${esc(EPD_BACKGROUND_NOTE)}</div>
+    ${locked?`<div class="info-box info-blue">Marked <strong>ready for verification</strong>${dr.ready_at?` on ${esc(fmtWhen(dr.ready_at))}`:''}. The draft is locked. <button class="btn btn-ghost btn-xs" onclick="setEpdReady(false)">Back to draft</button></div>`:''}
+    <div id="epd-session-note"></div>
+    <div class="tabs" role="tablist" id="epd-tabs">${EPD_TABS.map(([k,l])=>`<button class="tab${proj.epdTab===k?' active':''}" role="tab" aria-selected="${proj.epdTab===k}" id="epd-tabbtn-${k}" style="background:none;border:none;border-bottom:2px solid ${proj.epdTab===k?'var(--orange)':'transparent'};font-family:var(--sans)" onclick="epdTab('${k}')">${l}${k==='checks'?' <span id="epd-issue-count"></span>':''}</button>`).join('')}</div>
+    <div class="card" id="epd-tab" role="tabpanel"></div>
+  </div>`);
+  projectEpdSupported().then(ok=>{ const n=Q('#epd-session-note'); if(n && !ok) n.innerHTML=`<div class="info-box info-orange">Kept for this session only: run <code>${EPD_MIGRATION}</code> to store the EPD flag and the draft on the project.</div>`; });
+  renderEpdTab();
+}
+function closeEpdDraft(){ if(_proj){ _proj.epdOpen=false; renderProject(); } }
+function epdTab(k){ if(!_proj) return; _proj.epdTab=k; renderEpdPage(); }
+
+function epdSet(path, value){
+  const dr=_proj?.p?.epd_draft; if(!dr || epdLocked()) return;
+  const keys=path.split('.'); let o=dr;
+  keys.slice(0,-1).forEach(k=>o=o[k]=o[k]??{});
+  o[keys.at(-1)]=value;
+  saveEpdDraft();
+  if(path==='general.issue_date'){ const v=Q('#epd-valid'); if(v) v.value=fmtDay(epdValidUntil(value)); }
+  if(path==='general.product_name') Q('#page-title').textContent='EPD draft · '+(value||_proj.p.name);
+}
+function epdTechSet(i, field, v){ const t=_proj?.p?.epd_draft?.product.tech; if(!t?.[i] || epdLocked()) return; t[i][field]=v; saveEpdDraft(); }
+function epdTechAdd(){ if(epdLocked()) return; _proj.p.epd_draft.product.tech.push({property:'',value:'',unit:''}); saveEpdDraft(); renderEpdTab(); }
+function epdTechDel(i){ if(epdLocked()) return; _proj.p.epd_draft.product.tech.splice(i,1); saveEpdDraft(); renderEpdTab(); }
+
+// Manufacturer: search public.contact (imported from ÖKOBAUDAT), or free text
+let _mfrTimer=null, _mfrHits=[];
+function epdMfrInput(v){
+  clearTimeout(_mfrTimer);
+  const q=String(v||'').replace(/[,()*%\\]/g,' ').trim();
+  if(q.length<2) return;
+  _mfrTimer=setTimeout(async()=>{
+    const {data}=await sb.from('contact').select('uuid,short_name,full_name,address,website').or(`short_name.ilike.*${q}*,full_name.ilike.*${q}*`).limit(15);
+    _mfrHits=data||[];
+    const dl=Q('#epd-mfr-list'); if(dl) dl.innerHTML=_mfrHits.map(c=>`<option value="${esc(c.short_name||c.full_name||'')}">${esc(c.address||'')}</option>`).join('');
+  }, 250);
+}
+function epdSetManufacturer(v){
+  const g=_proj?.p?.epd_draft?.general; if(!g || epdLocked()) return;
+  const name=String(v||'').trim(), hit=_mfrHits.find(c=>(c.short_name||c.full_name)===name);
+  Object.assign(g, {manufacturer:name, manufacturer_uuid:hit?.uuid||null, manufacturer_address:hit?.address||''});
+  saveEpdDraft(); renderEpdTab();
+}
+
+const epdField = (label, inner, help='') => `<div class="field"><div class="lbl">${label}</div>${inner}${help?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${help}</div>`:''}</div>`;
+const epdInp = (id, path, v, ph='') => `<input class="inp" id="${id}" value="${esc(v||'')}" placeholder="${esc(ph)}" ${epdLocked()?'disabled':''} onchange="epdSet('${path}', this.value)">`;
+const epdArea = (id, path, v, ph='', rows=4) => `<textarea class="inp" id="${id}" rows="${rows}" style="width:100%;resize:vertical;font-family:var(--sans)" placeholder="${esc(ph)}" ${epdLocked()?'disabled':''} onchange="epdSet('${path}', this.value)">${esc(v||'')}</textarea>`;
+const epdLoading = t => `<div class="loading-full" style="height:120px"><div class="spin"></div>${t}</div>`;
+
+function renderEpdTab(){
+  const el=Q('#epd-tab'), proj=_proj; if(!el || !proj) return;
+  const k=proj.epdTab, res=proj.epdRes;
+  const needsRes=['lca','results'].includes(k);
+  if(needsRes && !res){ el.innerHTML=epdLoading('Loading the results…'); epdEnsureResults().then(()=>{ if(_proj===proj && proj.epdTab===k && Q('#epd-tab')) renderEpdTab(); }); return; }
+  el.innerHTML = k==='general' ? epdGeneralHtml(proj) : k==='product' ? epdProductHtml(proj) : k==='lca' ? epdLcaHtml(proj) : k==='results' ? epdResultsHtml(proj) : epdLoading('Checking…');
+  if(k==='checks') renderEpdChecks();
+  else updateEpdIssueCount();
+}
+async function updateEpdIssueCount(){
+  const proj=_proj; if(!proj?.epdRes) return;
+  const list=await epdIssues(proj);
+  const b=Q('#epd-issue-count'); if(b && _proj===proj) b.innerHTML=list.length?`<span class="badge badge-orange">${list.length}</span>`:'<span class="badge badge-green">✓</span>';
+}
+
+function epdOperatorPcr(proj, d){
+  const p=proj.p, op=d?.op[p.operator_id], doc=d?.doc[p.pcr_id];
+  return {op, doc, chain: doc ? pcrChain(d, doc.id) : []};
+}
+function epdGeneralHtml(proj){
+  const p=proj.p, g=p.epd_draft.general, d=_pcrData, {op, doc, chain}=epdOperatorPcr(proj, d), res=proj.epdRes;
+  if(!d) loadPcrData().then(x=>{ if(x && _proj===proj && proj.epdTab==='general' && Q('#epd-tab')) renderEpdTab(); });
+  return `<div class="card-title" style="margin-bottom:12px">General</div>
+    <div class="field-row">
+      ${epdField('Manufacturer (owner of the declaration)', `<input class="inp" id="epd-mfr" list="epd-mfr-list" autocomplete="off" value="${esc(g.manufacturer)}" placeholder="Search manufacturers or type a name" ${epdLocked()?'disabled':''} oninput="epdMfrInput(this.value)" onchange="epdSetManufacturer(this.value)"><datalist id="epd-mfr-list"></datalist>`,
+        g.manufacturer_uuid?`From the manufacturer list${g.manufacturer_address?`: ${esc(g.manufacturer_address)}`:''}`:g.manufacturer?'Free text (not in the manufacturer list)':'From the manufacturer list (ÖKOBAUDAT contacts), or free text')}
+      ${epdField('Product name', epdInp('epd-pname','general.product_name',g.product_name))}
+    </div>
+    <div class="field-row">
+      ${epdField('Declared unit', epdInp('epd-du','general.declared_unit',g.declared_unit,'e.g. 1 m²'), `Project: ${esc(p.declared_unit||'—')}; BOM quantities are for ${fmt(Number(p.ref_flow_qty)||1)} declared unit${Number(p.ref_flow_qty)===1||!p.ref_flow_qty?'':'s'}`)}
+      ${epdField('Functional unit (if declared)', epdInp('epd-fu','general.functional_unit',g.functional_unit,'only for cradle to grave EPDs'))}
+    </div>
+    <div class="field-row">
+      ${epdField('Reference service life (RSL)', epdInp('epd-rsl','general.rsl',g.rsl,'e.g. 50 years'), 'Needed when B modules are declared')}
+      ${epdField('Production site', epdInp('epd-site','general.production_site',g.production_site,'e.g. Arnstorf, Germany'))}
+    </div>
+    <div class="field-row">
+      ${epdField('Program operator', `<div style="font-size:13px;padding:6px 0">${op?esc(op.name):'<span style="color:var(--orange)">Not chosen</span>'}</div>`)}
+      ${epdField('PCR', `<div style="font-size:13px;padding:6px 0">${doc?`${pcrLabel(doc)}${doc.version?` <span style="color:var(--text3)">${esc(doc.version)}</span>`:''}${chain.length>1?`<div style="font-size:11px;color:var(--text3)">under ${chain.slice(1).map(pcrShort).join(' → ')}</div>`:''}`:'<span style="color:var(--orange)">Not chosen</span>'}</div>`,
+        `From the project's PCR card. <a style="cursor:pointer" onclick="closeEpdDraft()">Change it there</a>`)}
+    </div>
+    <div class="field-row">
+      ${epdField('EN 15804 version', `<select class="sel" id="epd-std" style="width:100%" ${epdLocked()?'disabled':''} onchange="epdSet('general.en15804_version', this.value)">${EPD_STD_VERSIONS.map(v=>`<option value="${esc(v)}" ${g.en15804_version===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`)}
+      ${epdField('EPD type', `<div style="font-size:13px;padding:6px 0" id="epd-type">${res?.type?esc(res.type.label):res?.error?'—':'…'}</div>`, 'From the declared modules of the results')}
+    </div>
+    <div class="field-row">
+      ${epdField('Issue date', `<input class="inp" type="date" id="epd-issue" value="${esc(g.issue_date||'')}" ${epdLocked()?'disabled':''} onchange="epdSet('general.issue_date', this.value)">`)}
+      ${epdField('Valid until', `<input class="inp" id="epd-valid" value="${esc(fmtDay(epdValidUntil(g.issue_date)))}" disabled>`, '5 years from the issue date')}
+    </div>`;
+}
+
+function epdProductHtml(proj){
+  const pr=proj.p.epd_draft.product, comp=epdComposition(proj), lk=epdLocked();
+  return `<div class="card-title" style="margin-bottom:12px">Product</div>
+    ${epdField('Product description', epdArea('epd-desc','product.description',pr.description,'What the product is, its main materials and finishes, the standard it is made to (e.g. EN 13964)'))}
+    ${epdField('Application', epdArea('epd-app','product.application',pr.application,'Where and how it is used, e.g. suspended ceilings in offices and public buildings',3))}
+    <div class="card-title" style="font-size:13px;margin:16px 0 6px">Technical data</div>
+    <table class="tbl"><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th></th></tr></thead><tbody>
+      <tr><td>Mass per declared unit</td><td class="num">${comp.total>0?fmt(comp.total):'—'}</td><td>kg</td><td style="font-size:11px;color:var(--text3)">from the composition</td></tr>
+      ${pr.tech.map((t,i)=>`<tr><td><input class="inp" id="epd-tech-p-${i}" style="padding:4px 8px;font-size:12px" value="${esc(t.property)}" placeholder="e.g. Sound absorption αw" ${lk?'disabled':''} onchange="epdTechSet(${i},'property',this.value)"></td>
+        <td><input class="inp" id="epd-tech-v-${i}" style="padding:4px 8px;font-size:12px;width:120px" value="${esc(t.value)}" ${lk?'disabled':''} onchange="epdTechSet(${i},'value',this.value)"></td>
+        <td><input class="inp" id="epd-tech-u-${i}" style="padding:4px 8px;font-size:12px;width:90px" value="${esc(t.unit)}" ${lk?'disabled':''} onchange="epdTechSet(${i},'unit',this.value)"></td>
+        <td>${lk?'':`<button class="btn btn-danger btn-xs" title="Delete row" onclick="epdTechDel(${i})">✕</button>`}</td></tr>`).join('')}
+    </tbody></table>
+    ${lk?'':'<button class="btn btn-ghost btn-xs" style="margin-top:6px" onclick="epdTechAdd()">+ Add row</button>'}
+    <div class="card-title" style="font-size:13px;margin:18px 0 6px">Composition (per declared unit, from the BOM)</div>
+    <table class="tbl" id="epd-comp"><thead><tr><th>#</th><th>Material</th><th>Component EPD</th><th>Mass (kg)</th><th>Share</th></tr></thead><tbody>
+      ${comp.rows.map(r=>`<tr><td class="num" style="color:var(--text3)">${r.lineNo}</td><td style="font-weight:600">${esc(r.material)}</td><td style="font-size:11px;color:var(--text2)">${r.epd?pname(r.epd):'<span style="color:var(--text3)">no EPD</span>'}</td>
+        <td class="num">${r.kg==null?'<span title="Mass not known: the line is not in a mass unit and its EPD gives no mass">—</span>':fmt(r.kg)}</td><td class="num">${r.share==null?'—':r.share.toFixed(1)+' %'}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td></td><td style="font-weight:700" colspan="2">Total</td><td class="num" style="font-weight:700">${fmt(comp.total)}</td><td class="num">${comp.total>0?'100 %':'—'}</td></tr></tfoot></table>
+    ${comp.unknown?`<div class="info-box info-orange" style="margin-top:8px">${comp.unknown} line${comp.unknown===1?'':'s'} without a known mass ${comp.unknown===1?'is':'are'} not in the shares.</div>`:''}
+    ${comp.ref!==1?`<div style="font-size:11px;color:var(--text3);margin-top:6px">BOM quantities divided by ${fmt(comp.ref)} (declared units in the BOM).</div>`:''}`;
+}
+
+// "B1–B7 (no data in lines 1, 2, 4)": modules reported by only some component EPDs
+function epdPartialText(res){
+  const groups=new Map();
+  (res.partial||[]).forEach(x=>{ const k=x.missing.join(', '); groups.set(k,[...(groups.get(k)||[]), x.m]); });
+  return [...groups].map(([lines,mods])=>`${mods.join(', ')} (no data in BOM line${lines.includes(',')?'s':''} ${lines})`).join('; ');
+}
+function epdBoundaryRow(res){
+  const dec=m=>res.declared.includes(['A1','A2','A3'].includes(m)?'A1-A3':m);
+  return EPD_BOUNDARY_MODULES.map(m=>({m, x:dec(m)}));
+}
+function epdLcaHtml(proj){
+  const lc=proj.p.epd_draft.lca, res=proj.epdRes, src=epdSources(proj), comp=epdComposition(proj), g=proj.p.epd_draft.general;
+  return `<div class="card-title" style="margin-bottom:12px">LCA: calculation rules</div>
+    <div style="font-size:12px;margin-bottom:12px"><strong>Declared unit:</strong> ${esc(g.declared_unit||proj.p.declared_unit||'—')}${comp.total>0?` (${fmt(comp.total)} kg)`:''}</div>
+    <div class="card-title" style="font-size:13px;margin-bottom:6px">System boundary</div>
+    ${res.error?`<div class="info-box info-orange">${esc(res.error)}</div>`:`
+      <div style="overflow-x:auto"><table class="tbl" id="epd-boundary"><thead><tr>${epdBoundaryRow(res).map(c=>`<th style="text-align:center">${c.m}</th>`).join('')}</tr></thead>
+        <tbody><tr>${epdBoundaryRow(res).map(c=>`<td style="text-align:center;font-weight:700;${c.x?'color:var(--green)':'color:var(--text3)'}">${c.x?'X':'MND'}</td>`).join('')}</tr></tbody></table></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">X = declared (every component EPD reports the module), MND = module not declared. EPD type: <strong>${esc(res.type.label)}</strong>.${res.type.note?' '+esc(res.type.note):''}</div>
+      ${res.partial?.length?`<div class="info-box info-blue" style="margin-top:8px;margin-bottom:0" id="epd-partial">Reported by only some component EPDs, so not declared: ${esc(epdPartialText(res))}.</div>`:''}`}
+    <div style="margin-top:16px">${epdField('Cut-off rules', epdArea('epd-cutoff','lca.cutoff',lc.cutoff,'',4))}</div>
+    ${epdField('Allocation', epdArea('epd-alloc','lca.allocation',lc.allocation,'',4))}
+    <div class="card-title" style="font-size:13px;margin:16px 0 6px">Background data and data sources</div>
+    <div class="info-box info-orange">${esc(EPD_BACKGROUND_NOTE)}</div>
+    <div style="overflow-x:auto"><table class="tbl" id="epd-sources"><thead><tr><th>#</th><th>Material</th><th>Component EPD</th><th>Program operator</th><th>EN 15804</th><th>Valid until</th></tr></thead><tbody>
+      ${src.map(s=>`<tr><td class="num" style="color:var(--text3)">${s.lineNo}</td><td>${esc(s.material)}</td>
+        <td style="font-size:11px">${s.epd?`<a href="${obdDatasetUrl(s.epd.uuid)}" target="_blank" rel="noopener">${pname(s.epd)}</a>${s.epd.manufacturer?`<div style="color:var(--text3)">${esc(s.epd.manufacturer)}</div>`:''}`:'<span style="color:var(--orange)">no EPD</span>'}</td>
+        <td>${esc(s.operator||'—')}</td><td>${s.version?`+${esc(s.version)}`:'—'}</td>
+        <td>${esc(String(s.valid||'—'))} ${s.expired?'<span class="badge badge-red">Expired</span>':''}${s.excluded?' <span class="badge badge-red">Excluded</span>':''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div style="margin-top:16px">${epdField('Data quality', epdArea('epd-dq','lca.data_quality',lc.data_quality,'Age, geographical and technological representativeness of the data; assessment per EN 15804+A2 Annex E',4), esc(epdQualityFacts(proj)))}</div>`;
+}
+
+// ND footnotes: 1 none, 2 EN 15804+A1 data, 3 incomplete
+const EPD_ND_NOTE = {none:1, a1:2, incomplete:3};
+function epdNdFootnotes(res){
+  const used=new Set(), a1=new Set(), inc=new Set();
+  res.groups.forEach(g=>g.rows.forEach(r=>res.declared.forEach(m=>{ const c=r.cells[m]; if(!c.nd) return; used.add(c.nd);
+    if(c.nd==='a1') c.lines.forEach(n=>a1.add(n)); if(c.nd==='incomplete') c.lines.forEach(n=>inc.add(n)); })));
+  const out=[];
+  if(used.has('none')) out.push(['1','ND: not declared. None of the component EPDs reports this indicator for this module.']);
+  if(used.has('a1')) out.push(['2',`ND: EN 15804+A1 data. BOM line${a1.size===1?'':'s'} ${[...a1].sort((x,y)=>x-y).join(', ')} use${a1.size===1?'s':''} an EN 15804+A1 EPD, whose values are not comparable with EN 15804+A2.`]);
+  if(used.has('incomplete')) out.push(['3',`ND: incomplete. Some component EPDs have no value for this indicator and module (BOM line${inc.size===1?'':'s'} ${[...inc].sort((x,y)=>x-y).join(', ')}), so the sum would understate it.`]);
+  return out;
+}
+const epdCellText = c => c.nd ? `ND${EPD_ND_NOTE[c.nd]}` : fmtSci(c.v);
+function epdResultsHtml(proj){
+  const res=proj.epdRes, p=proj.p;
+  if(res.error) return `<div class="card-title" style="margin-bottom:8px">Results</div><div class="info-box info-orange">${esc(res.error)}</div><button class="btn btn-primary btn-sm" onclick="epdRecalc()">Recalculate</button>`;
+  const notes=epdNdFootnotes(res);
+  return `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+      <div><div class="card-title">LCA results per ${esc(p.epd_draft.general.declared_unit||p.declared_unit||'declared unit')}</div>
+      <div class="card-sub">EN 15804+A2 · ${res.calc.included.length} of ${proj.lines.length} BOM lines · ${p.calculated_at?`calculation of ${esc(fmtWhen(p.calculated_at))}`:'calculated in this session'}${res.note?` · ${esc(res.note)}`:''}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="epdRecalc()">Recalculate</button></div>
+    ${res.groups.map(g=>`<div class="card-title" style="font-size:13px;margin:14px 0 6px">${esc(g.title)}</div>
+      <div style="overflow-x:auto"><table class="tbl epd-res" id="epd-res-${g.key}"><thead><tr><th>Indicator</th><th>Unit</th>${res.declared.map(m=>`<th style="text-align:right">${m}</th>`).join('')}</tr></thead><tbody>
+        ${g.rows.map(r=>`<tr><td title="${esc(r.name)}"><strong style="font-size:11px">${esc(r.abbr)}</strong></td><td style="font-size:11px;color:var(--text3);white-space:nowrap">${esc(r.unit)}</td>
+          ${res.declared.map(m=>{ const c=r.cells[m];
+            return c.nd ? `<td class="num" style="color:var(--text3)" title="${c.nd==='none'?'Not declared in the component EPDs':c.nd==='a1'?'EN 15804+A1 data: lines '+c.lines.join(', '):'Incomplete: no value in lines '+c.lines.join(', ')}">ND<sup>${EPD_ND_NOTE[c.nd]}</sup></td>`
+                        : `<td class="num" title="${esc(String(c.v))}">${fmtSci(c.v)}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table></div>`).join('')}
+    <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6" id="epd-nd-notes">
+      Modules not shown are not declared (MND).${res.partial?.length?` Reported by only some component EPDs, so not declared: ${esc(epdPartialText(res))}.`:''} ${notes.map(([n,t])=>`<div><sup>${n}</sup> ${esc(t)}</div>`).join('')}
+    </div>`;
+}
+async function epdRecalc(){
+  const proj=_proj; if(!proj) return;
+  proj.lastCalc=null; proj.epdRes=null; proj.epdChk=null;
+  const el=Q('#epd-tab'); if(el) el.innerHTML=epdLoading('Recalculating…');
+  await epdEnsureResults();
+  if(_proj===proj && Q('#epd-tab')) renderEpdTab();
+}
+
+async function renderEpdChecks(){
+  const proj=_proj, el=Q('#epd-tab'); if(!el) return;
+  await epdEnsureResults();
+  if(_proj!==proj || proj.epdTab!=='checks' || !Q('#epd-tab')) return;
+  if(proj.p.pcr_id) proj.epdChk=await runPcrCheck();
+  if(_proj!==proj || proj.epdTab!=='checks' || !Q('#epd-tab')) return;
+  const box=Q('#epd-tab');
+  box.innerHTML=`<div class="card-title" style="margin-bottom:8px">Checks</div>
+    <div id="epd-issues"></div>
+    <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border)" id="epd-pcr-panel">${proj.epdChk?.html||'<div class="card-title" style="margin-bottom:8px">PCR compliance</div><div class="empty-sub">Choose a program operator and PCR in the project\'s PCR card.</div>'}</div>`;
+  await renderEpdIssues();
+}
+async function renderEpdIssues(){
+  const proj=_proj, box=Q('#epd-issues'); if(!box) return;
+  const list=await epdIssues(proj), locked=epdLocked();
+  if(_proj!==proj || !Q('#epd-issues')) return;
+  const resultsOk=await projectResultsSupported();
+  const areas=['Draft','Results','PCR'];
+  Q('#epd-issues').innerHTML = `${list.length
+      ? `<div class="info-box info-orange" style="margin-bottom:8px"><strong>${list.length} open issue${list.length===1?'':'s'}.</strong> The EPD can be marked "Ready for verification" when there are none.</div>
+         ${areas.map(a=>{ const l=list.filter(x=>x.area===a); return l.length?`<div style="margin-top:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">${a} (${l.length})</div>
+           ${l.map(x=>`<div style="font-size:12px;padding:2px 0">⚠ ${esc(x.msg)} ${x.tab!=='checks'?`<a style="cursor:pointer" onclick="epdTab('${x.tab}')">→ ${EPD_TABS.find(t=>t[0]===x.tab)[1]}</a>`:''}</div>`).join('')}</div>`:''; }).join('')}`
+      : `<div class="info-box info-green" style="margin-bottom:8px"><strong>No open issues.</strong> The draft is complete and meets the PCR requirements the app can check.</div>`}
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      ${locked ? `<span class="badge badge-blue">Ready for verification</span><button class="btn btn-ghost btn-sm" onclick="setEpdReady(false)">Back to draft</button>`
+        : `<button class="btn btn-primary btn-sm" id="epd-ready-btn" ${list.length||!resultsOk?'disabled':''} onclick="setEpdReady(true)">Mark "Ready for verification"</button>`}
+      ${resultsOk?'':`<span style="font-size:11px;color:var(--text3)">Needs <code>${RESULTS_MIGRATION}</code> (project status).</span>`}
+    </div>`;
+  const b=Q('#epd-issue-count'); if(b) b.innerHTML=list.length?`<span class="badge badge-orange">${list.length}</span>`:'<span class="badge badge-green">✓</span>';
+}
+
+// Draft → Ready for verification (project.status 'in_verification') and back. 'published' is not set here.
+async function setEpdReady(on){
+  const proj=_proj; if(!proj) return;
+  const p=proj.p, dr=p.epd_draft;
+  if(!await projectResultsSupported()){ toast(`Run ${RESULTS_MIGRATION} first (project status)`,'error'); return; }
+  if(on){
+    await epdEnsureResults();
+    const list=await epdIssues(proj, true);
+    if(list.length){ toast(`${list.length} open issue${list.length===1?'':'s'}: resolve ${list.length===1?'it':'them'} first`,'error'); if(proj.epdTab==='checks') renderEpdIssues(); return; }
+  }
+  const status = on ? 'in_verification' : (p.calc_summary ? 'calculated' : 'draft');
+  dr.ready_at = on ? new Date().toISOString() : null;
+  const patch={status};
+  if(await projectEpdSupported()) patch.epd_draft=dr;
+  const {error}=await sb.from('project').update(patch).eq('id',p.id);
+  if(error){ toast('Could not change the status: '+error.message,'error'); return; }
+  p.status=status;
+  toast(on?'EPD marked ready for verification':'EPD back to draft','success');
+  if(_proj===proj && proj.epdOpen) renderEpdPage();
+}
+
+// ── Export: one document model, rendered as Word (.docx) and as printable HTML (PDF) ──
+async function epdBuildModel(){
+  const proj=_proj; if(!proj?.p?.epd_draft) return null;
+  const [res, d]=await Promise.all([epdEnsureResults(), loadPcrData()]);
+  const p=proj.p, dr=p.epd_draft, g=dr.general, pr=dr.product, lc=dr.lca;
+  const {op, doc, chain}=epdOperatorPcr(proj, d);
+  const comp=epdComposition(proj), src=epdSources(proj);
+  const unit=g.declared_unit||p.declared_unit||'declared unit';
+  const pcrText = doc ? `${doc.code?doc.code+' ':''}${doc.title}${doc.version?`, version ${doc.version}`:''}` : 'not chosen';
+  const S=[];
+  S.push({title:'Programme information', blocks:[
+    {t:'kv', rows:[
+      ['Programme operator', op ? `${op.name}${op.website?` (${op.website})`:''}` : 'not chosen'],
+      ['Product category rules (PCR)', pcrText],
+      ...(chain.length>1?[['Underlying rules', chain.slice(1).map(c=>`${c.code?c.code+' ':''}${c.title}${c.version?` ${c.version}`:''}`).join(' → ')]]:[]),
+      ['Core PCR', `${g.en15804_version} (EN 15804+A2)`],
+      ['Owner of the declaration', [g.manufacturer, g.manufacturer_address].filter(Boolean).join(', ')||'—'],
+      ['Declared product', g.product_name||p.name],
+      ['Declared unit', unit],
+      ...(g.functional_unit?[['Functional unit', g.functional_unit]]:[]),
+      ['Production site', g.production_site||'—'],
+      ['Declaration number', '— (assigned by the programme operator at registration)'],
+      ['Issue date', fmtDay(g.issue_date)||'—'], ['Valid until', fmtDay(epdValidUntil(g.issue_date))||'—'],
+      ['Verification', 'Independent third-party verification according to ISO 14025:2010, 8.1.3: not yet verified (draft)'],
+      ['Status', p.status==='in_verification' ? 'Ready for verification' : 'Draft'],
+    ]},
+    {t:'note', text:'Comparability: EPDs of construction products may not be comparable if they do not comply with EN 15804+A2 or are not based on the same PCR, system boundaries and declared unit.'},
+  ]});
+  S.push({title:'Product', blocks:[
+    {t:'h2', text:'Product description'}, {t:'p', text:pr.description||'—'},
+    {t:'h2', text:'Application'}, {t:'p', text:pr.application||'—'},
+    {t:'h2', text:'Technical data'},
+    {t:'table', head:['Property','Value','Unit'], rows:[['Mass per declared unit', comp.total>0?fmt(comp.total):'—', 'kg'], ...pr.tech.filter(t=>t.property||t.value).map(t=>[t.property, t.value, t.unit])]},
+    {t:'h2', text:`Composition (per ${unit})`},
+    {t:'table', head:['Material','Component EPD','Mass (kg)','Share'], align:['l','l','r','r'],
+      rows:comp.rows.map(r=>[r.material, r.epd?epdName(r.epd):'no EPD', r.kg==null?'—':fmt(r.kg), r.share==null?'—':r.share.toFixed(1)+' %']),
+      foot:['Total','',fmt(comp.total), comp.total>0?'100 %':'—']},
+  ]});
+  const lcaBlocks=[
+    {t:'h2', text:'Declared unit'}, {t:'p', text:`${unit}${comp.total>0?`, mass ${fmt(comp.total)} kg`:''}.`},
+    {t:'h2', text:'System boundary'},
+  ];
+  if(res.error) lcaBlocks.push({t:'p', text:res.error});
+  else lcaBlocks.push({t:'table', small:true, head:EPD_BOUNDARY_MODULES, rows:[epdBoundaryRow(res).map(c=>c.x?'X':'MND')], align:EPD_BOUNDARY_MODULES.map(()=>'c')},
+    {t:'p', text:`Type of EPD: ${res.type.label}. X = module declared, MND = module not declared.${res.partial?.length?` Reported by only some component EPDs, so not declared: ${epdPartialText(res)}.`:''}`});
+  lcaBlocks.push(
+    {t:'h2', text:'Cut-off rules'}, {t:'p', text:lc.cutoff||'—'},
+    {t:'h2', text:'Allocation'}, {t:'p', text:lc.allocation||'—'},
+    {t:'h2', text:'Background data'}, {t:'note', text:EPD_BACKGROUND_NOTE},
+    {t:'table', small:true, head:['Material','Component EPD','Program operator','EN 15804','Valid until'],
+      rows:src.map(s=>[s.material, s.epd?`${epdName(s.epd)}${s.epd.manufacturer?` (${s.epd.manufacturer})`:''}`:'no EPD', s.operator||'—', s.version?'+'+s.version:'—', `${s.valid||'—'}${s.expired?' (expired)':''}${s.excluded?' (excluded)':''}`])},
+    {t:'h2', text:'Data quality'}, {t:'p', text:[lc.data_quality, epdQualityFacts(proj)].filter(Boolean).join('\n')},
+    ...(g.rsl?[{t:'h2', text:'Reference service life'}, {t:'p', text:g.rsl}]:[]));
+  S.push({title:'LCA: calculation rules', blocks:lcaBlocks});
+  const rb=[];
+  if(res.error) rb.push({t:'p', text:res.error});
+  else{
+    rb.push({t:'p', text:`Results per ${unit}, EN 15804+A2. Modules not shown are not declared (MND).`});
+    res.groups.forEach(gr=>rb.push({t:'h2', text:gr.title},
+      {t:'table', small:true, head:['Indicator','Unit',...res.declared], align:['l','l',...res.declared.map(()=>'r')],
+        rows:gr.rows.map(r=>[r.abbr, r.unit, ...res.declared.map(m=>epdCellText(r.cells[m]))])}));
+    epdNdFootnotes(res).forEach(([n,t])=>rb.push({t:'foot', text:`${n} ${t}`}));
+  }
+  S.push({title:'LCA: results', landscape:true, blocks:rb});
+  S.push({title:'References', blocks:[{t:'list', items:[
+    'ISO 14025:2010 Environmental labels and declarations – Type III environmental declarations – Principles and procedures',
+    'ISO 14040:2006 Environmental management – Life cycle assessment – Principles and framework',
+    'ISO 14044:2006 Environmental management – Life cycle assessment – Requirements and guidelines',
+    `${g.en15804_version} Sustainability of construction works – Environmental product declarations – Core rules for the product category of construction products`,
+    ...chain.map(c=>`${c.code?c.code+' ':''}${c.title}${c.version?`, version ${c.version}`:''}${d?.op[c.operator_id]?`, ${d.op[c.operator_id].name}`:''}${c.url?`. ${c.url}`:''}`),
+    ...src.filter(s=>s.epd).map(s=>`${epdName(s.epd)}${s.epd.manufacturer?`, ${s.epd.manufacturer}`:''}${s.operator?`, ${s.operator}`:''}${s.valid?`, valid until ${s.valid}`:''}. ÖKOBAUDAT dataset ${s.epd.uuid}`),
+  ]}]});
+  return {
+    fileBase:`EPD-draft_${(g.product_name||p.name||'product').replace(/[^\w\-]+/g,'_').slice(0,60)}_${isoDay(new Date())}`,
+    cover:{product:g.product_name||p.name, owner:g.manufacturer||'—', operator:op?.name||'—', pcr:pcrText, unit, std:g.en15804_version,
+      issue:fmtDay(g.issue_date)||'—', valid:fmtDay(epdValidUntil(g.issue_date))||'—', type:res.type?.label||'—',
+      status:p.status==='in_verification'?'Ready for verification':'Draft'},
+    sections:S, watermark:EPD_WATERMARK, note:EPD_BACKGROUND_NOTE,
+  };
+}
+
+// Printable HTML (Download draft (PDF): the browser's print dialog, "Save as PDF")
+function epdModelHtml(m){
+  const e=esc, num=s=>/^-?[\d.,]+(E[+-]\d+)?$|^ND\d$|^—$/.test(String(s));
+  const block=b=>{
+    if(b.t==='h2') return `<h2>${e(b.text)}</h2>`;
+    if(b.t==='p') return String(b.text).split('\n').map(x=>`<p>${e(x)}</p>`).join('');
+    if(b.t==='note') return `<div class="note">${e(b.text)}</div>`;
+    if(b.t==='foot') return `<p class="foot">${e(b.text).replace(/^(\d) /,'<sup>$1</sup> ')}</p>`;
+    if(b.t==='list') return `<ol class="refs">${b.items.map(x=>`<li>${e(x)}</li>`).join('')}</ol>`;
+    if(b.t==='kv') return `<table class="kv">${b.rows.map(([k,v])=>`<tr><th>${e(k)}</th><td>${e(v)}</td></tr>`).join('')}</table>`;
+    if(b.t==='table'){
+      const al=i=>b.align?.[i]==='r'?' class="r"':b.align?.[i]==='c'?' class="c"':'';
+      return `<table class="t${b.small?' small':''}"><thead><tr>${b.head.map((h,i)=>`<th${al(i)}>${e(h)}</th>`).join('')}</tr></thead><tbody>
+        ${b.rows.map(r=>`<tr>${r.map((c,i)=>`<td${al(i)||(num(c)&&i>1?' class="r"':'')}>${e(String(c??'')).replace(/^ND(\d)$/,'ND<sup>$1</sup>')}</td>`).join('')}</tr>`).join('')}</tbody>
+        ${b.foot?`<tfoot><tr>${b.foot.map((c,i)=>`<td${al(i)}>${e(c)}</td>`).join('')}</tr></tfoot>`:''}</table>`;
+    }
+    return '';
+  };
+  const c=m.cover;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${e(m.fileBase)}</title><style>
+    @page{size:A4;margin:18mm 16mm 18mm 16mm}
+    @page wide{size:A4 landscape;margin:14mm 12mm}
+    body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#222;margin:0}
+    .wm{position:fixed;top:45%;left:-10%;width:120%;text-align:center;transform:rotate(-30deg);font-size:64pt;font-weight:700;color:rgba(200,30,30,.16);z-index:0;pointer-events:none;white-space:nowrap}
+    .sec-draft{text-align:right;font-size:8.5pt;font-weight:700;color:#c81e1e;letter-spacing:.08em;margin-bottom:2px}
+    section{page-break-before:always;position:relative;z-index:1} section.cover{page-break-before:auto} section.wide{page:wide}
+    h1{font-size:16pt;margin:0 0 10px;border-bottom:2px solid #333;padding-bottom:4px} h2{font-size:11.5pt;margin:14px 0 4px}
+    p{margin:0 0 6px;line-height:1.4} .note{border-left:3px solid #e0761a;background:#fff4ea;padding:6px 10px;margin:6px 0 10px}
+    table{border-collapse:collapse;width:100%;margin:4px 0 10px} th,td{border:1px solid #bbb;padding:3px 5px;vertical-align:top;text-align:left}
+    thead th{background:#eee} table.small{font-size:7.5pt} .r{text-align:right} .c{text-align:center} tfoot td{font-weight:700}
+    table.kv th{width:34%;background:#f4f4f4;font-weight:600} .foot{font-size:8pt;color:#555} ol.refs li{margin-bottom:4px}
+    .cover h1{border:none;font-size:26pt;margin-top:30mm} .cover .sub{font-size:12pt;color:#555;margin-bottom:18mm}
+    .cover .prod{font-size:18pt;font-weight:700;margin-bottom:10mm} .cover .draft{display:inline-block;border:3px solid #c81e1e;color:#c81e1e;font-size:20pt;font-weight:700;padding:6px 16px;margin:8mm 0}
+    .cover table.kv{width:80%} sup{font-size:70%}
+  </style></head><body>
+    <div class="wm">${e(m.watermark)}</div>
+    <section class="cover"><h1>Environmental Product Declaration</h1><div class="sub">as per ISO 14025 and EN 15804+A2</div>
+      <div class="prod">${e(c.product)}</div>
+      <table class="kv">${[['Owner of the declaration',c.owner],['Programme operator',c.operator],['PCR',c.pcr],['Declared unit',c.unit],['Type of EPD',c.type],['Issue date',c.issue],['Valid until',c.valid],['Declaration number','— (assigned at registration)'],['Status',c.status]].map(([k,v])=>`<tr><th>${e(k)}</th><td>${e(v)}</td></tr>`).join('')}</table>
+      <div class="draft">${e(m.watermark)}</div><div class="note">${e(m.note)}</div></section>
+    ${m.sections.map((s,i)=>`<section${s.landscape?' class="wide"':''}><div class="sec-draft">${e(m.watermark)}</div><h1>${i+1} ${e(s.title)}</h1>${s.blocks.map(block).join('')}</section>`).join('')}
+  </body></html>`;
+}
+async function epdDownloadPdf(){
+  const btn=Q('#epd-dl-pdf'); if(btn) btn.disabled=true;
+  try{
+    const m=await epdBuildModel(); if(!m) return;
+    const f=document.createElement('iframe');
+    f.setAttribute('title','EPD draft for printing'); f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    f.onload=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Could not open the print dialog: '+e.message,'error'); } setTimeout(()=>f.remove(), 120000); };
+    f.srcdoc=epdModelHtml(m);
+    document.body.appendChild(f);
+    toast('Print dialog: choose "Save as PDF"','info');
+  }finally{ if(btn) btn.disabled=false; }
+}
+
+// Word export with the docx library, loaded only when needed (exact version, integrity-checked)
+const DOCX_SRC = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
+const DOCX_SRI = 'sha384-HWC8sFPgg/WYrr43jIR6e0YIKgPkS3VLdteGgh9MFlUet3xdAVEM8YS69xP4Puse';
+let _docxLoading=null;
+function loadDocx(){
+  if(window.docx?.Packer) return Promise.resolve(window.docx);
+  return _docxLoading ||= new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=DOCX_SRC; s.integrity=DOCX_SRI; s.crossOrigin='anonymous';
+    s.onload=()=>resolve(window.docx);
+    s.onerror=()=>{ _docxLoading=null; s.remove(); reject(new Error('Could not load the Word writer (docx) from cdn.jsdelivr.net')); };
+    document.head.appendChild(s);
+  });
+}
+function epdDocxDocument(D, m){
+  const RED='C81E1E', run=(text,o={})=>new D.TextRun({text:String(text??''), ...o});
+  const para=(text,o={})=>new D.Paragraph({children:[run(text,o.run||{})], spacing:{after:o.after??80}, ...(o.p||{})});
+  const border={style:D.BorderStyle.SINGLE, size:4, color:'BBBBBB'};
+  const borders={top:border,bottom:border,left:border,right:border,insideHorizontal:border,insideVertical:border};
+  const cell=(text,o={})=>new D.TableCell({children:[new D.Paragraph({alignment:o.align==='r'?D.AlignmentType.RIGHT:o.align==='c'?D.AlignmentType.CENTER:D.AlignmentType.LEFT,
+      children:/^ND\d$/.test(String(text)) ? [run('ND',{size:o.size||18}), run(String(text).slice(2),{size:o.size||18, superScript:true})]
+        : [run(text,{size:o.size||18, bold:!!o.bold})]})], shading:o.fill?{type:D.ShadingType.CLEAR, color:'auto', fill:o.fill}:undefined,
+      margins:{top:30,bottom:30,left:60,right:60}});
+  const table=b=>{
+    const size=b.small?14:18, al=i=>b.align?.[i];
+    const rows=[new D.TableRow({tableHeader:true, children:b.head.map((h,i)=>cell(h,{bold:true, fill:'EEEEEE', size, align:al(i)}))}),
+      ...b.rows.map(r=>new D.TableRow({children:r.map((c,i)=>cell(c,{size, align:al(i)}))})),
+      ...(b.foot?[new D.TableRow({children:b.foot.map((c,i)=>cell(c,{size, bold:true, align:al(i)}))})]:[])];
+    return new D.Table({rows, width:{size:100, type:D.WidthType.PERCENTAGE}, borders});
+  };
+  const kv=rows=>new D.Table({width:{size:100, type:D.WidthType.PERCENTAGE}, borders,
+    rows:rows.map(([k,v])=>new D.TableRow({children:[cell(k,{bold:true, fill:'F4F4F4'}), cell(v)]}))});
+  const block=b=>{
+    if(b.t==='h2') return [new D.Paragraph({heading:D.HeadingLevel.HEADING_2, children:[run(b.text)], spacing:{before:200, after:80}})];
+    if(b.t==='p') return String(b.text).split('\n').map(x=>para(x));
+    if(b.t==='note') return [new D.Paragraph({children:[run(b.text,{italics:true})], shading:{type:D.ShadingType.CLEAR, color:'auto', fill:'FFF4EA'},
+      border:{left:{style:D.BorderStyle.SINGLE, size:18, color:'E0761A', space:6}}, spacing:{before:80, after:120}})];
+    if(b.t==='foot') return [para(b.text,{run:{size:16, color:'555555'}})];
+    if(b.t==='list') return b.items.map((x,i)=>para(`[${i+1}] ${x}`,{run:{size:18}}));
+    if(b.t==='kv') return [kv(b.rows), para('')];
+    if(b.t==='table') return [table(b), para('')];
+    return [];
+  };
+  const header=()=>new D.Header({children:[new D.Paragraph({alignment:D.AlignmentType.CENTER, children:[run(m.watermark,{bold:true, color:RED, size:28})]})]});
+  const footer=()=>new D.Footer({children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,
+    children:[run(`${m.watermark} · ${m.cover.product} · page `,{size:16, color:'777777'}), new D.TextRun({children:[D.PageNumber.CURRENT], size:16, color:'777777'})]})]});
+  const props=landscape=>({page:{size:{orientation:landscape?D.PageOrientation.LANDSCAPE:D.PageOrientation.PORTRAIT}, margin:{top:1000,bottom:1000,left:900,right:900}}});
+  const c=m.cover;
+  const coverChildren=[
+    new D.Paragraph({children:[run('Environmental Product Declaration',{bold:true, size:52})], spacing:{before:1600, after:120}}),
+    para('as per ISO 14025 and EN 15804+A2',{run:{size:24, color:'555555'}, after:600}),
+    para(c.product,{run:{bold:true, size:36}, after:400}),
+    kv([['Owner of the declaration',c.owner],['Programme operator',c.operator],['PCR',c.pcr],['Declared unit',c.unit],['Type of EPD',c.type],['Issue date',c.issue],['Valid until',c.valid],['Declaration number','— (assigned at registration)'],['Status',c.status]]),
+    new D.Paragraph({alignment:D.AlignmentType.CENTER, spacing:{before:600, after:300}, border:{top:{style:D.BorderStyle.SINGLE,size:18,color:RED,space:4},bottom:{style:D.BorderStyle.SINGLE,size:18,color:RED,space:4},left:{style:D.BorderStyle.SINGLE,size:18,color:RED,space:4},right:{style:D.BorderStyle.SINGLE,size:18,color:RED,space:4}},
+      children:[run(m.watermark,{bold:true, size:44, color:RED})]}),
+    ...block({t:'note', text:m.note}),
+  ];
+  return new D.Document({
+    creator:'LCA Lab', title:`EPD draft – ${c.product}`, description:m.watermark,
+    styles:{default:{document:{run:{font:'Arial', size:20}}}},
+    sections:[
+      {properties:props(false), headers:{default:header()}, footers:{default:footer()}, children:coverChildren},
+      ...m.sections.map((s,i)=>({properties:props(!!s.landscape), headers:{default:header()}, footers:{default:footer()},
+        children:[new D.Paragraph({heading:D.HeadingLevel.HEADING_1, children:[run(`${i+1} ${s.title}`)], spacing:{after:160}}), ...s.blocks.flatMap(block)]})),
+    ]});
+}
+async function epdDownloadDocx(){
+  const btn=Q('#epd-dl-docx'); if(btn) btn.disabled=true;
+  try{
+    const [D, m]=await Promise.all([loadDocx(), epdBuildModel()]);
+    if(!m) return;
+    const blob=await D.Packer.toBlob(epdDocxDocument(D, m));
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=m.fileBase+'.docx';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }catch(e){ toast(e.message,'error'); }
+  finally{ if(btn) btn.disabled=false; }
 }
 
 // ══════════════════════════════════════════════
