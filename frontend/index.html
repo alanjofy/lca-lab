@@ -605,11 +605,13 @@ const PLAUS_RULES = {
   mass:  {label:'Recycled content or mass implausible', short:'Mass / ♻'},
 };
 // GWP-total A1-A3 in kg CO2-eq per kg of product, by material family (keywords on the name, else the category).
-// A name or category that matches several families (composites such as wood-aluminium windows) gets the general limit.
+// A name or category that matches several families (composites such as wood-aluminium windows) gets the general limit;
+// stainless steel is checked before steel (a stainless product in a steel category is stainless steel).
 const GWP_FAMILIES = [
   {key:'mineral wool', min:0.5,  max:3,   re:/mineral\s*-?\s*wool|mineralwolle|stone\s*-?\s*wool|steinwolle|rock\s*-?\s*wool|glass\s*-?\s*wool|glaswolle|mineralfaser|mineral\s+fib(re|er)/i},
   {key:'gypsum',       min:0.05, max:0.6, re:/gyps|gips|plasterboard|plaster\s+board/i},
-  {key:'concrete',     min:0.05, max:0.5, re:/(?<!fib(re|er)\s?)concrete|(?<!faser)beton(?!stahl)/i},
+  {key:'concrete',     min:0.02, max:0.5, re:/(?<!fib(re|er)\s?)concrete|(?<!faser)beton(?!stahl)/i},
+  {key:'stainless steel', min:2, max:8,  re:/edelstahl|stainless|\binox|nirosta/i},
   {key:'steel',        min:0.3,  max:4,   re:/steel|stahl(?!beton)|rebar/i},
   {key:'aluminium',    min:1,    max:25,  re:/alumin|\balu\b/i},
   {key:'glass',        min:0.5,  max:2.5, re:/(?<!fib(re|er)\s?)glass(?!\s*-?\s*(wool|fib))|glas(?!s|wolle|faser|gewebe|vlies|ur)/i},
@@ -629,9 +631,13 @@ function gwpFamily(p){
   const cat = p.category_l2 || p.category_l1 || '';   // l1 is too broad ("Mörtel und Beton")
   if(GWP_SKIP_RE.test(name+' | '+[p.category_l1, p.category_l2].join(' | '))) return 'skip';
   if(GWP_ASSEMBLY_RE.test(name+' | '+cat)) return null;
-  const pick = s => { const f=GWP_FAMILIES.filter(x=>x.re.test(s||'')); return f.length===1 ? f[0] : f.length>1 ? 'mixed' : null; };
+  const pick = s => { let f=GWP_FAMILIES.filter(x=>x.re.test(s||''));
+    if(f.some(x=>x.key==='stainless steel')) f=f.filter(x=>x.key!=='steel');
+    return f.length===1 ? f[0] : f.length>1 ? 'mixed' : null; };
   const byCat = pick(cat), byName = pick(name);
   if(byCat==='mixed' || byName==='mixed') return null;
+  const ss = f => f && (f.key==='steel' || f.key==='stainless steel');
+  if(ss(byCat) && ss(byName)) return byCat.key==='stainless steel' ? byCat : byName;
   if(byCat && byName && byCat!==byName) return null;   // e.g. a steel product in a concrete category
   return byCat || byName;
 }
@@ -643,8 +649,16 @@ function parseDeclaredUnit(s){
   return {qty:Number(m[1]), unit:u};
 }
 const _fx = v => v==null ? '—' : fmt(v);
+// How far x is outside [lo, hi], as a factor (2 = twice the limit, or half of it); Infinity when x is 0 or
+// has the wrong sign for a positive minimum. Used to sort each rule worst first.
+function farOut(x, lo, hi){
+  if(hi!=null && x>hi) return hi>0 ? x/hi : 1+(x-hi);
+  if(lo!=null && x<lo) return lo>0 ? (x>0 ? lo/x : Infinity) : lo<0 ? x/lo : 1+(lo-x);
+  return 0;
+}
 // p: process fields (PLAUS_META), v: {adpe, adpf, gwp, fos, bio, luluc, sm} per declared unit.
-// Returns [{rule, reason, value, expected}] (empty when nothing is implausible or nothing can be checked).
+// Returns [{rule, reason, value, expected, dev, swapped}] (empty when nothing is implausible or nothing can be
+// checked); dev = how far outside the range (factor), swapped = both ADP limits broken.
 function plausFlags(p, v){
   const out = [], mass = Number(p.mass_per_unit)>0 ? Number(p.mass_per_unit) : null;
   if(!v) return out;
@@ -657,7 +671,8 @@ function plausFlags(p, v){
     if((hiE && loF) || (hiE && !elec) || loF) out.push({rule:'adp',
       reason: (hiE && loF ? 'Likely swapped: ' : '') + [hiE?`ADPE ${_fx(e)} kg Sb eq/kg is above 0.01`:'', loF?`ADPF ${_fx(f)} MJ/kg is below 0.1`:''].filter(Boolean).join(', ') + (hiE && loF ? '' : ' (swapped or wrong unit?)'),
       value: `ADPE ${_fx(e)} kg Sb eq/kg · ADPF ${_fx(f)} MJ/kg`,
-      expected: 'ADPE ≤ 0.01 kg Sb eq/kg, ADPF ≥ 0.1 MJ/kg'});
+      expected: 'ADPE ≤ 0.01 kg Sb eq/kg, ADPF ≥ 0.1 MJ/kg',
+      dev: Math.max(hiE ? e/0.01 : 0, loF ? farOut(f, 0.1, null) : 0), swapped: hiE && loF});
   }
   // 2. GWP-total A1-A3 per kg by material family
   if(mass && v.gwp!=null){
@@ -665,7 +680,8 @@ function plausFlags(p, v){
     if(fam!=='skip' && (fam ? (g<fam.min || g>fam.max) : g>GWP_OTHER_MAX)) out.push({rule:'gwp',
       reason: `GWP-total A1-A3 ${_fx(g)} kg CO₂-eq/kg is outside the range for ${fam ? fam.key : 'other products'}`,
       value: `${_fx(g)} kg CO₂-eq/kg`,
-      expected: fam ? `${fam.key}: ${fam.min} to ${fam.max}` : `≤ ${GWP_OTHER_MAX} (no material family)`});
+      expected: fam ? `${fam.key}: ${fam.min} to ${fam.max}` : `≤ ${GWP_OTHER_MAX} (no material family)`,
+      dev: fam ? farOut(g, fam.min, fam.max) : farOut(g, null, GWP_OTHER_MAX)});
   }
   // 3. GWP-total = fossil + biogenic + luluc (EN 15804+A2 EPDs); 5 % of the largest of the three totals
   if(p.en15804_version==='A2' && v.gwp!=null && v.fos!=null && v.bio!=null){
@@ -674,22 +690,22 @@ function plausFlags(p, v){
     if(ref>0 && diff > 0.05*ref) out.push({rule:'split',
       reason: `GWP-total ${_fx(v.gwp)} differs from fossil + biogenic + luluc ${_fx(sum)} by ${(diff/ref*100).toFixed(0)}%`,
       value: `total ${_fx(v.gwp)} · fossil ${_fx(v.fos)} + biogenic ${_fx(v.bio)} + luluc ${v.luluc==null?'—':_fx(v.luluc)} = ${_fx(sum)}`,
-      expected: 'within 5% (per declared unit)'});
+      expected: 'within 5% (per declared unit)', dev: diff/ref/0.05});
   }
   // 4. Recycled content estimate > 150 %, mass per declared unit implausible
   if(mass && v.sm!=null && v.sm/mass*100 > 150) out.push({rule:'mass',
     reason: `Recycled content estimate ${Math.round(v.sm/mass*100)}% (SM ${_fx(v.sm)} kg, mass ${_fx(mass)} kg)`,
-    value: `SM ${_fx(v.sm)} kg / mass ${_fx(mass)} kg = ${Math.round(v.sm/mass*100)}%`, expected: '≤ 150%'});
+    value: `SM ${_fx(v.sm)} kg / mass ${_fx(mass)} kg = ${Math.round(v.sm/mass*100)}%`, expected: '≤ 150%', dev: v.sm/mass*100/150});
   const du = parseDeclaredUnit(p.declared_unit);
   if(mass && du){
     const per = mass/du.qty, name = [p.name_en, p.name_de, p.category_l1, p.category_l2].join(' | ');
-    let bad = '';
-    if(du.unit==='kg' && Math.abs(per-1)>0.05) bad = `${_fx(per)} kg per kg declared`;
-    else if(du.unit==='t' && Math.abs(per-1000)>50) bad = `${_fx(per)} kg per t declared`;
-    else if(du.unit==='m2' && per<0.1 && !THIN_RE.test(name)) bad = `${_fx(per)} kg/m²`;
-    else if(du.unit==='m2' && per>2500) bad = `${_fx(per)} kg/m²`;
-    else if(du.unit==='m3' && (per<5 || per>12000)) bad = `${_fx(per)} kg/m³`;
-    if(bad) out.push({rule:'mass', reason:`Mass per declared unit ${bad} is implausible for "${p.declared_unit}"`,
+    let bad = '', dev = 0;
+    if(du.unit==='kg' && Math.abs(per-1)>0.05){ bad = `${_fx(per)} kg per kg declared`; dev = per>1 ? per : farOut(per, 1, null); }
+    else if(du.unit==='t' && Math.abs(per-1000)>50){ bad = `${_fx(per)} kg per t declared`; dev = per>1000 ? per/1000 : farOut(per, 1000, null); }
+    else if(du.unit==='m2' && per<0.1 && !THIN_RE.test(name)){ bad = `${_fx(per)} kg/m²`; dev = farOut(per, 0.1, null); }
+    else if(du.unit==='m2' && per>2500){ bad = `${_fx(per)} kg/m²`; dev = per/2500; }
+    else if(du.unit==='m3' && (per<5 || per>12000)){ bad = `${_fx(per)} kg/m³`; dev = farOut(per, 5, 12000); }
+    if(bad) out.push({rule:'mass', dev, reason:`Mass per declared unit ${bad} is implausible for "${p.declared_unit}"`,
       value: `${_fx(mass)} kg per ${p.declared_unit}`,
       expected: {kg:'1 kg per kg', t:'1000 kg per t', m2:'0.1 to 2500 kg/m² (thin products excepted)', m3:'5 to 12000 kg/m³'}[du.unit]});
   }
@@ -762,7 +778,9 @@ async function applyPlausSlots(){
 // One row per EPD from process_with_coverage (no impact rows); the rules run here.
 // ══════════════════════════════════════════════
 let _dqRows = null;                 // [{p, flags}] for flagged EPDs, cached for the session
-let _dqRule = '', _dqQ = '', _dqShowExcl = false, _dqLimit = 100;
+let _dqRule = '', _dqQ = '', _dqShowExcl = false, _dqLimit = 100;   // _dqRule: '' | a PLAUS_RULES key | 'swap'
+const dqMatch = (f, rule) => !rule || (rule==='swap' ? !!f.swapped : f.rule===rule);
+const dqDev = (r, rule) => Math.max(0, ...r.flags.filter(f=>dqMatch(f, rule)).map(f=>f.dev||0));
 async function loadDataQuality(){
   setPage('<div class="loading-full"><div class="spin"></div>Checking EPD data…</div>');
   if(!await plausibilitySupported()){
@@ -789,6 +807,7 @@ async function loadDataQuality(){
 function dqRulesHelp(){
   return `<div class="card"><div class="card-title" style="margin-bottom:8px">Rules</div>
     <div style="font-size:12px;color:var(--text2);line-height:1.6">
+      <div style="color:var(--text3);margin-bottom:4px">With one rule selected the list is sorted by how far the value is outside the range, worst first; with "All", by name.</div>
       <div><strong>ADP</strong>: ADPE above 0.01 kg Sb eq per kg of product, or ADPF below 0.1 MJ per kg: swapped or wrong unit; both at once: likely swapped. Electrical and electronic products (precious metals) are flagged only for both; an ADPF of exactly 0 (burden-free by-products such as fly ash) is not flagged.</div>
       <div><strong>GWP per kg</strong>: GWP-total A1-A3 per kg outside the range of the material family, found by keyword in the category and the name: ${GWP_FAMILIES.map(f=>`${f.key} ${f.min} to ${f.max}`).join(', ')}; any other product above ${GWP_OTHER_MAX}. Assemblies, coatings and adhesives (windows, doors, facades, pumps, paints, …) and products matching several families get the general limit; electrical and electronic products are not checked.</div>
       <div><strong>GWP split</strong> (EN 15804+A2 EPDs): GWP-total differs from fossil + biogenic + luluc by more than 5% of the largest of total, fossil and biogenic.</div>
@@ -804,12 +823,15 @@ function setDq(k, v){
 function dqVisible(){
   const q=_dqQ.trim().toLowerCase();
   return _dqRows.filter(r=>(_dqShowExcl || !r.p.excluded)
-    && (!_dqRule || r.flags.some(f=>f.rule===_dqRule))
-    && (!q || `${r.p.name_en||''} ${r.p.name_de||''} ${r.p.manufacturer||''} ${r.p.category_l2||''} ${r.p.uuid}`.toLowerCase().includes(q)));
+    && (!_dqRule || r.flags.some(f=>dqMatch(f, _dqRule)))
+    && (!q || `${r.p.name_en||''} ${r.p.name_de||''} ${r.p.manufacturer||''} ${r.p.category_l2||''} ${r.p.uuid}`.toLowerCase().includes(q)))
+    // one rule: worst first (how far outside the range); all rules: by name
+    .sort((a,b)=>_dqRule ? dqDev(b, _dqRule)-dqDev(a, _dqRule) : 0);
 }
 function renderDataQuality(){
   const base=_dqRows.filter(r=>_dqShowExcl || !r.p.excluded);
   const counts={}; base.forEach(r=>new Set(r.flags.map(f=>f.rule)).forEach(k=>counts[k]=(counts[k]||0)+1));
+  counts.swap=base.filter(r=>r.flags.some(f=>f.swapped)).length;
   const nExcl=_dqRows.filter(r=>r.p.excluded).length;
   const rows=dqVisible(), shown=rows.slice(0,_dqLimit), open=rows.filter(r=>!r.p.excluded).length;
   const chip=(k,label,n)=>`<button class="btn btn-sm ${_dqRule===k?'btn-primary':'btn-ghost'}" onclick="setDq('rule','${k}')">${esc(label)} <span class="num" style="opacity:.8">${fmtN(n)}</span></button>`;
@@ -817,14 +839,14 @@ function renderDataQuality(){
     <div style="font-size:13px;color:var(--text3);margin-bottom:12px">EPDs whose A1-A3 values look implausible: ${fmtN(base.length)} flagged${_dqShowExcl||!nExcl?'':`, not counting ${fmtN(nExcl)} already excluded`}. A flag is a reason to check the EPD, not proof of an error.</div>
     <div class="kpi-grid">${Object.entries(PLAUS_RULES).map(([k,r])=>`<div class="kpi ${_dqRule===k?'blue':'orange'}" style="cursor:pointer" onclick="setDq('rule','${_dqRule===k?'':k}')"><div class="kpi-val">${fmtN(counts[k]||0)}</div><div class="kpi-label">${esc(r.label)}</div><div class="kpi-sub">EPDs</div></div>`).join('')}</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-      ${chip('','All',base.length)}${Object.entries(PLAUS_RULES).map(([k,r])=>chip(k,r.short,counts[k]||0)).join('')}
+      ${chip('','All',base.length)}${Object.entries(PLAUS_RULES).map(([k,r])=>chip(k,r.short,counts[k]||0)).join('')}${chip('swap','Likely swapped',counts.swap)}
       <input class="inp" id="dq-q" style="max-width:240px;margin-left:auto" placeholder="Filter by name, manufacturer, uuid" value="${esc(_dqQ)}" onchange="setDq('q',this.value)">
       <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="dq-excl" ${_dqShowExcl?'checked':''} onchange="setDq('excl',this.checked)"> Show excluded</label>
       <button class="btn btn-ghost btn-sm" id="dq-excl-all" onclick="dqExcludeSql(null)" ${open?'':'disabled'} title="SQL that excludes every EPD in this list">Exclude all shown (${fmtN(open)})</button>
     </div>
     ${rows.length?`<table class="tbl">
       <thead><tr><th>EPD</th><th>Rule</th><th>Values</th><th>Expected</th><th></th></tr></thead>
-      <tbody>${shown.map(r=>{ const fl=r.flags.filter(f=>!_dqRule || f.rule===_dqRule); return `<tr>
+      <tbody>${shown.map(r=>{ const fl=r.flags.filter(f=>dqMatch(f, _dqRule)); return `<tr>
         <td style="max-width:340px"><a href="#" onclick="showProduct('${esc(r.p.uuid)}');return false" style="font-weight:600;color:var(--text)">${pname(r.p)}</a> ${excludedBadge(r.p)}
           <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''} · ${esc(r.p.declared_unit||'—')}${Number(r.p.mass_per_unit)>0?` · ${fmt(Number(r.p.mass_per_unit))} kg`:' · no mass'} · EN 15804+${esc(r.p.en15804_version||'?')}</div></td>
         <td>${fl.map(f=>`<div style="margin-bottom:4px"><span class="badge badge-orange" style="white-space:nowrap" title="${esc(f.reason)}">${esc(PLAUS_RULES[f.rule].short)}</span></div>`).join('')}</td>
