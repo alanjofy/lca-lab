@@ -310,6 +310,52 @@ const SUPA_URL = 'https://asyksyuayiybxjqdplpo.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzeWtzeXVheWl5YnhqcWRwbHBvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDg0MTMsImV4cCI6MjA5NjU4NDQxM30.IX-4SK_Ez4sx7DuIpz230aPFoJYahybGuhtOf_xR0dI';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
+// ── Mass marked unreliable ─────────────────────
+// process.mass_unreliable (supabase/migrations/20261224_mass_unreliable.sql): the stored mass per declared
+// unit is known to be wrong. Every read of process / process_with_coverage passes through the wrapper below:
+// a flagged row comes back with mass_per_unit = null, mass_unreliable = true and the stored value in
+// mass_per_unit_stored. So the BOM kg conversion, the recycled content estimate, GWP per kg and the
+// mass-based plausibility rules treat the mass as missing without each caller knowing about the flag.
+// The flagged EPDs (a short list) are read once per session; before the migration the list is empty.
+const MASS_FLAG_MIGRATION = 'supabase/migrations/20261224_mass_unreliable.sql';
+const _sbFrom = sb.from.bind(sb);
+let _massFlags = null;   // Promise → Map uuid → stored mass_per_unit
+function massFlagQuery(){ return _sbFrom('process').select('uuid,mass_per_unit').eq('mass_unreliable', true).limit(5000); }
+function loadMassFlags(){
+  return _massFlags ||= Promise.resolve(massFlagQuery()).then(({data, error})=>{
+    if(error){ if(!['42703','PGRST204'].includes(error.code)) _massFlags = null; return new Map(); }   // column missing: nothing flagged
+    return new Map((data||[]).map(r=>[r.uuid, r.mass_per_unit]));
+  }, ()=>{ _massFlags = null; return new Map(); });
+}
+function applyMassFlags(rows, flags){
+  for(const r of rows){
+    if(!r || typeof r!=='object' || 'mass_per_unit_stored' in r) continue;
+    if(!(r.mass_unreliable===true || flags.has(r.uuid))) continue;
+    r.mass_unreliable = true;
+    r.mass_per_unit_stored = 'mass_per_unit' in r ? r.mass_per_unit : (flags.get(r.uuid) ?? null);
+    if('mass_per_unit' in r) r.mass_per_unit = null;
+  }
+  return rows;
+}
+sb.from = table => {
+  const q = _sbFrom(table);
+  if(table!=='process' && table!=='process_with_coverage') return q;
+  const select = q.select;
+  q.select = function(...args){
+    const b = select.apply(this, args), then = b.then;   // filters, order, range… return the same builder
+    b.then = function(res, rej){
+      const flags = loadMassFlags();   // in parallel; only waited for when rows came back (not for counts)
+      return then.call(this, r=>r).then(r=>{
+        const d = r?.data;
+        if(!d || typeof d!=='object' || (Array.isArray(d) && !d.length)) return r;
+        return flags.then(f=>{ applyMassFlags(Array.isArray(d) ? d : [d], f); return r; });
+      }).then(res, rej);
+    };
+    return b;
+  };
+  return q;
+};
+
 // ══════════════════════════════════════════════
 // STATE
 // ══════════════════════════════════════════════
@@ -435,6 +481,8 @@ async function withExclCols(cols){ return cols + (await exclusionSupported() ? '
 // Hide excluded EPDs unless "Show excluded" is ticked. Synchronous on purpose: a query builder is
 // thenable, so returning it from an async function would run it. Pass `await exclusionSupported()`.
 const hideExcluded = (query, supported) => (supported && !_showExcluded) ? query.eq('excluded', false) : query;
+// "⚖ Mass unreliable", the stored value in the tooltip
+const massBadge = p => p?.mass_unreliable ? `<span class="badge badge-orange" style="white-space:nowrap;cursor:help" title="${esc(`Stored mass per declared unit: ${p.mass_per_unit_stored==null ? '—' : fmt(Number(p.mass_per_unit_stored))+' kg'}. Marked unreliable, so it is not used: no kg conversion in the BOM, no recycled content estimate, no GWP per kg.`)}">⚖ Mass unreliable</span>` : '';
 const excludedBadge = p => p?.excluded ? `<span class="badge badge-red" title="${esc(p.exclusion_reason||'Excluded because of errors in the source data')}">Excluded</span>` : '';
 const showExcludedToggle = onchange => `<label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="show-excluded" ${_showExcluded?'checked':''} onchange="_showExcluded=this.checked;${onchange}"> Show excluded</label>`;
 
@@ -447,6 +495,7 @@ const COV_VIEW = 'process_with_coverage';
 const COV_COLS = 'sm_a1a3,gwp_a1a3,gwp_from_a1,recycled_pct,gwp_per_kg,core_a2_complete,has_c_d,has_gwp_ghg';
 const CORE_A2 = ['GWP-total','GWP-fossil','GWP-biogenic','GWP-luluc','ODP','AP','EP-freshwater','EP-marine','EP-terrestrial','POCP','ADPE','ADPF','WDP'];
 const RC_TITLE = "Estimated from the EPD's secondary material input. Not a certified recycled content claim (ISO 14021).";
+const RC_MAX = 150;   // SM / mass above this: the estimate is meaningless, shown as "n/a" (null in the view after 20261224)
 const _cov = {};   // uuid → {sm, mass, recycled, gwp, gwpKg, gwpA1, core, cd, ghg}
 let _covProbe = null, _covCounts = null;
 function coverageSupported(){
@@ -458,8 +507,10 @@ function coverageSupported(){
 }
 // A process_with_coverage row → cache entry
 function covFromRow(p){
-  const mass=Number(p.mass_per_unit)>0 ? Number(p.mass_per_unit) : null;
-  return {sm:p.sm_a1a3??null, mass, recycled:p.recycled_pct??null, gwp:p.gwp_a1a3??null, gwpKg:p.gwp_per_kg??null,
+  const mass=Number(p.mass_per_unit)>0 ? Number(p.mass_per_unit) : null;   // null when marked unreliable
+  const rcRaw=p.sm_a1a3!=null && mass ? p.sm_a1a3/mass*100 : null, rcNA=rcRaw!=null && rcRaw>RC_MAX;
+  return {sm:p.sm_a1a3??null, mass, recycled: mass && !rcNA ? p.recycled_pct??null : null, rcNA, rcRaw,
+    gwp:p.gwp_a1a3??null, gwpKg: mass ? p.gwp_per_kg??null : null,
     gwpA1:!!p.gwp_from_a1, core:!!p.core_a2_complete, cd:!!p.has_c_d, ghg:!!p.has_gwp_ghg};
 }
 // Rows read from the view already carry the figures
@@ -474,7 +525,8 @@ function covCompute(rows, mass){
   const core=CORE_A2.every(c=>rows.some(x=>x.canonical_code===c && inA13(x) && x.code_match!=='a1_legacy'));
   const g=rows.filter(x=>x.canonical_code==='GWP-total' && x.value!=null), mods=new Set(g.map(x=>x.module));
   const m=Number(mass)>0 ? Number(mass) : null;
-  return {sm, mass:m, recycled: sm!=null && m ? sm/m*100 : null, gwp, gwpKg: gwp!=null && m ? gwp/m : null,
+  const rcRaw=sm!=null && m ? sm/m*100 : null, rcNA=rcRaw!=null && rcRaw>RC_MAX;
+  return {sm, mass:m, recycled: rcNA ? null : rcRaw, rcNA, rcRaw, gwp, gwpKg: gwp!=null && m ? gwp/m : null,
     gwpA1: g.some(x=>inA13(x) && x.code_match==='a1_legacy'),
     core, cd:['C1','C2','C3','C4','D'].every(x=>mods.has(x)),
     ghg: rows.some(x=>x.canonical_code==='GWP-GHG' && ['A1-A3','A1'].includes(x.module) && x.value!=null)};
@@ -521,6 +573,7 @@ async function fetchAllRows(make){
 const fmtPct = v => v>=10 ? Math.round(v)+'%' : (Math.round(v*10)/10)+'%';
 // "♻ 75%" (or "♻ ≥100% · estimate (from SM)"); nothing without SM or mass
 function recycledBadge(c, detail=false){
+  if(c?.rcNA) return `<span class="badge badge-gray" style="white-space:nowrap;cursor:help" title="${esc(`SM ${fmt(c.sm)} kg is ${Math.round(c.rcRaw)}% of the mass per declared unit (${fmt(c.mass)} kg). Above ${RC_MAX}% the estimate is meaningless: the SM or the mass is probably declared for a different unit, so no recycled content is shown.`)}">♻ n/a</span>`;
   if(!c || c.recycled==null) return '';
   const over=c.recycled>100;
   const title=`${RC_TITLE}${over?' SM is larger than the mass per declared unit, so the estimate is capped.':''} SM ${fmt(c.sm)} kg / mass ${fmt(c.mass)} kg per declared unit.`;
@@ -623,8 +676,24 @@ const GWP_ASSEMBLY_RE = /window|fenster|door|tür|\btor(e)?\b|gate|facade|fassad
 // Electrical and electronic products: GWP per kg of 100 or more is normal (LEDs, circuit boards), not range-checked
 const GWP_SKIP_RE = /\bled\b|leucht|\blumin|lighting|beleuchtung|\blamp|\belektro(?!stahl)|\belectr(?!ic\s*arc)|detector|melder|sensor|converter|\bdriver|access\s*control|zutritt|batter|photovolt|inverter|wechselrichter/i;
 // Mass per declared unit: thin products (films, membranes, coatings…) may weigh less than 0.1 kg/m².
+// Heavy products (concrete, masonry, natural stone, screeds, floor / ceiling slabs) may weigh up to MASS_M2_HEAVY kg/m², all others MASS_M2_MAX.
+const MASS_M2_MAX = 500, MASS_M2_HEAVY = 1500;
+const MASS_HEAVY_RE = /concrete|beton|mauer|masonry|brick|ziegel|klinker|kalksand|calcium\s*silicate|natur(al)?\s*stone|naturstein|naturwerkstein|\bstone\s*slab|pflaster|paving|\bblocks?\b|estrich|screed|steine\b|decke|\bslabs?\b/i;
+// Doors, gates and revolving doors are whole units declared per m² of opening: the mass / recycled content rule is skipped
+const MASS_SKIP_RE = /\bdoors?\b|(?<!na)tür|\btor(e)?\b|\bgates?\b(?!\s*valve)|karussell|revolving/i;
+// … but not door hardware (closers, handles, hinges, locks, frames, profiles, drives, seals): those are checked
+const MASS_SKIP_NOT_RE = /closer|schlie(ß|ss)er|handle|griff|hinge|scharnier|door\s*frames?|frames?\s+for|zargen|seal|dichtung|dichtprofil|lock|schl(o|ö)ss|beschl|hardware|fitting|profile|\bdrives?\b|antrieb|finger|\brail\b|channel|spring|valve|interlock/i;
 const THIN_RE = /foil|film|folie|membran|bahn|vlies|fleece|textil|fabric|gewebe|coating|beschicht|paint|farbe|lack|lasur|primer|grundier|tape|band|klebe|adhesive|sealant|dicht|wallpaper|tapete|spachtel|filler|putz|plaster|render|mortar|mörtel|kleber|glue|sheet|blech|screen|gitter|mesh|netz|label|veneer|furnier/i;
 
+// Doors and gates: by name, or by an l2 category of doors / gates only (l1 "Doors, windows, …" and l2 "Windows and
+// doors" would skip windows too); a window whose name only mentions doors through the manufacturer
+// ("TMP Fenster+Türen GmbH - plastic windows") and door hardware are still checked
+function massRuleSkipped(p){
+  const name = [p.name_en, p.name_de].join(' | '), l2 = p.category_l2 || '';
+  const isWindow = /\bwindows?\b|fenster/i.test(name) && !/\bdoors?\b/i.test(name);
+  return ((MASS_SKIP_RE.test(name) && !isWindow) || (MASS_SKIP_RE.test(l2) && !/window|fenster/i.test(l2)))
+    && !MASS_SKIP_NOT_RE.test(name+' | '+l2);
+}
 // → family, null (general limit) or 'skip' (electrical / electronic, not checked)
 function gwpFamily(p){
   const name = [p.name_en, p.name_de].filter(Boolean).join(' | ');
@@ -692,22 +761,25 @@ function plausFlags(p, v){
       value: `total ${_fx(v.gwp)} · fossil ${_fx(v.fos)} + biogenic ${_fx(v.bio)} + luluc ${v.luluc==null?'—':_fx(v.luluc)} = ${_fx(sum)}`,
       expected: 'within 5% (per declared unit)', dev: diff/ref/0.05});
   }
-  // 4. Recycled content estimate > 150 %, mass per declared unit implausible
-  if(mass && v.sm!=null && v.sm/mass*100 > 150) out.push({rule:'mass',
+  // 4. Recycled content estimate > 150 %, mass per declared unit implausible (not for doors and gates)
+  const massSkip = massRuleSkipped(p);
+  if(mass && !massSkip && v.sm!=null && v.sm/mass*100 > RC_MAX) out.push({rule:'mass',
     reason: `Recycled content estimate ${Math.round(v.sm/mass*100)}% (SM ${_fx(v.sm)} kg, mass ${_fx(mass)} kg)`,
-    value: `SM ${_fx(v.sm)} kg / mass ${_fx(mass)} kg = ${Math.round(v.sm/mass*100)}%`, expected: '≤ 150%', dev: v.sm/mass*100/150});
+    value: `SM ${_fx(v.sm)} kg / mass ${_fx(mass)} kg = ${Math.round(v.sm/mass*100)}%`, expected: `≤ ${RC_MAX}%`, dev: v.sm/mass*100/RC_MAX});
   const du = parseDeclaredUnit(p.declared_unit);
-  if(mass && du){
+  if(mass && du && !massSkip){
     const per = mass/du.qty, name = [p.name_en, p.name_de, p.category_l1, p.category_l2].join(' | ');
+    const m2max = MASS_HEAVY_RE.test(name) ? MASS_M2_HEAVY : MASS_M2_MAX;
     let bad = '', dev = 0;
     if(du.unit==='kg' && Math.abs(per-1)>0.05){ bad = `${_fx(per)} kg per kg declared`; dev = per>1 ? per : farOut(per, 1, null); }
     else if(du.unit==='t' && Math.abs(per-1000)>50){ bad = `${_fx(per)} kg per t declared`; dev = per>1000 ? per/1000 : farOut(per, 1000, null); }
     else if(du.unit==='m2' && per<0.1 && !THIN_RE.test(name)){ bad = `${_fx(per)} kg/m²`; dev = farOut(per, 0.1, null); }
-    else if(du.unit==='m2' && per>2500){ bad = `${_fx(per)} kg/m²`; dev = per/2500; }
+    else if(du.unit==='m2' && per>m2max){ bad = `${_fx(per)} kg/m²`; dev = per/m2max; }
     else if(du.unit==='m3' && (per<5 || per>12000)){ bad = `${_fx(per)} kg/m³`; dev = farOut(per, 5, 12000); }
     if(bad) out.push({rule:'mass', dev, reason:`Mass per declared unit ${bad} is implausible for "${p.declared_unit}"`,
       value: `${_fx(mass)} kg per ${p.declared_unit}`,
-      expected: {kg:'1 kg per kg', t:'1000 kg per t', m2:'0.1 to 2500 kg/m² (thin products excepted)', m3:'5 to 12000 kg/m³'}[du.unit]});
+      expected: {kg:'1 kg per kg', t:'1000 kg per t', m3:'5 to 12000 kg/m³',
+        m2:`0.1 to ${m2max} kg/m²${m2max===MASS_M2_HEAVY?' (concrete, masonry, screed)':''} (thin products excepted)`}[du.unit]});
   }
   return out;
 }
@@ -811,8 +883,8 @@ function dqRulesHelp(){
       <div><strong>ADP</strong>: ADPE above 0.01 kg Sb eq per kg of product, or ADPF below 0.1 MJ per kg: swapped or wrong unit; both at once: likely swapped. Electrical and electronic products (precious metals) are flagged only for both; an ADPF of exactly 0 (burden-free by-products such as fly ash) is not flagged.</div>
       <div><strong>GWP per kg</strong>: GWP-total A1-A3 per kg outside the range of the material family, found by keyword in the category and the name: ${GWP_FAMILIES.map(f=>`${f.key} ${f.min} to ${f.max}`).join(', ')}; any other product above ${GWP_OTHER_MAX}. Assemblies, coatings and adhesives (windows, doors, facades, pumps, paints, …) and products matching several families get the general limit; electrical and electronic products are not checked.</div>
       <div><strong>GWP split</strong> (EN 15804+A2 EPDs): GWP-total differs from fossil + biogenic + luluc by more than 5% of the largest of total, fossil and biogenic.</div>
-      <div><strong>Mass / ♻</strong>: recycled content estimate (SM / mass) above 150%, or mass per declared unit implausible: not 1 kg per kg (±5%) or 1000 kg per t, below 0.1 kg/m² (films, membranes, coatings and other thin products excepted) or above 2500 kg/m², below 5 or above 12000 kg/m³.</div>
-      <div style="color:var(--text3);margin-top:4px">Values are A1-A3 per declared unit divided by the mass per declared unit; EPDs without a mass are only checked for the GWP split.</div>
+      <div><strong>Mass / ♻</strong>: recycled content estimate (SM / mass) above ${RC_MAX}%, or mass per declared unit implausible: not 1 kg per kg (±5%) or 1000 kg per t, below 0.1 kg/m² (films, membranes, coatings and other thin products excepted) or above ${fmtN(MASS_M2_MAX)} kg/m² (${fmtN(MASS_M2_HEAVY)} kg/m² for concrete, masonry and screeds), below 5 or above 12000 kg/m³. Doors, gates and revolving doors are not checked (whole units declared per m² of opening).</div>
+      <div style="color:var(--text3);margin-top:4px">Values are A1-A3 per declared unit divided by the mass per declared unit; EPDs without a mass, or with a mass marked unreliable, are only checked for the GWP split.</div>
     </div></div>`;
 }
 function setDq(k, v){
@@ -847,13 +919,14 @@ function renderDataQuality(){
     ${rows.length?`<table class="tbl">
       <thead><tr><th>EPD</th><th>Rule</th><th>Values</th><th>Expected</th><th></th></tr></thead>
       <tbody>${shown.map(r=>{ const fl=r.flags.filter(f=>dqMatch(f, _dqRule)); return `<tr>
-        <td style="max-width:340px"><a href="#" onclick="showProduct('${esc(r.p.uuid)}');return false" style="font-weight:600;color:var(--text)">${pname(r.p)}</a> ${excludedBadge(r.p)}
-          <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''} · ${esc(r.p.declared_unit||'—')}${Number(r.p.mass_per_unit)>0?` · ${fmt(Number(r.p.mass_per_unit))} kg`:' · no mass'} · EN 15804+${esc(r.p.en15804_version||'?')}</div></td>
+        <td style="max-width:340px"><a href="#" onclick="showProduct('${esc(r.p.uuid)}');return false" style="font-weight:600;color:var(--text)">${pname(r.p)}</a> ${excludedBadge(r.p)}${massBadge(r.p)}
+          <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''} · ${esc(r.p.declared_unit||'—')}${Number(r.p.mass_per_unit)>0?` · ${fmt(Number(r.p.mass_per_unit))} kg`:r.p.mass_unreliable?'':' · no mass'} · EN 15804+${esc(r.p.en15804_version||'?')}</div></td>
         <td>${fl.map(f=>`<div style="margin-bottom:4px"><span class="badge badge-orange" style="white-space:nowrap" title="${esc(f.reason)}">${esc(PLAUS_RULES[f.rule].short)}</span></div>`).join('')}</td>
         <td style="font-size:11px">${fl.map(f=>`<div style="margin-bottom:4px" class="num" title="${esc(f.reason)}">${esc(f.value)}</div>`).join('')}</td>
         <td style="font-size:11px;color:var(--text3)">${fl.map(f=>`<div style="margin-bottom:4px">${esc(f.expected)}</div>`).join('')}</td>
         <td style="white-space:nowrap"><a href="${esc(obdDatasetUrl(r.p.uuid))}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs">↗ ÖKOBAUDAT</a>
-          ${r.p.excluded?'':`<button class="btn btn-ghost btn-xs" onclick="dqExcludeSql('${esc(r.p.uuid)}')">Exclude</button>`}</td>
+          ${r.p.excluded?'':`<button class="btn btn-ghost btn-xs" onclick="dqExcludeSql('${esc(r.p.uuid)}')">Exclude</button>`}
+          ${Number(r.p.mass_per_unit)>0?`<button class="btn btn-ghost btn-xs" onclick="dqMassSql('${esc(r.p.uuid)}')" title="SQL that marks the mass per declared unit as unreliable: the EPD stays in search, but its mass is not used">Mark mass unreliable</button>`:''}</td>
       </tr>`; }).join('')}</tbody></table>
       ${rows.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="setDq('more',200)">Show more (${fmtN(rows.length-shown.length)} left)</button></div>`:''}`
     :`<div class="empty"><div class="empty-title">No flagged EPDs</div><div class="empty-sub">Nothing matches these filters.</div></div>`}
@@ -862,17 +935,32 @@ function renderDataQuality(){
 }
 // The site can't write to process: build the SQL for the Supabase SQL editor (uuid = one EPD, null = all shown)
 const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
+const dqSqlName = r => String(r.p.name_en||r.p.name_de||'').replace(/[\r\n]+/g,' ').slice(0,80);
 function dqExcludeSql(uuid){
   const list=(uuid ? _dqRows.filter(r=>r.p.uuid===uuid) : dqVisible()).filter(r=>!r.p.excluded);
   if(!list.length) return;
   const sql=`-- Exclude ${list.length} EPD${list.length===1?'':'s'} (Data quality check, ${new Date().toISOString().slice(0,10)})\n` + list.map(r=>
-    `update public.process set excluded = true, exclusion_reason = ${sqlStr('Implausible data: '+r.flags.map(f=>f.reason).join('; '))}\n  where uuid::text = ${sqlStr(r.p.uuid)};   -- ${String(r.p.name_en||r.p.name_de||'').replace(/[\r\n]+/g,' ').slice(0,80)}`).join('\n');
+    `update public.process set excluded = true, exclusion_reason = ${sqlStr('Implausible data: '+r.flags.map(f=>f.reason).join('; '))}\n  where uuid::text = ${sqlStr(r.p.uuid)};   -- ${dqSqlName(r)}`).join('\n');
+  dqSqlModal(`Exclude ${list.length===1?esc(list[0].p.name_en||list[0].p.name_de||'EPD'):list.length+' EPDs'}`,
+    `The website can't change EPD records. Copy this SQL and run it in the Supabase SQL editor: the EPD${list.length===1?' is':'s are'} then hidden from search and the EPD picker, and the reason is shown on the product page.`, sql, list.length);
+}
+// Mark the mass per declared unit as unreliable (process.mass_unreliable): the EPD stays usable, its mass is ignored
+function dqMassSql(uuid){
+  const r=_dqRows.find(x=>x.p.uuid===uuid);
+  if(!r || !(Number(r.p.mass_per_unit)>0)) return;
+  const sql=`-- Mark the mass per declared unit as unreliable (Data quality check, ${new Date().toISOString().slice(0,10)})\n`
+    + `-- needs ${MASS_FLAG_MIGRATION}; stored mass ${r.p.mass_per_unit} kg per ${r.p.declared_unit||'declared unit'}\n`
+    + `update public.process set mass_unreliable = true\n  where uuid::text = ${sqlStr(r.p.uuid)};   -- ${dqSqlName(r)}`;
+  dqSqlModal(`Mark mass unreliable: ${esc(r.p.name_en||r.p.name_de||'EPD')}`,
+    `The website can't change EPD records. Copy this SQL and run it in the Supabase SQL editor: the EPD stays in search and the EPD picker, but its mass (${esc(fmt(Number(r.p.mass_per_unit)))} kg per ${esc(r.p.declared_unit||'declared unit')}) is then treated as missing: no kg conversion in the BOM, no recycled content estimate, no GWP per kg. The reimport script never clears the flag.`, sql, 1);
+}
+function dqSqlModal(title, text, sql, n){
   Q('#dq-modal')?.remove();
   document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="dq-modal" onclick="if(event.target===this)this.remove()">
     <div class="modal" style="width:760px" role="dialog" aria-modal="true" aria-labelledby="dq-modal-title">
-      <div class="modal-title" id="dq-modal-title">Exclude ${list.length===1?esc(list[0].p.name_en||list[0].p.name_de||'EPD'):list.length+' EPDs'}</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">The website can't change EPD records. Copy this SQL and run it in the Supabase SQL editor: the EPD${list.length===1?' is':'s are'} then hidden from search and the EPD picker, and the reason is shown on the product page.</div>
-      <textarea class="inp" id="dq-sql" readonly rows="${Math.min(14, 2+list.length*2)}" style="width:100%;font-family:var(--mono);font-size:11px;white-space:pre">${esc(sql)}</textarea>
+      <div class="modal-title" id="dq-modal-title">${title}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${text}</div>
+      <textarea class="inp" id="dq-sql" readonly rows="${Math.min(14, 3+n*2)}" style="width:100%;font-family:var(--mono);font-size:11px;white-space:pre">${esc(sql)}</textarea>
       <div class="modal-footer"><button class="btn btn-ghost" onclick="Q('#dq-modal').remove()">Close</button><button class="btn btn-primary" onclick="dqCopySql()">Copy SQL</button></div>
     </div></div>`);
 }
@@ -981,7 +1069,7 @@ async function loadDashboard(){
             <div class="prod-card" onclick="showProduct('${p.uuid}')">
               <div style="display:flex;justify-content:space-between;align-items:flex-start">
                 <span class="badge badge-blue">${esc(p.category_l2||'EPD')}</span>
-                <span style="display:flex;gap:4px">${noDataSlot(p.uuid)}${validityBadge(p)}${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:''}</span>
+                <span style="display:flex;gap:4px">${noDataSlot(p.uuid)}${validityBadge(p)}${p.mass_per_unit>0?`<span class="badge badge-teal">⚖ ${p.mass_per_unit} kg</span>`:massBadge(p)}</span>
               </div>
               <div class="prod-name">${pname(p)}</div>
               <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1126,7 +1214,7 @@ async function loadProducts(q='', cat='', offset=0){
             <td style="color:var(--text2);font-size:11px">${esc(operatorName(p.publisher)||'—')}</td>
             <td>${p.category_l2?`<span class="badge badge-gray">${esc(p.category_l2)}</span>`:'-'}</td>
             <td><span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${esc(p.declared_unit||'—')}</span></td>
-            <td>${p.mass_per_unit>0?`<span class="badge badge-teal">${p.mass_per_unit} kg</span>`:'-'}</td>
+            <td>${p.mass_per_unit>0?`<span class="badge badge-teal">${p.mass_per_unit} kg</span>`:massBadge(p)||'-'}</td>
             <td>${covSlot(p.uuid,'rc')}</td>
             <td>${covSlot(p.uuid,'gwpkg')}</td>
             <td onclick="event.stopPropagation()" style="display:flex;gap:4px">
@@ -1258,7 +1346,7 @@ async function showProduct(uuid){
               ${contact.telephone?`<span style="font-size:11px;color:var(--text2)">☎ ${esc(contact.telephone)}</span>`:''}
               ${contact.website?`<a href="${esc(contact.website.startsWith('http')?contact.website:'https://'+contact.website)}" target="_blank" style="font-size:11px;color:var(--blue)">🌐 Website</a>`:''}
             </div>`:''}
-            ${p.mass_per_unit>0?`<div style="margin-top:8px"><span class="badge badge-teal">⚖ ${p.mass_per_unit} kg/unit (from flow data)</span></div>`:''}
+            ${p.mass_per_unit>0?`<div style="margin-top:8px"><span class="badge badge-teal">⚖ ${p.mass_per_unit} kg/unit (from flow data)</span></div>`:p.mass_unreliable?`<div style="margin-top:8px">${massBadge(p)}</div>`:''}
             <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="prod-cov">${covSlot(p.uuid,'product')}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
@@ -2144,7 +2232,7 @@ function convertLine(line, prod){
     if(mpu>0) return {ok:true, count:q*lu.f/mpu, how:'mass', mpu};
     // mass_per_unit null or 0: never turn this into a quantity of 0
     const unitOnly = String(prod.declared_unit).trim().replace(/^[\d.,]+\s*/,'') || prod.declared_unit;
-    return {ok:false, noMass:true, reason:`No mass in EPD - enter the quantity in ${unitOnly}`};
+    return {ok:false, noMass:true, reason: prod.mass_unreliable ? `Mass in EPD marked unreliable - enter the quantity in ${unitOnly}` : `No mass in EPD - enter the quantity in ${unitOnly}`};
   }
   return {ok:false, reason:`Can't convert ${line.unit} to ${prod.declared_unit}`+(d.dim==='mass'?` (needs the mass per ${line.unit})`:'')};
 }
@@ -2260,7 +2348,7 @@ function bomEpdCell(l,i){
   return `<div style="display:flex;align-items:center;gap:6px">
       <span style="font-weight:600;font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pname(p)}">${pname(p)}</span>${noDataSlot(p.uuid)}${excludedBadge(p)}${validityBadge(p)}${a1Badge(p)}
     </div>
-    <div style="font-size:10px;color:var(--text3)"><span style="font-family:var(--mono)">${esc(p.declared_unit||'—')}</span>${p.mass_per_unit>0?` · ${esc(String(p.mass_per_unit))} kg/unit`:''} · <a style="cursor:pointer" onclick="showEpdPicker(${i})">Change</a></div>`;
+    <div style="font-size:10px;color:var(--text3)"><span style="font-family:var(--mono)">${esc(p.declared_unit||'—')}</span>${p.mass_per_unit>0?` · ${esc(String(p.mass_per_unit))} kg/unit`:p.mass_unreliable?` ${massBadge(p)}`:''} · <a style="cursor:pointer" onclick="showEpdPicker(${i})">Change</a></div>`;
 }
 function bomConvCell(l){
   const p=_proj.products[l.process_uuid];
@@ -2489,7 +2577,7 @@ async function runEpdSearch(){
       <tbody>${res.rows.map((r,ri)=>`<tr>
         <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}${plausSlot(r.p.uuid)}${covSlotHtml(_cov[r.p.uuid],'cmpl')}</div>
           <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''}</div></td>
-        <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:''}</td>
+        <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:r.p.mass_unreliable?`<div>${massBadge(r.p)}</div>`:''}</td>
         <td>${covSlotHtml(_cov[r.p.uuid],'rc')}</td>
         <td>${covSlotHtml(_cov[r.p.uuid],'gwpkg')}</td>
         <td>${r.conv.ok?`<span class="badge badge-green">${fmt(r.conv.count)} ×</span>`:`<span class="badge badge-red" title="${esc(r.conv.reason)}">Can't convert</span>`}</td>

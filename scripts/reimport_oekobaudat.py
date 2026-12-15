@@ -17,6 +17,12 @@ a DRY RUN unless --apply is given.
     registration_no  text     EPD registration number
                   A column is only sent when a non-empty value was found AND it
                   differs from what is stored (PATCH, never blanks anything).
+                  Columns set by hand are never sent by any mode (PROTECTED_COLUMNS:
+                  mass_unreliable, excluded, exclusion_reason). For a product with
+                  mass_unreliable = true (20261224_mass_unreliable.sql) a changed
+                  mass_per_unit is still written, the flag stays set and the product
+                  is listed in the summary, to clear the flag by hand if the new
+                  value is right.
 
 --import-impacts  For existing products that have NO rows in public.impact:
                   parses the dataset's LCIA results and LCI exchanges
@@ -285,6 +291,9 @@ FP = "{%s}" % NS["fp"]
 UG = "{%s}" % NS["ug"]
 MM = "{%s}" % NS["mm"]
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+
+# Set by hand in the SQL editor (Data quality page); no mode ever writes them, so a reimport never clears them
+PROTECTED_COLUMNS = ("mass_unreliable", "excluded", "exclusion_reason")
 
 FIELDS = ["declared_unit", "mass_per_unit", "valid_until", "en15804_version",
           "epd_type", "publisher", "registration_no"]
@@ -1051,6 +1060,13 @@ class Supabase:
                 return rows
             offset += page
 
+    def read_mass_unreliable(self):
+        """uuids with process.mass_unreliable = true; empty set before 20261224_mass_unreliable.sql."""
+        r = self._req("GET", "process", params={"select": "uuid", "mass_unreliable": "is.true", "limit": 10000})
+        if r.status_code != 200:
+            return set()
+        return {x["uuid"] for x in r.json()}
+
     def read_all(self, table, columns, order):
         """All rows of a table (paged GETs of 1000). Returns None if the table is missing."""
         rows, offset, page = [], 0, 1000
@@ -1078,6 +1094,8 @@ class Supabase:
         return int(rng.rsplit("/", 1)[-1] or 0)
 
     def insert(self, table, rows, on_conflict=None, ignore_duplicates=False):
+        if table == "process" and any(set(r) & set(PROTECTED_COLUMNS) for r in rows):
+            raise RuntimeError("refusing to write hand-set columns %s" % ", ".join(PROTECTED_COLUMNS))
         """POST rows (all with the same keys). Returns the number of rows inserted."""
         params = {"on_conflict": on_conflict} if on_conflict else None
         prefer = ["return=representation"]
@@ -1100,6 +1118,9 @@ class Supabase:
         return "WARNING: could not refresh process_coverage_mv: HTTP %s %s" % (r.status_code, r.text[:200])
 
     def patch(self, uuids, payload):
+        bad = set(payload) & set(PROTECTED_COLUMNS)
+        if bad:
+            raise RuntimeError("refusing to write hand-set column(s) %s" % ", ".join(sorted(bad)))
         uu = ",".join('"%s"' % u for u in uuids)
         r = self._req("PATCH", "process", params={"uuid": "in.(%s)" % uu},
                       json=payload, headers={"Prefer": "return=minimal",
@@ -1360,6 +1381,7 @@ def run_metadata(ctx, rows):
     args, client, units, sb = ctx["args"], ctx["client"], ctx["units"], ctx["sb"]
     found, changes, misc, stats = Counter(), Counter(), Counter(), Counter()
     missing, pending = [], {}
+    unreliable, unreliable_changed = sb.read_mass_unreliable(), []
     log("\n### METADATA: %d Supabase rows to check" % len(rows))
     for i, row in enumerate(rows, 1):
         u = row["uuid"]
@@ -1387,9 +1409,11 @@ def run_metadata(ctx, rows):
                                              re.sub(r" '.*'", "", meta["mass_note"]))] += 1
         for f in fields:
             found[f] += 1
-        payload = {f: v for f, v in fields.items() if differs(f, v, row.get(f))}
+        payload = {f: v for f, v in fields.items() if differs(f, v, row.get(f)) and f not in PROTECTED_COLUMNS}
         for f in payload:
             changes[f] += 1
+        if u in unreliable and "mass_per_unit" in payload:
+            unreliable_changed.append("%s (%s -> %s kg)" % (u, row.get("mass_per_unit"), payload["mass_per_unit"]))
         if not args.quiet:
             log("[%d/%d] %s  v%s (%s)" % (i, len(rows), u, meta.get("dataset_version"), fetched))
             for f in FIELDS:
@@ -1417,6 +1441,11 @@ def run_metadata(ctx, rows):
         stats["rows_written"], stats["patch_requests"], "" if args.apply else ", not sent"))
     out.append("  Supabase rows not in OEKOBAUDAT: %d%s" % (
         len(missing), (" " + ", ".join(missing[:20])) if missing else ""))
+    out.append("  mass marked unreliable: %d products (flag never changed by this script)" % len(unreliable))
+    if unreliable_changed:
+        out.append("  ... of these, mass_per_unit %s for %d - check the new value and clear the flag by hand:"
+                   % ("updated" if args.apply else "would change", len(unreliable_changed)))
+        out += ["     " + x for x in unreliable_changed]
     out += ["  %-45s %d" % (k, v) for k, v in sorted(misc.items())]
     return out
 
