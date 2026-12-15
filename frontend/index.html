@@ -268,6 +268,7 @@ tr.bom-flash td{background:rgba(249,115,22,.18);transition:background .3s}
       <div class="nav-item" onclick="nav('products')" id="nav-products"><span class="ni">◈</span> EPD database</div>
       <div class="nav-item" onclick="nav('contacts')" id="nav-contacts"><span class="ni">◎</span> Manufacturers</div>
       <div class="nav-item" onclick="nav('pcr')" id="nav-pcr"><span class="ni">§</span> PCR library</div>
+      <div class="nav-item" onclick="nav('quality')" id="nav-quality"><span class="ni">⚠</span> Data quality</div>
       <div class="nav-section">Tools</div>
       <div class="nav-item" onclick="nav('compare')" id="nav-compare"><span class="ni">⇄</span> Compare</div>
       <div class="nav-item" onclick="nav('calculator')" id="nav-calculator"><span class="ni">∑</span> Quick calculator</div>
@@ -359,7 +360,7 @@ function nav(page){
   const titles = {
     dashboard:'Dashboard', products:'EPD database', contacts:'Manufacturers',
     compare:'Compare', calculator:'Quick calculator', projects:'Projects',
-    custom:'My products', pcr:'PCR library'
+    custom:'My products', pcr:'PCR library', quality:'Data quality'
   };
   Q('#page-title').textContent = titles[page] || page;
   Q('#global-search-wrap').style.display = page==='products' ? 'flex' : 'none';
@@ -371,6 +372,7 @@ function nav(page){
   else if(page==='projects') loadProjects();
   else if(page==='custom')   loadCustom();
   else if(page==='pcr')      loadPcrLibrary();
+  else if(page==='quality')  loadDataQuality();
 }
 
 // ══════════════════════════════════════════════
@@ -461,7 +463,7 @@ function covFromRow(p){
     gwpA1:!!p.gwp_from_a1, core:!!p.core_a2_complete, cd:!!p.has_c_d, ghg:!!p.has_gwp_ghg};
 }
 // Rows read from the view already carry the figures
-function covPrime(rows){ (rows||[]).forEach(p=>{ if(p && 'recycled_pct' in p) _cov[p.uuid]=covFromRow(p); }); }
+function covPrime(rows){ plausPrime(rows); (rows||[]).forEach(p=>{ if(p && 'recycled_pct' in p) _cov[p.uuid]=covFromRow(p); }); }
 // Same rules as the materialized view, from impact_canonical rows of one EPD
 function covCompute(rows, mass){
   const val=(code,match)=>{ const r=rows.filter(x=>x.canonical_code===code && x.value!=null && (!match || match(x)));
@@ -502,7 +504,7 @@ async function loadCoverage(uuids){
     if(pr.error || parts.some(x=>x.error)){ console.warn('Coverage could not be computed:', (pr.error||parts.find(x=>x.error).error).message); return; }
     (pr.data||[]).forEach(p=>mass[p.uuid]=p.mass_per_unit);
     parts.forEach(x=>x.rows.forEach(r=>rows[r.process_uuid]?.push(r)));
-    chunk.forEach(u=>_cov[u]=covCompute(rows[u], mass[u]));
+    chunk.forEach(u=>{ _cov[u]=covCompute(rows[u], mass[u]); _plausV[u] ||= plausFromImpacts(rows[u]); });   // the same rows serve the plausibility check
   }
 }
 // All pages of a query (builder made fresh per page: a query builder is consumed when awaited)
@@ -588,6 +590,276 @@ function covFilterControls(state, f, onchange, {enabled=true, note='', sortLabel
   </div>`;
 }
 
+// ── Data plausibility ──────────────────────────
+// Rules for the Data quality page, the "Check data" badge on the product page and in the EPD picker.
+// Values per declared unit in A1-A3 (A1-A3, else A1 + A2 + A3). public.process_with_coverage has them
+// after supabase/migrations/20261222_process_plausibility.sql; before that the badge computes them for
+// the EPDs on screen and the Data quality page asks for the migration.
+const PLAUS_MIGRATION = 'supabase/migrations/20261222_process_plausibility.sql';
+const PLAUS_COLS = 'adpe_a1a3,adpf_a1a3,gwp_fossil_a1a3,gwp_biogenic_a1a3,gwp_luluc_a1a3';
+const PLAUS_META = 'name_en,name_de,category_l1,category_l2,declared_unit,mass_per_unit,en15804_version';
+const PLAUS_RULES = {
+  adp:   {label:'ADP swapped or wrong unit', short:'ADP'},
+  gwp:   {label:'GWP per kg out of range',   short:'GWP/kg'},
+  split: {label:'GWP-total ≠ fossil + biogenic + luluc', short:'GWP split'},
+  mass:  {label:'Recycled content or mass implausible', short:'Mass / ♻'},
+};
+// GWP-total A1-A3 in kg CO2-eq per kg of product, by material family (keywords on the name, else the category).
+// A name or category that matches several families (composites such as wood-aluminium windows) gets the general limit.
+const GWP_FAMILIES = [
+  {key:'mineral wool', min:0.5,  max:3,   re:/mineral\s*-?\s*wool|mineralwolle|stone\s*-?\s*wool|steinwolle|rock\s*-?\s*wool|glass\s*-?\s*wool|glaswolle|mineralfaser|mineral\s+fib(re|er)/i},
+  {key:'gypsum',       min:0.05, max:0.6, re:/gyps|gips|plasterboard|plaster\s+board/i},
+  {key:'concrete',     min:0.05, max:0.5, re:/(?<!fib(re|er)\s?)concrete|(?<!faser)beton(?!stahl)/i},
+  {key:'steel',        min:0.3,  max:4,   re:/steel|stahl(?!beton)|rebar/i},
+  {key:'aluminium',    min:1,    max:25,  re:/alumin|\balu\b/i},
+  {key:'glass',        min:0.5,  max:2.5, re:/(?<!fib(re|er)\s?)glass(?!\s*-?\s*(wool|fib))|glas(?!s|wolle|faser|gewebe|vlies|ur)/i},
+  {key:'timber',       min:-2,   max:0.5, re:/timber|\bwood|holz|lumber|glulam|\bclt\b|plywood|brettschicht|brettsperr|\bosb\b|spanplatte|particle\s*board|\b[mh]df\b|fib(re|er)\s*board/i},
+];
+const GWP_OTHER_MAX = 50;
+// Not one material: assemblies, coatings, adhesives, building services → general limit only
+const GWP_ASSEMBLY_RE = /window|fenster|door|tür|\btor(e)?\b|gate|facade|fassade|curtain|skylight|oberlicht|lichtkuppel|shutter|roll(tor|laden|gitter)|sonnenschutz|blind|jalousie|green\s*roof|gründach|dachaufbau|pump|boiler|kessel|wärmeerzeuger|heater|heizung|hardware|beschl|fitting|connecting\s*technology|verbindungstechnik|valve|armatur|coating|beschicht|lack|paint|farbe|lasur|admixture|zusatzmittel|resin|harz|adhesive|kleb|sealant|seal|dicht|screed|estrich|tile|fliese|chimney|schornstein|abgas|pipe|rohr|floor\s*cover|bodenbel|cable|kabel|furniture|möbel|stair|treppe/i;
+// Electrical and electronic products: GWP per kg of 100 or more is normal (LEDs, circuit boards), not range-checked
+const GWP_SKIP_RE = /\bled\b|leucht|\blumin|lighting|beleuchtung|\blamp|\belektro(?!stahl)|\belectr(?!ic\s*arc)|detector|melder|sensor|converter|\bdriver|access\s*control|zutritt|batter|photovolt|inverter|wechselrichter/i;
+// Mass per declared unit: thin products (films, membranes, coatings…) may weigh less than 0.1 kg/m².
+const THIN_RE = /foil|film|folie|membran|bahn|vlies|fleece|textil|fabric|gewebe|coating|beschicht|paint|farbe|lack|lasur|primer|grundier|tape|band|klebe|adhesive|sealant|dicht|wallpaper|tapete|spachtel|filler|putz|plaster|render|mortar|mörtel|kleber|glue|sheet|blech|screen|gitter|mesh|netz|label|veneer|furnier/i;
+
+// → family, null (general limit) or 'skip' (electrical / electronic, not checked)
+function gwpFamily(p){
+  const name = [p.name_en, p.name_de].filter(Boolean).join(' | ');
+  const cat = p.category_l2 || p.category_l1 || '';   // l1 is too broad ("Mörtel und Beton")
+  if(GWP_SKIP_RE.test(name+' | '+[p.category_l1, p.category_l2].join(' | '))) return 'skip';
+  if(GWP_ASSEMBLY_RE.test(name+' | '+cat)) return null;
+  const pick = s => { const f=GWP_FAMILIES.filter(x=>x.re.test(s||'')); return f.length===1 ? f[0] : f.length>1 ? 'mixed' : null; };
+  const byCat = pick(cat), byName = pick(name);
+  if(byCat==='mixed' || byName==='mixed') return null;
+  if(byCat && byName && byCat!==byName) return null;   // e.g. a steel product in a concrete category
+  return byCat || byName;
+}
+// "1 m2" → {qty:1, unit:'m2'}; "1000 kg" → {qty:1000, unit:'kg'}
+function parseDeclaredUnit(s){
+  const m = String(s||'').trim().match(/^([\d.]+)\s*(m2|m²|m3|m³|kg|t|m)\b/i);
+  if(!m || !(Number(m[1])>0)) return null;
+  const u = m[2].toLowerCase().replace('²','2').replace('³','3');
+  return {qty:Number(m[1]), unit:u};
+}
+const _fx = v => v==null ? '—' : fmt(v);
+// p: process fields (PLAUS_META), v: {adpe, adpf, gwp, fos, bio, luluc, sm} per declared unit.
+// Returns [{rule, reason, value, expected}] (empty when nothing is implausible or nothing can be checked).
+function plausFlags(p, v){
+  const out = [], mass = Number(p.mass_per_unit)>0 ? Number(p.mass_per_unit) : null;
+  if(!v) return out;
+  // 1. ADPE / ADPF per kg. Electronics have a high ADPE (precious metals); ADPF exactly 0 is a burden-free
+  //    by-product (fly ash, slag): neither is flagged on its own. Both limits broken → likely swapped.
+  if(mass){
+    const e = v.adpe!=null ? v.adpe/mass : null, f = v.adpf!=null ? v.adpf/mass : null;
+    const elec = GWP_SKIP_RE.test([p.name_en, p.name_de, p.category_l1, p.category_l2].join(' | '));
+    const hiE = e!=null && e>0.01, loF = f!=null && f<0.1 && v.adpf!==0;
+    if((hiE && loF) || (hiE && !elec) || loF) out.push({rule:'adp',
+      reason: (hiE && loF ? 'Likely swapped: ' : '') + [hiE?`ADPE ${_fx(e)} kg Sb eq/kg is above 0.01`:'', loF?`ADPF ${_fx(f)} MJ/kg is below 0.1`:''].filter(Boolean).join(', ') + (hiE && loF ? '' : ' (swapped or wrong unit?)'),
+      value: `ADPE ${_fx(e)} kg Sb eq/kg · ADPF ${_fx(f)} MJ/kg`,
+      expected: 'ADPE ≤ 0.01 kg Sb eq/kg, ADPF ≥ 0.1 MJ/kg'});
+  }
+  // 2. GWP-total A1-A3 per kg by material family
+  if(mass && v.gwp!=null){
+    const g = v.gwp/mass, fam = gwpFamily(p);
+    if(fam!=='skip' && (fam ? (g<fam.min || g>fam.max) : g>GWP_OTHER_MAX)) out.push({rule:'gwp',
+      reason: `GWP-total A1-A3 ${_fx(g)} kg CO₂-eq/kg is outside the range for ${fam ? fam.key : 'other products'}`,
+      value: `${_fx(g)} kg CO₂-eq/kg`,
+      expected: fam ? `${fam.key}: ${fam.min} to ${fam.max}` : `≤ ${GWP_OTHER_MAX} (no material family)`});
+  }
+  // 3. GWP-total = fossil + biogenic + luluc (EN 15804+A2 EPDs); 5 % of the largest of the three totals
+  if(p.en15804_version==='A2' && v.gwp!=null && v.fos!=null && v.bio!=null){
+    const sum = v.fos + v.bio + (v.luluc||0), diff = Math.abs(v.gwp - sum);
+    const ref = Math.max(Math.abs(v.gwp), Math.abs(v.fos), Math.abs(v.bio));
+    if(ref>0 && diff > 0.05*ref) out.push({rule:'split',
+      reason: `GWP-total ${_fx(v.gwp)} differs from fossil + biogenic + luluc ${_fx(sum)} by ${(diff/ref*100).toFixed(0)}%`,
+      value: `total ${_fx(v.gwp)} · fossil ${_fx(v.fos)} + biogenic ${_fx(v.bio)} + luluc ${v.luluc==null?'—':_fx(v.luluc)} = ${_fx(sum)}`,
+      expected: 'within 5% (per declared unit)'});
+  }
+  // 4. Recycled content estimate > 150 %, mass per declared unit implausible
+  if(mass && v.sm!=null && v.sm/mass*100 > 150) out.push({rule:'mass',
+    reason: `Recycled content estimate ${Math.round(v.sm/mass*100)}% (SM ${_fx(v.sm)} kg, mass ${_fx(mass)} kg)`,
+    value: `SM ${_fx(v.sm)} kg / mass ${_fx(mass)} kg = ${Math.round(v.sm/mass*100)}%`, expected: '≤ 150%'});
+  const du = parseDeclaredUnit(p.declared_unit);
+  if(mass && du){
+    const per = mass/du.qty, name = [p.name_en, p.name_de, p.category_l1, p.category_l2].join(' | ');
+    let bad = '';
+    if(du.unit==='kg' && Math.abs(per-1)>0.05) bad = `${_fx(per)} kg per kg declared`;
+    else if(du.unit==='t' && Math.abs(per-1000)>50) bad = `${_fx(per)} kg per t declared`;
+    else if(du.unit==='m2' && per<0.1 && !THIN_RE.test(name)) bad = `${_fx(per)} kg/m²`;
+    else if(du.unit==='m2' && per>2500) bad = `${_fx(per)} kg/m²`;
+    else if(du.unit==='m3' && (per<5 || per>12000)) bad = `${_fx(per)} kg/m³`;
+    if(bad) out.push({rule:'mass', reason:`Mass per declared unit ${bad} is implausible for "${p.declared_unit}"`,
+      value: `${_fx(mass)} kg per ${p.declared_unit}`,
+      expected: {kg:'1 kg per kg', t:'1000 kg per t', m2:'0.1 to 2500 kg/m² (thin products excepted)', m3:'5 to 12000 kg/m³'}[du.unit]});
+  }
+  return out;
+}
+
+// Values and process fields per EPD, cached for the session
+const _plausV = {};   // uuid → {adpe, adpf, gwp, fos, bio, luluc, sm} per declared unit
+const _plausP = {};   // uuid → process fields (PLAUS_META)
+let _plausProbe = null;
+function plausibilitySupported(){
+  return _plausProbe ||= coverageSupported().then(ok=>!ok ? false :
+    Promise.resolve(sb.from(COV_VIEW).select('uuid,adpe_a1a3').limit(1)).then(({error})=>{
+      if(!error) return true;
+      if(!['42703','PGRST204'].includes(error.code)) _plausProbe = null;
+      return false;
+    }, ()=>{ _plausProbe = null; return false; }));
+}
+const plausFromRow = p => ({adpe:p.adpe_a1a3??null, adpf:p.adpf_a1a3??null, gwp:p.gwp_a1a3??null, fos:p.gwp_fossil_a1a3??null,
+  bio:p.gwp_biogenic_a1a3??null, luluc:p.gwp_luluc_a1a3??null, sm:p.sm_a1a3??null});
+// From impact_canonical rows of one EPD (same rule as the view: A1-A3, else A1 + A2 + A3)
+function plausFromImpacts(rows){
+  const val=code=>{ const r=rows.filter(x=>x.canonical_code===code && x.value!=null);
+    const a=r.filter(x=>x.module==='A1-A3'); if(a.length) return Math.max(...a.map(x=>Number(x.value)));
+    const s=r.filter(x=>['A1','A2','A3'].includes(x.module)); return s.length ? s.reduce((t,x)=>t+Number(x.value),0) : null; };
+  return {adpe:val('ADPE'), adpf:val('ADPF'), gwp:val('GWP-total'), fos:val('GWP-fossil'), bio:val('GWP-biogenic'), luluc:val('GWP-luluc'), sm:val('SM')};
+}
+// Remember what rows read anywhere already carry
+function plausPrime(rows){
+  (rows||[]).forEach(p=>{
+    if(!p?.uuid) return;
+    if(PLAUS_META.split(',').every(k=>k in p)) _plausP[p.uuid] = p;
+    if('adpe_a1a3' in p) _plausV[p.uuid] = plausFromRow(p);
+  });
+}
+async function loadPlausibility(uuids){
+  const ids=[...new Set(uuids.filter(Boolean))];
+  const viewOk=await plausibilitySupported();
+  const noMeta=ids.filter(u=>!_plausP[u] || (viewOk && !_plausV[u]));
+  for(let k=0;k<noMeta.length;k+=100){
+    const {data, error}=await sb.from(viewOk?COV_VIEW:'process').select('uuid,'+PLAUS_META+(viewOk?',sm_a1a3,gwp_a1a3,'+PLAUS_COLS:'')).in('uuid', noMeta.slice(k,k+100));
+    if(error){ console.warn('Plausibility check could not load EPDs:', error.message); return; }
+    plausPrime(data);
+  }
+  // Before the migration: the few impact rows needed, for the EPDs on screen only
+  const todo=ids.filter(u=>!_plausV[u]);
+  for(let k=0;k<todo.length;k+=20){
+    const chunk=todo.slice(k,k+20);
+    const res=await fetchAllRows(()=>sb.from('impact_canonical').select('process_uuid,canonical_code,module,value').in('process_uuid', chunk)
+      .in('canonical_code', ['ADPE','ADPF','GWP-total','GWP-fossil','GWP-biogenic','GWP-luluc','SM']).in('module', ['A1-A3','A1','A2','A3']));
+    if(res.error){ console.warn('Plausibility check could not load values:', res.error.message); return; }
+    chunk.forEach(u=>_plausV[u]=plausFromImpacts(res.rows.filter(r=>r.process_uuid===u)));
+  }
+}
+const plausFor = uuid => _plausP[uuid] && _plausV[uuid] ? plausFlags(_plausP[uuid], _plausV[uuid]) : null;
+function plausBadge(flags){
+  if(!flags?.length) return '';
+  return `<span class="badge badge-orange" style="white-space:nowrap;cursor:help" title="${esc(flags.map(f=>f.reason).join('\n'))}">⚠ Check data</span>`;
+}
+const plausSlot = uuid => `<span class="plaus-slot" data-uuid="${esc(uuid)}"></span>`;
+async function applyPlausSlots(){
+  const slots=[...QQ('.plaus-slot[data-uuid]')];
+  if(!slots.length) return;
+  await loadPlausibility(slots.map(e=>e.dataset.uuid));
+  slots.forEach(el=>{ el.innerHTML=plausBadge(plausFor(el.dataset.uuid)); });
+}
+
+// ══════════════════════════════════════════════
+// DATA QUALITY (Knowledge): every EPD with a plausibility flag
+// One row per EPD from process_with_coverage (no impact rows); the rules run here.
+// ══════════════════════════════════════════════
+let _dqRows = null;                 // [{p, flags}] for flagged EPDs, cached for the session
+let _dqRule = '', _dqQ = '', _dqShowExcl = false, _dqLimit = 100;
+async function loadDataQuality(){
+  setPage('<div class="loading-full"><div class="spin"></div>Checking EPD data…</div>');
+  if(!await plausibilitySupported()){
+    setPage(`<div style="padding:20px"><div class="info-box info-orange">The plausibility check needs per-EPD values that are precomputed in the database.
+      Run <code>${PLAUS_MIGRATION}</code> in the Supabase SQL editor (it includes <code>${COVERAGE_MIGRATION}</code>), then open this page again.
+      Until then the "Check data" badge on product pages and in the EPD picker is computed for the EPDs on screen.</div>${dqRulesHelp()}</div>`);
+    return;
+  }
+  if(!_dqRows){
+    const cols='uuid,manufacturer,excluded,exclusion_reason,'+PLAUS_META+',sm_a1a3,gwp_a1a3,'+PLAUS_COLS;
+    const all=[];
+    for(let off=0;;off+=1000){
+      const {data, error}=await sb.from(COV_VIEW).select(cols).order('uuid').range(off, off+999);
+      if(error){ setPage(`<div style="padding:20px"><div class="info-box info-red">Could not load EPDs: ${esc(error.message)}</div></div>`); return; }
+      all.push(...(data||[]));
+      if((data||[]).length<1000) break;
+    }
+    plausPrime(all);
+    _dqRows=all.map(p=>({p, flags:plausFlags(p, plausFromRow(p))})).filter(r=>r.flags.length)
+      .sort((a,b)=>String(a.p.name_en||a.p.name_de||'').localeCompare(String(b.p.name_en||b.p.name_de||'')));
+  }
+  if(_page==='quality') renderDataQuality();
+}
+function dqRulesHelp(){
+  return `<div class="card"><div class="card-title" style="margin-bottom:8px">Rules</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.6">
+      <div><strong>ADP</strong>: ADPE above 0.01 kg Sb eq per kg of product, or ADPF below 0.1 MJ per kg: swapped or wrong unit; both at once: likely swapped. Electrical and electronic products (precious metals) are flagged only for both; an ADPF of exactly 0 (burden-free by-products such as fly ash) is not flagged.</div>
+      <div><strong>GWP per kg</strong>: GWP-total A1-A3 per kg outside the range of the material family, found by keyword in the category and the name: ${GWP_FAMILIES.map(f=>`${f.key} ${f.min} to ${f.max}`).join(', ')}; any other product above ${GWP_OTHER_MAX}. Assemblies, coatings and adhesives (windows, doors, facades, pumps, paints, …) and products matching several families get the general limit; electrical and electronic products are not checked.</div>
+      <div><strong>GWP split</strong> (EN 15804+A2 EPDs): GWP-total differs from fossil + biogenic + luluc by more than 5% of the largest of total, fossil and biogenic.</div>
+      <div><strong>Mass / ♻</strong>: recycled content estimate (SM / mass) above 150%, or mass per declared unit implausible: not 1 kg per kg (±5%) or 1000 kg per t, below 0.1 kg/m² (films, membranes, coatings and other thin products excepted) or above 2500 kg/m², below 5 or above 12000 kg/m³.</div>
+      <div style="color:var(--text3);margin-top:4px">Values are A1-A3 per declared unit divided by the mass per declared unit; EPDs without a mass are only checked for the GWP split.</div>
+    </div></div>`;
+}
+function setDq(k, v){
+  if(k==='rule') _dqRule=v; else if(k==='q') _dqQ=v; else if(k==='excl') _dqShowExcl=v;
+  _dqLimit = k==='more' ? _dqLimit+v : 100;
+  renderDataQuality();
+}
+function dqVisible(){
+  const q=_dqQ.trim().toLowerCase();
+  return _dqRows.filter(r=>(_dqShowExcl || !r.p.excluded)
+    && (!_dqRule || r.flags.some(f=>f.rule===_dqRule))
+    && (!q || `${r.p.name_en||''} ${r.p.name_de||''} ${r.p.manufacturer||''} ${r.p.category_l2||''} ${r.p.uuid}`.toLowerCase().includes(q)));
+}
+function renderDataQuality(){
+  const base=_dqRows.filter(r=>_dqShowExcl || !r.p.excluded);
+  const counts={}; base.forEach(r=>new Set(r.flags.map(f=>f.rule)).forEach(k=>counts[k]=(counts[k]||0)+1));
+  const nExcl=_dqRows.filter(r=>r.p.excluded).length;
+  const rows=dqVisible(), shown=rows.slice(0,_dqLimit), open=rows.filter(r=>!r.p.excluded).length;
+  const chip=(k,label,n)=>`<button class="btn btn-sm ${_dqRule===k?'btn-primary':'btn-ghost'}" onclick="setDq('rule','${k}')">${esc(label)} <span class="num" style="opacity:.8">${fmtN(n)}</span></button>`;
+  setPage(`<div style="padding:20px">
+    <div style="font-size:13px;color:var(--text3);margin-bottom:12px">EPDs whose A1-A3 values look implausible: ${fmtN(base.length)} flagged${_dqShowExcl||!nExcl?'':`, not counting ${fmtN(nExcl)} already excluded`}. A flag is a reason to check the EPD, not proof of an error.</div>
+    <div class="kpi-grid">${Object.entries(PLAUS_RULES).map(([k,r])=>`<div class="kpi ${_dqRule===k?'blue':'orange'}" style="cursor:pointer" onclick="setDq('rule','${_dqRule===k?'':k}')"><div class="kpi-val">${fmtN(counts[k]||0)}</div><div class="kpi-label">${esc(r.label)}</div><div class="kpi-sub">EPDs</div></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      ${chip('','All',base.length)}${Object.entries(PLAUS_RULES).map(([k,r])=>chip(k,r.short,counts[k]||0)).join('')}
+      <input class="inp" id="dq-q" style="max-width:240px;margin-left:auto" placeholder="Filter by name, manufacturer, uuid" value="${esc(_dqQ)}" onchange="setDq('q',this.value)">
+      <label style="font-size:12px;color:var(--text2);display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="dq-excl" ${_dqShowExcl?'checked':''} onchange="setDq('excl',this.checked)"> Show excluded</label>
+      <button class="btn btn-ghost btn-sm" id="dq-excl-all" onclick="dqExcludeSql(null)" ${open?'':'disabled'} title="SQL that excludes every EPD in this list">Exclude all shown (${fmtN(open)})</button>
+    </div>
+    ${rows.length?`<table class="tbl">
+      <thead><tr><th>EPD</th><th>Rule</th><th>Values</th><th>Expected</th><th></th></tr></thead>
+      <tbody>${shown.map(r=>{ const fl=r.flags.filter(f=>!_dqRule || f.rule===_dqRule); return `<tr>
+        <td style="max-width:340px"><a href="#" onclick="showProduct('${esc(r.p.uuid)}');return false" style="font-weight:600;color:var(--text)">${pname(r.p)}</a> ${excludedBadge(r.p)}
+          <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''} · ${esc(r.p.declared_unit||'—')}${Number(r.p.mass_per_unit)>0?` · ${fmt(Number(r.p.mass_per_unit))} kg`:' · no mass'} · EN 15804+${esc(r.p.en15804_version||'?')}</div></td>
+        <td>${fl.map(f=>`<div style="margin-bottom:4px"><span class="badge badge-orange" style="white-space:nowrap" title="${esc(f.reason)}">${esc(PLAUS_RULES[f.rule].short)}</span></div>`).join('')}</td>
+        <td style="font-size:11px">${fl.map(f=>`<div style="margin-bottom:4px" class="num" title="${esc(f.reason)}">${esc(f.value)}</div>`).join('')}</td>
+        <td style="font-size:11px;color:var(--text3)">${fl.map(f=>`<div style="margin-bottom:4px">${esc(f.expected)}</div>`).join('')}</td>
+        <td style="white-space:nowrap"><a href="${esc(obdDatasetUrl(r.p.uuid))}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs">↗ ÖKOBAUDAT</a>
+          ${r.p.excluded?'':`<button class="btn btn-ghost btn-xs" onclick="dqExcludeSql('${esc(r.p.uuid)}')">Exclude</button>`}</td>
+      </tr>`; }).join('')}</tbody></table>
+      ${rows.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="setDq('more',200)">Show more (${fmtN(rows.length-shown.length)} left)</button></div>`:''}`
+    :`<div class="empty"><div class="empty-title">No flagged EPDs</div><div class="empty-sub">Nothing matches these filters.</div></div>`}
+    ${dqRulesHelp()}
+  </div>`);
+}
+// The site can't write to process: build the SQL for the Supabase SQL editor (uuid = one EPD, null = all shown)
+const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
+function dqExcludeSql(uuid){
+  const list=(uuid ? _dqRows.filter(r=>r.p.uuid===uuid) : dqVisible()).filter(r=>!r.p.excluded);
+  if(!list.length) return;
+  const sql=`-- Exclude ${list.length} EPD${list.length===1?'':'s'} (Data quality check, ${new Date().toISOString().slice(0,10)})\n` + list.map(r=>
+    `update public.process set excluded = true, exclusion_reason = ${sqlStr('Implausible data: '+r.flags.map(f=>f.reason).join('; '))}\n  where uuid::text = ${sqlStr(r.p.uuid)};   -- ${String(r.p.name_en||r.p.name_de||'').replace(/[\r\n]+/g,' ').slice(0,80)}`).join('\n');
+  Q('#dq-modal')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="dq-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal" style="width:760px" role="dialog" aria-modal="true" aria-labelledby="dq-modal-title">
+      <div class="modal-title" id="dq-modal-title">Exclude ${list.length===1?esc(list[0].p.name_en||list[0].p.name_de||'EPD'):list.length+' EPDs'}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">The website can't change EPD records. Copy this SQL and run it in the Supabase SQL editor: the EPD${list.length===1?' is':'s are'} then hidden from search and the EPD picker, and the reason is shown on the product page.</div>
+      <textarea class="inp" id="dq-sql" readonly rows="${Math.min(14, 2+list.length*2)}" style="width:100%;font-family:var(--mono);font-size:11px;white-space:pre">${esc(sql)}</textarea>
+      <div class="modal-footer"><button class="btn btn-ghost" onclick="Q('#dq-modal').remove()">Close</button><button class="btn btn-primary" onclick="dqCopySql()">Copy SQL</button></div>
+    </div></div>`);
+}
+async function dqCopySql(){
+  const t=Q('#dq-sql'); if(!t) return;
+  try{ await navigator.clipboard.writeText(t.value); toast('SQL copied', 'success'); }
+  catch(e){ t.select(); toast('Press Ctrl+C to copy the selected SQL', 'info'); }
+}
+
 // ── Program operators ───────────────────────────
 // One spelling per operator. Same rules as supabase/migrations/20261212_normalise_publisher.sql
 // and scripts/reimport_oekobaudat.py; the filter patterns also match the old spellings.
@@ -635,7 +907,7 @@ async function applyDataFlags(){
   btns.forEach(el=>{
     if(_hasData[el.dataset.needsData]===false){ el.disabled = true; el.title = NO_DATA_TITLE; }
   });
-  applyCovSlots();
+  applyCovSlots().then(applyPlausSlots);   // after coverage: before the migration, that loads the values the check reuses
 }
 
 // Shared guard for Compare / Calculator
@@ -900,6 +1172,7 @@ async function showProduct(uuid){
   ]);
   const p = procRes.data;
   if(!p){ setPage('<div class="empty"><div class="empty-title">Product not found</div></div>'); return; }
+  plausPrime([p]);
   const impacts = impRes.data||[];
   if(!impRes.error) _hasData[uuid] = impacts.length>0;
   const materials = matRes.data||[];
@@ -949,7 +1222,7 @@ async function showProduct(uuid){
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:260px">
-            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)} ${excludedBadge(p)} ${validityBadge(p)}</div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;line-height:1.2">${pname(p)} ${noDataSlot(p.uuid)} ${excludedBadge(p)} ${validityBadge(p)} ${plausSlot(p.uuid)}</div>
             <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:14px">${p.uuid}</div>
             <div style="display:flex;gap:16px;flex-wrap:wrap">
               ${[['Manufacturer',p.manufacturer],['Location',p.location],['Year',p.reference_year],['Standard',p.standard],
@@ -2192,7 +2465,7 @@ async function runEpdSearch(){
     <table class="tbl">
       <thead><tr><th>Product</th><th>Declared unit</th><th title="${esc(RC_TITLE)}">Recycled</th><th title="GWP-total A1-A3 per kg of product">GWP A1–A3 /kg</th><th>This line in declared units</th><th></th></tr></thead>
       <tbody>${res.rows.map((r,ri)=>`<tr>
-        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}${covSlotHtml(_cov[r.p.uuid],'cmpl')}</div>
+        <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${pname(r.p)}</span>${noDataSlot(r.p.uuid)}${excludedBadge(r.p)}${validityBadge(r.p)}${a1Badge(r.p)}${plausSlot(r.p.uuid)}${covSlotHtml(_cov[r.p.uuid],'cmpl')}</div>
           <div style="font-size:10px;color:var(--text3)">${esc(r.p.manufacturer||'')}${r.p.category_l2?' · '+esc(r.p.category_l2):''}</div></td>
         <td><span class="num">${esc(r.p.declared_unit||'—')}</span>${r.p.mass_per_unit>0?`<div style="font-size:10px;color:var(--text3)">${esc(String(r.p.mass_per_unit))} kg/unit</div>`:''}</td>
         <td>${covSlotHtml(_cov[r.p.uuid],'rc')}</td>
